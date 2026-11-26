@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 import mx.edu.utez.sij.nucleo.web.Vistas;
+import mx.edu.utez.sij.oficialia.model.Oficialia;
+import mx.edu.utez.sij.oficialia.model.dao.DemandaDao;
 import mx.edu.utez.sij.oficialia.model.dao.DistritoDao;
 import mx.edu.utez.sij.oficialia.model.dao.JuzgadoDao;
 import mx.edu.utez.sij.oficialia.model.dao.MateriaDao;
@@ -21,6 +23,7 @@ public class InicioServlet extends HttpServlet {
     private final JuzgadoDao juzgadoDao = new JuzgadoDao();
     private final OficialiaDao oficialiaDao = new OficialiaDao();
     private final MateriaDao materiaDao = new MateriaDao();
+    private final DemandaDao demandaDao = new DemandaDao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -37,6 +40,12 @@ public class InicioServlet extends HttpServlet {
             Vistas.mostrar(request, response, "oficialia/inicioAdmin");
             return;
         }
-        Vistas.mostrar(request, response, "oficialia/inicio");
+        Oficialia oficialia = OficialiaAuth.cargarContextoOperativo(request, usuario);
+        String claveScope = OficialiaAuth.resolverClaveScope(usuario, oficialia);
+        int[] resumen = demandaDao.contarResumen(claveScope);
+        request.setAttribute("totalDemandas", resumen[0]);
+        request.setAttribute("demandasPendientes", resumen[1]);
+        request.setAttribute("totalSegundaInstancia", resumen[2]);
+        Vistas.mostrar(request, response, "oficialia/inicioOperativo");
     }
 }

@@ -645,3 +645,288 @@
     padding-bottom: 0.4rem;
     margin-top: 0.5rem;
 }
+
+/* =========================================================
+   PANTALLAS OPERATIVAS DE OFICIALÍA DE PARTES (PALETA SIJ)
+   ========================================================= */
+.ofi-action-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid var(--sij-borde);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 185px;
+    text-decoration: none;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.ofi-action-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(31, 58, 44, 0.1);
+}
+
+.ofi-action-card--dark {
+    background: var(--sij-primario);
+    border-color: var(--sij-primario);
+    color: #ffffff;
+}
+
+.ofi-action-card--dark .ofi-action-desc {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.ofi-action-card--dark .ofi-action-icon {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.ofi-action-card--dark .ofi-action-link {
+    color: var(--sij-acento);
+}
+
+.ofi-action-card--light {
+    background: #ffffff;
+    color: var(--sij-primario);
+}
+
+.ofi-action-card--light .ofi-action-desc {
+    color: var(--sij-texto-suave);
+}
+
+.ofi-action-card--light .ofi-action-icon {
+    background: var(--sij-primario-claro);
+    border: 1px solid #d5e1d8;
+    color: var(--sij-primario);
+}
+
+.ofi-action-card--light .ofi-action-link {
+    color: var(--sij-primario);
+}
+
+.ofi-action-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.ofi-action-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.ofi-action-desc {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    margin-bottom: 1.15rem;
+}
+
+.ofi-action-link {
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ofi-summary-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+}
+
+.ofi-summary-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--sij-primario-claro);
+    color: var(--sij-primario);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ofi-summary-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--sij-primario);
+    line-height: 1.1;
+}
+
+.ofi-form-card {
+    background: #ffffff;
+    border: 1px solid var(--sij-borde);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(31, 58, 44, 0.04);
+}
+
+.ofi-form-header {
+    background: var(--sij-fondo);
+    border-bottom: 1px solid var(--sij-borde);
+    padding: 1rem 1.5rem;
+}
+
+.ofi-form-step {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--sij-borde);
+}
+
+.ofi-form-step:last-of-type {
+    border-bottom: 0;
+}
+
+.ofi-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sij-primario-claro);
+    color: var(--sij-primario);
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ofi-parte-box {
+    background: #fcfbf8;
+    border: 1px solid var(--sij-borde);
+    border-radius: 8px;
+    padding: 1rem 1.15rem;
+}
+
+.ofi-dropzone {
+    border: 1.5px dashed #b9c8be;
+    border-radius: 8px;
+    background: #f9faf8;
+    padding: 1.4rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ofi-dropzone:hover {
+    border-color: var(--sij-primario);
+    background: var(--sij-primario-claro);
+}
+
+.ofi-file-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--sij-borde);
+    border-radius: 6px;
+    background: var(--sij-fondo);
+    font-size: 0.84rem;
+}
+
+.ofi-tabs {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--sij-borde);
+    padding: 0 1.25rem;
+    background: var(--sij-fondo);
+}
+
+.ofi-tab {
+    display: inline-block;
+    padding: 0.85rem 0.2rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--sij-texto-suave);
+    text-decoration: none;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -1px;
+}
+
+.ofi-tab:hover {
+    color: var(--sij-primario);
+}
+
+.ofi-tab.active {
+    color: var(--sij-primario);
+    border-bottom-color: var(--sij-primario);
+}
+
+.ofi-duplicity-alert {
+    background: #fffaf0;
+    border: 1.5px solid var(--sij-acento);
+    border-radius: 10px;
+    padding: 1.15rem 1.25rem;
+}
+
+.ofi-dup-card {
+    background: #ffffff;
+    border: 1px solid var(--sij-borde);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-size: 0.84rem;
+}
+
+.ofi-badge-estado {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.ofi-badge-pendiente {
+    background: #fbf3dc;
+    color: #7c5809;
+    border: 1px solid #ead39c;
+}
+
+.ofi-badge-procedente {
+    background: var(--sij-primario-claro);
+    color: #1f5c35;
+    border: 1px solid #bfd8c6;
+}
+
+.ofi-badge-improcedente {
+    background: #fce8e8;
+    color: #8f2222;
+    border: 1px solid #efc2c2;
+}
+
+.ofi-avatar-lg {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--sij-primario);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ofi-kv-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sij-texto-suave);
+    margin-bottom: 0.2rem;
+}
+
+.ofi-kv-value {
+    font-size: 0.9rem;
+    color: #1c241e;
+    font-weight: 500;
+}
