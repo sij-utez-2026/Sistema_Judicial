@@ -1,11 +1,13 @@
 package mx.edu.utez.sij.copias.service;
 
+import mx.edu.utez.sij.copias.dao.RevisionSolicitudDao;
+import mx.edu.utez.sij.copias.dao.SolicitudCopiaDao;
+import mx.edu.utez.sij.copias.model.ArchivoIne;
+import mx.edu.utez.sij.copias.model.ArchivoIne.TipoArchivoIne;
 import mx.edu.utez.sij.copias.model.EstadoSolicitud;
 import mx.edu.utez.sij.copias.model.Formatos;
+import mx.edu.utez.sij.copias.model.RevisionSolicitud;
 import mx.edu.utez.sij.copias.model.SolicitudCopia;
-import mx.edu.utez.sij.copias.dao.SolicitudCopiaDao;
-import mx.edu.utez.sij.copias.temporal.ArchivoServiceTemporal;
-import mx.edu.utez.sij.copias.temporal.ArchivoServiceTemporal.Archivo;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApi;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApi.ExpedienteDto;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApi.ParteDto;
@@ -15,28 +17,31 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Visto bueno de solicitudes privadas (RF 3.1, COPIAS_PERSONAL).
+ * Visto bueno de solicitudes privadas (RF 3.1).
  * El trabajador compara los datos del solicitante y su INE con las partes del expediente y aprueba o rechaza.
- * Aprobar → "Aprobado" (se habilita el pago). Rechazar → "Cancelado" (bloquea el pago para siempre).
+ * Aprobar → "Aprobado" (habilita el pago; registra fila en {@code revision_solicitud_Cop} y actualiza
+ * {@code solicitud_copia_Cop} en la misma transacción).
+ * Rechazar → "Cancelado" con motivo obligatorio (bloquea el pago para siempre).
  */
 public class ValidacionService {
 
     public static final int MOTIVO_MAXIMO = 500;
 
-    private final SolicitudCopiaDao solicitudDao;
-    private final SolicitudCopiaService solicitudService;
-    private final HistorialService historialService;
-    private final ExpedienteApi expedienteApi;
-    private final ArchivoServiceTemporal archivoService;
+    /** Bytes de la INE junto con el tipo detectado por firma binaria y su nombre de descarga {@code INE-<folio>.<ext>}. */
+    public record IneDescarga(byte[] contenido, TipoArchivoIne tipo, String nombreDescarga) {
+    }
 
-    public ValidacionService(SolicitudCopiaDao solicitudDao, SolicitudCopiaService solicitudService,
-                             HistorialService historialService, ExpedienteApi expedienteApi,
-                             ArchivoServiceTemporal archivoService) {
+    private final SolicitudCopiaDao solicitudDao;
+    private final RevisionSolicitudDao revisionDao;
+    private final SolicitudCopiaService solicitudService;
+    private final ExpedienteApi expedienteApi;
+
+    public ValidacionService(SolicitudCopiaDao solicitudDao, RevisionSolicitudDao revisionDao,
+                             SolicitudCopiaService solicitudService, ExpedienteApi expedienteApi) {
         this.solicitudDao = solicitudDao;
+        this.revisionDao = revisionDao;
         this.solicitudService = solicitudService;
-        this.historialService = historialService;
         this.expedienteApi = expedienteApi;
-        this.archivoService = archivoService;
     }
 
     /** Bandeja: privadas en espera, las más antiguas primero. */
@@ -57,13 +62,11 @@ public class ValidacionService {
                 .orElse(List.of());
     }
 
-    /** usuarioId: quién da el visto bueno (lo pasa el servlet). */
+    /** {@code usuarioId}: id en {@code user_Ofc} de quien da el visto bueno. */
     public SolicitudCopia aprobar(Long id, Long usuarioId) {
         SolicitudCopia solicitud = enEspera(id);
-        solicitud.setValidadoPor(usuarioId);
-        solicitud.setFechaValidacion(Formatos.ahora());
-        return historialService.cambiarEstado(solicitud, EstadoSolicitud.APROBADO,
-                "Visto bueno: el solicitante es parte del expediente", usuarioId);
+        revisionDao.registrarAprobacion(solicitud.getId(), usuarioId, Formatos.ahora());
+        return solicitudService.obtener(solicitud.getId());
     }
 
     public SolicitudCopia rechazar(Long id, String motivo, Long usuarioId) {
@@ -75,20 +78,29 @@ public class ValidacionService {
             throw new ReglaNegocioException("El motivo no debe pasar de " + MOTIVO_MAXIMO + " caracteres");
         }
         SolicitudCopia solicitud = enEspera(id);
-        solicitud.setValidadoPor(usuarioId);
-        solicitud.setFechaValidacion(Formatos.ahora());
-        solicitud.setMotivoRechazo(texto);
-        return historialService.cambiarEstado(solicitud, EstadoSolicitud.CANCELADO, "Rechazada: " + texto, usuarioId);
+        revisionDao.registrarRechazo(solicitud.getId(), usuarioId, Formatos.ahora(), texto);
+        return solicitudService.obtener(solicitud.getId());
     }
 
-    /** INE de la solicitud. Solo la ve COPIAS_PERSONAL (ValidacionIneServlet) y nunca aparece en el comprobante. */
-    public Archivo ine(Long id) {
+    /** Última revisión registrada en {@code revision_solicitud_Cop} (vacío si es pública o aún no revisada). */
+    public Optional<RevisionSolicitud> ultimaRevision(Long solicitudId) {
+        return revisionDao.findUltimaPorSolicitud(solicitudId);
+    }
+
+    /**
+     * INE de la solicitud privada. Solo la ve el personal autorizado ({@code ValidacionIneServlet})
+     * y nunca aparece en el comprobante. El tipo se detecta por los primeros bytes del BLOB.
+     */
+    public IneDescarga ine(Long id) {
         SolicitudCopia solicitud = solicitudService.obtener(id);
-        if (solicitud.getIneArchivoId() == null) {
+        if (!solicitud.isPrivada()) {
             throw new ReglaNegocioException("La solicitud no tiene identificación");
         }
-        return archivoService.descargar(solicitud.getIneArchivoId())
-                .orElseThrow(() -> new ReglaNegocioException("No se encontró la identificación"));
+        byte[] contenido = solicitudDao.findIneById(solicitud.getId())
+                .orElseThrow(() -> new ReglaNegocioException("La solicitud no tiene identificación"));
+        TipoArchivoIne tipo = ArchivoIne.detectarTipo(contenido)
+                .orElseThrow(() -> new ReglaNegocioException("El archivo de identificación no tiene un formato válido"));
+        return new IneDescarga(contenido, tipo, ArchivoIne.nombreDescarga(solicitud.getFolio(), tipo));
     }
 
     private SolicitudCopia enEspera(Long id) {

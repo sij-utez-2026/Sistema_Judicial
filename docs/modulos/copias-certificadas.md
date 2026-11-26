@@ -302,18 +302,21 @@ src/test/java/mx/edu/utez/sij/copias/ pruebas de los services y del modo de prue
 
 ---
 
-## 10. Listo para la base de datos y el núcleo
+## 10. Estado de integración con la base de datos y el núcleo
 
-Todo lo temporal tiene un comentario `TEMPORAL` o `TODO`. Cuando lleguen:
+Copias Certificadas ya está conectado a la base de datos real **`sistema_judicial`** (MySQL 8 vía `ConexionBD` del núcleo) y lee la sesión real del núcleo:
 
-| Cuando exista | Qué se hace | Qué no cambia |
+| Pieza | Estado actual | Detalle |
 | :---- | :---- | :---- |
-| MySQL (`ConexionBD` del núcleo) | Ejecutar `bd/50_copias.sql`. Crear un `...DaoMySql` por cada `...Dao` con JDBC (`PreparedStatement` y `?`, conexión en `try-with-resources`), usando el SQL de sus comentarios. En `Copias.java` cambiar cada `new ...DaoMemoria()` por `new ...DaoMySql()` y borrar las clases en memoria | Services, servlets y JSP |
-| Transacciones | Las acciones que guardan en varias tablas (crear solicitud + historial, entregar + historial) van en una sola `Connection` con `setAutoCommit(false)` (ARQUITECTURA, sección 11) | Lo demás |
-| `ExpedienteApi` de Oficialía | Cambiar los import a `nucleo.contratos.oficialia`, usar su implementación en `Copias.java` y borrar `temporal/ExpedienteApi*` | Lo demás |
-| Servicios del núcleo | Cambiar `ArchivoServiceTemporal`, `CorreoTemporal`, `UsuarioServiceTemporal` y `ReglaNegocioException` por los del núcleo en `Copias.java` y en los import | Services y servlets (mismos métodos) |
-| Inicio de sesión del núcleo | En `SesionCopias.delNucleo(...)` leer `usuarioSesion` (id, nombre y roles; el código está en el comentario `TODO`). Quitar el "Modo de prueba" (`menu.jsp`, `ModoPruebaServlet`, `usuariosDePrueba` en `FiltroCopias`). Cuando `FiltroNucleo` revise los permisos, cambiar `AccesoTemporal` por su ayudante | Pantallas, services, la equivalencia de roles y la separación por rol |
-| `PdfService` | Plantilla `templates/pdf/copias/comprobante.html` y adjuntarlo al correo | La pantalla del comprobante |
+| MySQL (`ConexionBD`) | **Conectado (JDBC)** | `SolicitudCopiaDaoJdbc` (`solicitud_copia_Cop`), `RevisionSolicitudDaoJdbc` (`revision_solicitud_Cop`) y `TarifaDaoJdbc` (`tarifa_Cop`) cableados en `Copias.java`. Los `*DaoMemoria` se conservan exclusivamente para pruebas unitarias (sin tocar la BD compartida). `bd/50_copias.sql` documenta el DDL ya aplicado. |
+| Traductor de estados | **Implementado** | `TraductorEstadoSolicitud` convierte entre `EstadoSolicitud` y `solicitud_copia_Cop.estado_solicitud` usando `expediente_Ofc.clasificacion` para distinguir `APROBADO` (privada) de `LISTO_PARA_PAGO` (pública). No se escribe `REGISTRADA`. |
+| Transacciones | **Implementado** | `RevisionSolicitudDaoJdbc` ejecuta `UPDATE solicitud_copia_Cop` + `INSERT INTO revision_solicitud_Cop` en una sola `Connection` con `setAutoCommit(false)`. La entrega actualiza `estado_solicitud`, `id_usuario_entrega` y `fecha_entrega` en un único `UPDATE` atómico. |
+| Expedientes (`ExpedienteApi`) | **Conectado (solo lectura)** | `ExpedienteApiJdbc` consulta `expediente_Ofc` + `demanda_Ofc` + `materia_Ofc` + `oficialia_Ofc` + `juzgado_Ofc` + `persona_Ofc` sin escribir en tablas `*_Ofc`. `ExpedienteApiTemporal` queda solo para pruebas unitarias. |
+| INE | **Implementado en BD** | Se guarda en `solicitud_copia_Cop.solicitante_ine` (`MEDIUMBLOB`, solo privadas, PDF/JPG/PNG hasta 5 MB). `ArchivoIne` detecta el tipo por primeros bytes (`%PDF`, `\x89PNG`, `FF D8`) y sirve la descarga como `INE-<folio>.<ext>`. |
+| Sesión del núcleo | **Conectado** | `SesionCopias.delNucleo` lee el atributo de sesión `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) y exige cuentas de `user_Ofc` (FK); si la cuenta proviene de otra tabla responde `403` con mensaje claro. El "Modo de prueba" se oculta y deshabilita cuando existe `usuarioSesion`. |
+| Administración, historial, correos en BD y colores | **Retirados por decisión del equipo** | Se eliminaron `/copias/admin/**`, `ColoresCopiasService`, `PersonalCopiasService`, `HistorialService`, `CorreoEnviado` y `Entrega` como entidad aparte. La paleta institucional queda fija en `recursos/copias/css/copias.css`. |
+| Pagos (`pago_Cop`) | **Pendiente (otro PR)** | Lo implementa otro integrante del equipo; el botón "Ir al pago" permanece deshabilitado con su `TODO pagos`. |
+| Correo y `PdfService` del núcleo | **Pendiente del núcleo** | Los avisos se siguen enviando mediante `CorreoTemporal` (consola), sin guardar registro en BD, hasta contar con el servicio de correo/PDF del núcleo. |
 
 ---
 

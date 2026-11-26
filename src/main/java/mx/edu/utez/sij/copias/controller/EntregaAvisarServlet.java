@@ -5,9 +5,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.copias.Copias;
-import mx.edu.utez.sij.copias.RolesCopias;
+import mx.edu.utez.sij.copias.model.SolicitudCopia;
 import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
-import mx.edu.utez.sij.copias.model.CorreoEnviado;
 import mx.edu.utez.sij.copias.temporal.AccesoTemporal;
 import mx.edu.utez.sij.copias.temporal.ReglaNegocioException;
 import mx.edu.utez.sij.nucleo.web.FlashMessage;
@@ -17,7 +16,7 @@ import mx.edu.utez.sij.nucleo.web.Vistas;
 import java.io.IOException;
 
 /**
- * Avisa por correo al solicitante que su copia está lista para recoger (COPIAS_PERSONAL).
+ * Avisa por correo al solicitante que su copia está lista para recoger.
  * URL: POST /copias/entregas/avisar  con  id=5 y volver=detalle|lista
  */
 @WebServlet("/copias/entregas/avisar")
@@ -27,7 +26,7 @@ public class EntregaAvisarServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        UsuarioCopias usuario = acceso.exigirRol(request, response, RolesCopias.PERSONAL);
+        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
         if (usuario == null) {
             return;
         }
@@ -37,9 +36,9 @@ public class EntregaAvisarServlet extends HttpServlet {
             return;
         }
         try {
-            CorreoEnviado correo = Copias.entregaService().avisarListaParaRecoger(id, usuario.getId());
+            SolicitudCopia solicitud = Copias.entregaService().avisarListaParaRecoger(id, usuario.getId());
             FlashMessage.exito(request, "Aviso enviado",
-                    "Se avisó a " + correo.getDestinatario() + " que su copia está lista para recoger.");
+                    "Se avisó a " + solicitud.getSolicitanteCorreo() + " que su copia está lista para recoger.");
         } catch (ReglaNegocioException e) {
             FlashMessage.error(request, e.getMessage());
         }

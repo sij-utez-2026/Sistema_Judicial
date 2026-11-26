@@ -1,12 +1,11 @@
 package mx.edu.utez.sij.copias.model;
 
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Tarifa de la copia certificada (tabla cop_tarifa). La vigente es la más reciente que ya empezó.
- * Quién la configura está pendiente (pendiente 17): por ahora DatosInicialesCopias crea una de $320.
+ * Tarifa de la copia certificada (tabla {@code tarifa_Cop}).
+ * La vigente es la de {@code vigente_desde} más reciente menor o igual a hoy.
  */
 public class Tarifa {
 

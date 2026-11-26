@@ -1,22 +1,22 @@
 /*
  * Estilos propios de Copias Certificadas (EQUIPO 5). Clases con prefijo "cop-".
- * Se carga con <cop:estilos/> (WEB-INF/tags/copias/estilos.tag), que después escribe los colores del área.
+ * Se carga con <cop:estilos/> (WEB-INF/tags/copias/estilos.tag).
  *
- * Colores del área (los cambia COPIAS_ADMIN en /copias/admin/colores):
- *   --sij-primario  menú lateral (variable del núcleo, solo se reemplaza en estas pantallas)
- *   --sij-acento    detalles dorados (núcleo)
- *   --sij-borde     bordes (núcleo)
- *   --cop-titulos   títulos
- *   --cop-boton     botones principales
- *   --cop-aviso     avisos
+ * Paleta institucional fija de Copias Certificadas:
+ *   Bosque     #35483B  --sij-primario  menú lateral
+ *   Tierra     #76513D  --cop-titulos   títulos
+ *   Bugambilia #651747  --cop-boton     botones principales
+ *   Dorado     #B49A5A  --sij-acento    detalles dorados
+ *   Piedra     #B8B0A1  --sij-borde     bordes
+ *   Caña       #D8C39A  --cop-aviso     avisos
  * Los tonos "hover" y claros se calculan a partir de ellos.
  */
 :root {
     --sij-primario: #35483B;
-    --sij-acento: #B49A5A;
-    --sij-borde: #B8B0A1;
     --cop-titulos: #76513D;
     --cop-boton: #651747;
+    --sij-acento: #B49A5A;
+    --sij-borde: #B8B0A1;
     --cop-aviso: #D8C39A;
 
     --sij-primario-hover: color-mix(in srgb, var(--sij-primario) 82%, white);
@@ -107,35 +107,6 @@
     border-left: 4px solid var(--sij-acento);
 }
 
-/* Historial de estados */
-.cop-historial {
-    list-style: none;
-    padding-left: 0;
-    margin: 0;
-}
-
-.cop-historial li {
-    position: relative;
-    padding: 0 0 .9rem 1.25rem;
-    border-left: 2px solid var(--sij-borde);
-    margin-left: .35rem;
-}
-
-.cop-historial li:last-child {
-    padding-bottom: 0;
-}
-
-.cop-historial li::before {
-    content: "";
-    position: absolute;
-    left: -6px;
-    top: .3rem;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--sij-acento);
-}
-
 /* Vista previa de la INE (solo en la validación) */
 .cop-ine {
     width: 100%;
@@ -158,20 +129,7 @@
     background: color-mix(in srgb, var(--cop-aviso) 30%, white);
 }
 
-/* Muestra de color en la administración */
-.cop-muestra {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: .5rem;
-    border: 1px solid var(--sij-borde);
-    flex-shrink: 0;
-}
-
-.form-control-color {
-    width: 3.5rem;
-}
-
-/* TEMPORAL: selector "Modo de prueba" del menú (se borra con el inicio de sesión del núcleo) */
+/* TEMPORAL: selector "Modo de prueba" del menú (oculto cuando existe usuarioSesion) */
 .cop-modo-prueba {
     padding: 0 .75rem;
 }

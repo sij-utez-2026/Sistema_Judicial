@@ -28,8 +28,9 @@
 
                 <n:tarjeta titulo="Identificación oficial (INE)">
                     <c:url var="urlIne" value="/copias/validacion/ine?id=${solicitud.id}"/>
+                    <c:url var="urlIneDescargar" value="/copias/validacion/ine?id=${solicitud.id}&descargar=1"/>
                     <c:choose>
-                        <c:when test="${empty solicitud.ineArchivoId}">
+                        <c:when test="${not solicitud.tieneIne}">
                             <p class="sij-descripcion mb-0">La solicitud no tiene identificación.</p>
                         </c:when>
                         <c:otherwise>
@@ -42,7 +43,10 @@
                                     <img class="cop-ine" src="<c:out value='${urlIne}'/>" alt="Identificación oficial del solicitante">
                                 </c:otherwise>
                             </c:choose>
-                            <div class="mt-2"><a href="<c:out value='${urlIne}'/>" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>
+                            <div class="mt-2 d-flex flex-wrap gap-3">
+                                <a href="<c:out value='${urlIne}'/>" target="_blank" rel="noopener">Abrir en otra pestaña</a>
+                                <a href="<c:out value='${urlIneDescargar}'/>">Descargar INE</a>
+                            </div>
                         </c:otherwise>
                     </c:choose>
                 </n:tarjeta>
@@ -60,10 +64,10 @@
                                     <thead><tr><th>Nombre</th><th>RFC</th><th>Rol</th></tr></thead>
                                     <tbody>
                                     <c:forEach var="p" items="${expediente.partes()}">
-                                        <c:set var="coincide" value="${fn:toUpperCase(p.rfc()) eq solicitud.solicitanteRfc}"/>
+                                        <c:set var="coincide" value="${not empty p.rfc() and fn:toUpperCase(p.rfc()) eq solicitud.solicitanteRfc}"/>
                                         <tr class="${coincide ? 'cop-coincide' : ''}">
                                             <td><c:out value="${p.nombre()}"/></td>
-                                            <td><c:out value="${p.rfc()}"/></td>
+                                            <td><c:out value="${empty p.rfc() ? '—' : p.rfc()}"/></td>
                                             <td>
                                                 <c:out value="${p.rol()}"/>
                                                 <c:if test="${coincide}"><div class="sij-texto-chico fw-semibold">Coincide el RFC</div></c:if>

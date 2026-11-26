@@ -6,11 +6,11 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.copias.Copias;
-import mx.edu.utez.sij.copias.RolesCopias;
-import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import mx.edu.utez.sij.copias.model.EstadoSolicitud;
 import mx.edu.utez.sij.copias.model.SolicitudCopia;
 import mx.edu.utez.sij.copias.service.ValidacionService;
+import mx.edu.utez.sij.copias.service.ValidacionService.IneDescarga;
+import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import mx.edu.utez.sij.copias.temporal.AccesoTemporal;
 import mx.edu.utez.sij.copias.temporal.ReglaNegocioException;
 import mx.edu.utez.sij.nucleo.web.Parametros;
@@ -19,7 +19,7 @@ import mx.edu.utez.sij.nucleo.web.Vistas;
 import java.io.IOException;
 
 /**
- * RF 3.1 Visto bueno: datos del solicitante, su INE y las partes del expediente para compararlas (COPIAS_PERSONAL).
+ * RF 3.1 Visto bueno: datos del solicitante, su INE y las partes del expediente para compararlas.
  * URL: GET /copias/validacion/detalle?id=5
  * Las públicas no pasan por validación (404).
  */
@@ -31,7 +31,7 @@ public class ValidacionDetalleServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        UsuarioCopias usuario = acceso.exigirRol(request, response, RolesCopias.PERSONAL);
+        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
         if (usuario == null) {
             return;
         }
@@ -45,10 +45,10 @@ public class ValidacionDetalleServlet extends HttpServlet {
         request.setAttribute("coincidencias", validacionService.partesQueCoinciden(solicitud));
         request.setAttribute("enEspera", solicitud.getEstado() == EstadoSolicitud.EN_ESPERA_VALIDACION);
         request.setAttribute("motivoMaximo", ValidacionService.MOTIVO_MAXIMO);
-        if (solicitud.getIneArchivoId() != null) {
+        if (solicitud.isTieneIne()) {
             try {
-                String nombre = validacionService.ine(solicitud.getId()).nombreOriginal();
-                request.setAttribute("ineEsPdf", nombre.toLowerCase().endsWith(".pdf"));
+                IneDescarga ine = validacionService.ine(solicitud.getId());
+                request.setAttribute("ineEsPdf", ine.tipo().isPdf());
             } catch (ReglaNegocioException e) {
                 request.setAttribute("error", e.getMessage());
             }

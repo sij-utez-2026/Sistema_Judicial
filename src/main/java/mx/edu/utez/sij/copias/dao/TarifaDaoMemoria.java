@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.Optional;
 
-/** TEMPORAL: ver DaoMemoria. */
+/** Implementación en memoria de {@link TarifaDao} para pruebas unitarias (sin conexión a MySQL). */
 public class TarifaDaoMemoria extends DaoMemoria<Tarifa> implements TarifaDao {
 
     @Override
@@ -22,6 +22,6 @@ public class TarifaDaoMemoria extends DaoMemoria<Tarifa> implements TarifaDao {
     @Override
     public Optional<Tarifa> findVigente(LocalDate fecha) {
         return filtrar(t -> !t.getVigenteDesde().isAfter(fecha)).stream()
-                .max(Comparator.comparing(Tarifa::getVigenteDesde));
+                .max(Comparator.comparing(Tarifa::getVigenteDesde).thenComparing(Tarifa::getId));
     }
 }

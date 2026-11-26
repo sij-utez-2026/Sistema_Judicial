@@ -3,7 +3,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
-<%-- Detalle de una solicitud: datos, siguiente paso según su estado e historial --%>
+<%-- Detalle de una solicitud: datos, estado actual, revisión (privadas) y entrega física --%>
 <t:layout titulo="Solicitud ${solicitud.folio}" modulo="copias" seccion="solicitudes">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
@@ -47,7 +47,7 @@
                     </span>
                 </c:when>
                 <c:when test="${estado eq 'ENTREGADO'}">
-                    <span>Copia entregada el <c:out value="${entrega.fechaTexto}"/>. El folio está inhabilitado.</span>
+                    <span>Copia entregada el <c:out value="${solicitud.fechaEntregaTexto}"/>. El folio está inhabilitado.</span>
                 </c:when>
                 <c:when test="${estado eq 'CANCELADO'}">
                     <span>Solicitud rechazada: <c:out value="${solicitud.motivoRechazo}"/></span>
@@ -60,13 +60,13 @@
                 <n:tarjeta titulo="Datos de la solicitud">
                     <div class="cop-dato"><span>Folio</span><strong><c:out value="${solicitud.folio}"/></strong></div>
                     <div class="cop-dato"><span>Fecha de solicitud</span><strong><c:out value="${solicitud.fechaSolicitudTexto}"/></strong></div>
+                    <c:if test="${not empty solicitud.capturadoPorNombre}">
+                        <div class="cop-dato"><span>Capturada por</span><strong><c:out value="${solicitud.capturadoPorNombre}"/></strong></div>
+                    </c:if>
                     <div class="cop-dato"><span>Expediente</span><strong><c:out value="${solicitud.numeroExpediente}"/> (<c:out value="${solicitud.tipoTexto}"/>)</strong></div>
                     <div class="cop-dato"><span>Juzgado</span><strong><c:out value="${solicitud.juzgado}"/></strong></div>
                     <div class="cop-dato"><span>Materia</span><strong><c:out value="${solicitud.materia}"/></strong></div>
                     <div class="cop-dato"><span>Costo</span><strong><c:out value="${solicitud.costoTexto}"/></strong></div>
-                    <c:if test="${not empty solicitud.fechaValidacion}">
-                        <div class="cop-dato"><span>Validada</span><strong><c:out value="${solicitud.fechaValidacionTexto}"/></strong></div>
-                    </c:if>
                 </n:tarjeta>
 
                 <n:tarjeta titulo="Solicitante">
@@ -83,32 +83,55 @@
             </div>
 
             <div class="col-lg-5">
-                <n:tarjeta titulo="Historial">
-                    <ol class="cop-historial">
-                        <c:forEach var="h" items="${historial}">
-                            <li>
-                                <div class="fw-semibold"><c:out value="${h.estadoNuevo.texto}"/></div>
-                                <div class="sij-texto-chico"><c:out value="${h.fechaTexto}"/></div>
-                                <c:if test="${not empty h.comentario}">
-                                    <div class="sij-texto-chico"><c:out value="${h.comentario}"/></div>
-                                </c:if>
-                            </li>
-                        </c:forEach>
-                    </ol>
-                </n:tarjeta>
-
-                <n:tarjeta titulo="Correos enviados">
+                <n:tarjeta titulo="Estado y revisión">
+                    <div class="cop-dato">
+                        <span>Estado actual</span>
+                        <n:estado valor="${solicitud.estado.texto}" color="${solicitud.estado.color}"/>
+                    </div>
                     <c:choose>
-                        <c:when test="${empty correos}">
-                            <p class="sij-descripcion mb-0">Aún no se ha enviado ningún correo.</p>
+                        <c:when test="${not solicitud.privada}">
+                            <p class="sij-descripcion mt-2 mb-0">
+                                Expediente público: no requiere revisión de identidad.
+                            </p>
+                        </c:when>
+                        <c:when test="${not empty solicitud.fechaValidacion}">
+                            <div class="cop-dato"><span>Resultado</span><strong><c:out value="${solicitud.resultadoRevisionTexto}"/></strong></div>
+                            <div class="cop-dato"><span>Fecha de revisión</span><strong><c:out value="${solicitud.fechaValidacionTexto}"/></strong></div>
+                            <c:if test="${not empty solicitud.validadoPorNombre}">
+                                <div class="cop-dato"><span>Revisada por</span><strong><c:out value="${solicitud.validadoPorNombre}"/></strong></div>
+                            </c:if>
+                            <c:if test="${not empty solicitud.motivoRechazo}">
+                                <div class="cop-dato"><span>Motivo de rechazo</span><strong><c:out value="${solicitud.motivoRechazo}"/></strong></div>
+                            </c:if>
                         </c:when>
                         <c:otherwise>
-                            <c:forEach var="m" items="${correos}">
-                                <div class="cop-dato">
-                                    <span><c:out value="${m.tipo.texto}"/><br><small><c:out value="${m.enviadoEnTexto}"/></small></span>
-                                    <n:estado valor="${m.exito ? 'Enviado' : 'Falló'}" color="${m.exito ? 'verde' : 'rojo'}"/>
-                                </div>
-                            </c:forEach>
+                            <p class="sij-descripcion mt-2 mb-0">
+                                Solicitud privada en espera de revisión por personal de Copias.
+                            </p>
+                        </c:otherwise>
+                    </c:choose>
+                </n:tarjeta>
+
+                <n:tarjeta titulo="Entrega física">
+                    <c:choose>
+                        <c:when test="${not empty solicitud.fechaEntrega}">
+                            <div class="cop-dato"><span>Estado</span><n:estado valor="Entregado" color="gris"/></div>
+                            <div class="cop-dato"><span>Fecha de entrega</span><strong><c:out value="${solicitud.fechaEntregaTexto}"/></strong></div>
+                            <c:if test="${not empty solicitud.entregadoPorNombre}">
+                                <div class="cop-dato"><span>Entregada por</span><strong><c:out value="${solicitud.entregadoPorNombre}"/></strong></div>
+                            </c:if>
+                            <p class="sij-texto-chico mt-2 mb-0">El folio quedó inhabilitado tras la entrega.</p>
+                        </c:when>
+                        <c:when test="${estado eq 'PAGADO_EN_PREPARACION' or estado eq 'LISTO_PARA_RECOGER'}">
+                            <p class="sij-descripcion mb-0">
+                                <c:out value="${estado eq 'LISTO_PARA_RECOGER' ? 'Lista para recoger en ventanilla.' : 'Pagada y en preparación para entrega.'}"/>
+                            </p>
+                        </c:when>
+                        <c:when test="${estado eq 'CANCELADO'}">
+                            <p class="sij-descripcion mb-0">No aplica: la solicitud fue rechazada.</p>
+                        </c:when>
+                        <c:otherwise>
+                            <p class="sij-descripcion mb-0">Aún no se ha registrado la entrega.</p>
                         </c:otherwise>
                     </c:choose>
                 </n:tarjeta>

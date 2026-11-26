@@ -13,21 +13,24 @@ import mx.edu.utez.sij.nucleo.web.Vistas;
 import java.io.IOException;
 
 /**
- * TEMPORAL: "Modo de prueba" del menú. Elige con qué persona se usa Copias (un trabajador o el administrador
- * del Equipo 5, o un usuario de prueba de Oficialía: admin_op / usuario_op).
- * URL: POST /copias/modo-prueba  con  usuarioId=5
- * Se borra cuando exista el inicio de sesión del núcleo: la persona saldrá de la cuenta con la que se entra.
+ * TEMPORAL: "Modo de prueba" del menú. Solo funciona cuando NO existe {@code usuarioSesion} del núcleo.
+ * Con sesión real responde 403.
  */
 @WebServlet("/copias/modo-prueba")
 public class ModoPruebaServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        if (Copias.sesion().haySesionDelNucleo(request)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                    "El modo de prueba solo está disponible cuando no hay una sesión iniciada.");
+            return;
+        }
         try {
             UsuarioCopias usuario = Copias.sesion().elegirUsuarioDePrueba(request, Parametros.numero(request, "usuarioId"));
             FlashMessage.exito(request, "Modo de prueba: " + usuario.getNombre(),
                     "Entra como " + usuario.getRolTexto() + (usuario.isDeOficialia() ? " desde Oficialía de Partes." : " de Copias."));
-            Vistas.redirigir(request, response, usuario.isAdmin() ? "/copias/admin" : "/copias");
+            Vistas.redirigir(request, response, "/copias");
         } catch (ReglaNegocioException e) {
             FlashMessage.error(request, e.getMessage());
             Vistas.redirigir(request, response, "/copias");
