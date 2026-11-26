@@ -69,11 +69,6 @@ public class MateriaServlet extends HttpServlet {
             if (error == null) {
                 FlashMessage.exito(request, "Materia actualizada", null);
             }
-        } else if ("eliminar".equals(action)) {
-            error = materiaDao.eliminar(Parametros.texto(request, "clave"));
-            if (error == null) {
-                FlashMessage.exito(request, "Materia eliminada", null);
-            }
         }
 
         if (error != null) {

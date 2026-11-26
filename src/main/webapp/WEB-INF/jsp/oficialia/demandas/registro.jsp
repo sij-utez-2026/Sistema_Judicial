@@ -17,13 +17,12 @@
 </head>
 <body class="sij-body">
 <div class="sij-app">
-    <jsp:include page="../sidebar.jsp">
+    <jsp:include page="../sidebarOperativo.jsp">
         <jsp:param name="active" value="registrar"/>
-        <jsp:param name="operativo" value="true"/>
     </jsp:include>
 
     <div class="sij-contenido">
-        <jsp:include page="../topbar.jsp"/>
+        <jsp:include page="../topbarOperativo.jsp"/>
 
         <main class="sij-main" id="contenido">
             <n:mensajes/>
@@ -130,8 +129,8 @@
                         <div class="col-md-6">
                             <label for="tipo" class="form-label fw-semibold small">Tipo de demanda *</label>
                             <select id="tipo" name="tipo" class="form-select" required>
-                                <option value="PUBLICO" ${empty tipoDemanda or tipoDemanda eq 'PUBLICO' ? 'selected' : ''}>Pública</option>
-                                <option value="PRIVADO" ${tipoDemanda eq 'PRIVADO' ? 'selected' : ''}>Privada</option>
+                                <option value="PUBLICA" ${empty tipoDemanda or tipoDemanda eq 'PUBLICA' or tipoDemanda eq 'PUBLICO' ? 'selected' : ''}>Pública</option>
+                                <option value="PRIVADA" ${tipoDemanda eq 'PRIVADA' or tipoDemanda eq 'PRIVADO' ? 'selected' : ''}>Privada</option>
                             </select>
                             <c:if test="${not empty errorTipo}">
                                 <div class="text-danger small mt-1"><c:out value="${errorTipo}"/></div>

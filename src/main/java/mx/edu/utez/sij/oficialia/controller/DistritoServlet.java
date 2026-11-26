@@ -69,11 +69,6 @@ public class DistritoServlet extends HttpServlet {
             if (error == null) {
                 FlashMessage.exito(request, "Distrito actualizado", null);
             }
-        } else if ("eliminar".equals(action)) {
-            error = distritoDao.eliminar(Parametros.texto(request, "clave"));
-            if (error == null) {
-                FlashMessage.exito(request, "Distrito eliminado", null);
-            }
         }
 
         if (error != null) {

@@ -15,12 +15,12 @@ public class MateriaDao {
 
     public List<Materia> listar(String q) {
         StringBuilder sql = new StringBuilder(
-                "SELECT clave_materia, nombre, descripcion, estado FROM materia_Ofc");
+                "SELECT id_materia, nombre, descripcion, estado FROM materia_Ofc");
         boolean tieneFiltro = q != null && !q.isBlank();
         if (tieneFiltro) {
-            sql.append(" WHERE LOWER(clave_materia) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(COALESCE(descripcion, '')) LIKE ? OR LOWER(estado) LIKE ?");
+            sql.append(" WHERE CAST(id_materia AS CHAR) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(COALESCE(descripcion, '')) LIKE ? OR LOWER(estado) LIKE ?");
         }
-        sql.append(" ORDER BY clave_materia ASC");
+        sql.append(" ORDER BY id_materia ASC");
 
         List<Materia> lista = new ArrayList<>();
         try (Connection con = ConexionBD.obtener();
@@ -54,13 +54,14 @@ public class MateriaDao {
     }
 
     public Materia getById(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return null;
         }
-        String sql = "SELECT clave_materia, nombre, descripcion, estado FROM materia_Ofc WHERE clave_materia = ?";
+        String sql = "SELECT id_materia, nombre, descripcion, estado FROM materia_Ofc WHERE id_materia = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave.trim());
+            ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? leer(rs) : null;
             }
@@ -70,47 +71,37 @@ public class MateriaDao {
     }
 
     public String crear(Materia materia) {
-        if (materia.getClave() == null || materia.getClave().isBlank()) {
-            return "La clave de la materia es obligatoria.";
-        }
-        if (materia.getClave().trim().length() > 10) {
-            return "La clave de la materia no debe exceder 10 caracteres.";
-        }
         if (materia.getNombre() == null || materia.getNombre().isBlank()) {
             return "El nombre de la materia es obligatorio.";
         }
-        String clave = materia.getClave().trim().toUpperCase();
-        if (getById(clave) != null) {
-            return "Ya existe una materia registrada con la clave " + clave + ".";
-        }
-        String sql = "INSERT INTO materia_Ofc (clave_materia, nombre, descripcion, estado) VALUES (?, ?, ?, 'ACTIVO')";
+        String sql = "INSERT INTO materia_Ofc (nombre, descripcion, estado) VALUES (?, ?, 'ACTIVO')";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave);
-            ps.setString(2, materia.getNombre().trim());
-            ps.setString(3, vacioANull(materia.getDescripcion()));
+            ps.setString(1, materia.getNombre().trim());
+            ps.setString(2, vacioANull(materia.getDescripcion()));
             ps.executeUpdate();
             return null;
         } catch (SQLIntegrityConstraintViolationException e) {
-            return "Ya existe una materia registrada con esa clave o nombre.";
+            return "Ya existe una materia registrada con ese nombre.";
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo registrar la materia", e);
         }
     }
 
     public String actualizar(Materia materia) {
-        if (materia.getClave() == null || materia.getClave().isBlank()) {
-            return "No se especificó la clave de la materia.";
+        Integer id = parsearId(materia.getClave());
+        if (id == null) {
+            return "No se especificó el identificador de la materia.";
         }
         if (materia.getNombre() == null || materia.getNombre().isBlank()) {
             return "El nombre de la materia es obligatorio.";
         }
-        String sql = "UPDATE materia_Ofc SET nombre = ?, descripcion = ? WHERE clave_materia = ?";
+        String sql = "UPDATE materia_Ofc SET nombre = ?, descripcion = ? WHERE id_materia = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, materia.getNombre().trim());
             ps.setString(2, vacioANull(materia.getDescripcion()));
-            ps.setString(3, materia.getClave().trim());
+            ps.setInt(3, id);
             if (ps.executeUpdate() == 0) {
                 return "No se encontró la materia a actualizar.";
             }
@@ -128,11 +119,11 @@ public class MateriaDao {
             return "No se encontró la materia especificada.";
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE materia_Ofc SET estado = ? WHERE clave_materia = ?";
+        String sql = "UPDATE materia_Ofc SET estado = ? WHERE id_materia = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
-            ps.setString(2, actual.getClave());
+            ps.setInt(2, Integer.parseInt(actual.getClave()));
             ps.executeUpdate();
             return null;
         } catch (SQLException e) {
@@ -141,13 +132,14 @@ public class MateriaDao {
     }
 
     public String eliminar(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se especificó la materia a eliminar.";
         }
-        String sql = "DELETE FROM materia_Ofc WHERE clave_materia = ?";
+        String sql = "DELETE FROM materia_Ofc WHERE id_materia = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave.trim());
+            ps.setInt(1, id);
             if (ps.executeUpdate() == 0) {
                 return "No se encontró la materia a eliminar.";
             }
@@ -161,11 +153,22 @@ public class MateriaDao {
 
     private Materia leer(ResultSet rs) throws SQLException {
         return new Materia(
-                rs.getString("clave_materia"),
+                String.valueOf(rs.getInt("id_materia")),
                 rs.getString("nombre"),
                 rs.getString("descripcion"),
                 rs.getString("estado")
         );
+    }
+
+    private Integer parsearId(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(valor.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private String vacioANull(String texto) {

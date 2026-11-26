@@ -104,12 +104,6 @@
                                                         data-cabecera="<c:out value='${d.cabecera}'/>">
                                                     <n:icono nombre="editar" tamano="15"/>
                                                 </button>
-                                                <button type="button" class="ofi-btn-action ofi-btn-action-danger" title="Eliminar distrito"
-                                                        data-eliminar-distrito
-                                                        data-clave="<c:out value='${d.clave}'/>"
-                                                        data-nombre="<c:out value='${d.nombre}'/>">
-                                                    &#128465;
-                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -149,13 +143,7 @@
             <input type="hidden" name="action" value="crear">
             <div class="p-4 bg-white">
                 <div class="row g-3">
-                    <div class="col-sm-5">
-                        <label class="form-label fw-semibold" for="new-distrito-clave">
-                            Clave <span class="text-danger">*</span>
-                        </label>
-                        <input type="text" id="new-distrito-clave" name="clave" maxlength="10" class="form-control" placeholder="Ej. D03" required>
-                    </div>
-                    <div class="col-sm-7">
+                    <div class="col-12">
                         <label class="form-label fw-semibold" for="new-distrito-nombre">
                             Nombre del distrito <span class="text-danger">*</span>
                         </label>
@@ -219,34 +207,6 @@
             <div class="d-flex justify-content-end gap-2 p-3 px-4 border-top bg-white">
                 <button type="button" class="btn btn-sij-secundario" data-close-modal>Cancelar</button>
                 <button type="submit" class="btn btn-primary">Guardar cambios</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- MODAL ELIMINAR DISTRITO -->
-<div class="ofi-modal-backdrop" id="modalEliminarDistrito">
-    <div class="ofi-modal-dialog" style="max-width: 440px;">
-        <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom bg-white">
-            <h2 class="h5 fw-semibold mb-0 text-danger">&#9888; ¿Eliminar distrito?</h2>
-            <button type="button" class="ofi-modal-close" data-close-modal aria-label="Cerrar">&times;</button>
-        </div>
-
-        <form action="<c:url value='/oficialia/distritos'/>" method="post">
-            <n:csrf/>
-            <input type="hidden" name="action" value="eliminar">
-            <input type="hidden" id="delete-distrito-clave" name="clave">
-
-            <div class="p-4 bg-white">
-                <p class="sij-texto-suave mb-2" style="font-size: .88rem;">
-                    Esta acción dará de baja el distrito seleccionado del catálogo judicial:
-                </p>
-                <div id="delete-distrito-nombre" class="p-2 px-3 rounded bg-light border text-danger fw-semibold"></div>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2 p-3 px-4 border-top bg-white">
-                <button type="button" class="btn btn-sij-secundario" data-close-modal>Cancelar</button>
-                <button type="submit" class="btn btn-danger">Eliminar definitivamente</button>
             </div>
         </form>
     </div>

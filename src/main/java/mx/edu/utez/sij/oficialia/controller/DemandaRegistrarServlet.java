@@ -39,20 +39,20 @@ public class DemandaRegistrarServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        UsuarioSesion usuario = OficialiaAuth.exigirSesion(request, response);
+        UsuarioSesion usuario = OficialiaAuth.exigirOperativo(request, response);
         if (usuario == null) {
             return;
         }
         OficialiaAuth.cargarContextoOperativo(request, usuario);
         request.setAttribute("materias", listarMateriasActivas());
-        request.setAttribute("tipoDemanda", "PUBLICO");
+        request.setAttribute("tipoDemanda", "PUBLICA");
         Vistas.mostrar(request, response, "oficialia/demandas/registro");
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        UsuarioSesion usuario = OficialiaAuth.exigirSesion(request, response);
+        UsuarioSesion usuario = OficialiaAuth.exigirOperativo(request, response);
         if (usuario == null) {
             return;
         }
@@ -78,7 +78,11 @@ public class DemandaRegistrarServlet extends HttpServlet {
             mostrarErrorFormulario(request, response, "Revisa los campos obligatorios marcados con *.");
             return;
         }
-        if (tipoDemanda == null || (!"PUBLICO".equalsIgnoreCase(tipoDemanda) && !"PRIVADO".equalsIgnoreCase(tipoDemanda))) {
+        if (tipoDemanda == null
+                || (!"PUBLICA".equalsIgnoreCase(tipoDemanda)
+                && !"PRIVADA".equalsIgnoreCase(tipoDemanda)
+                && !"PUBLICO".equalsIgnoreCase(tipoDemanda)
+                && !"PRIVADO".equalsIgnoreCase(tipoDemanda))) {
             request.setAttribute("errorTipo", "Selecciona el tipo de demanda.");
             mostrarErrorFormulario(request, response, "Revisa los campos obligatorios marcados con *.");
             return;

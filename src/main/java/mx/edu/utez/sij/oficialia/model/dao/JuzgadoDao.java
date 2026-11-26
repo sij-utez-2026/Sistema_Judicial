@@ -14,17 +14,17 @@ import java.util.List;
 public class JuzgadoDao {
 
     private static final String SELECT =
-            "SELECT j.clave_juzgado, j.nombre, j.estado, j.clave_distrito, d.nombre AS nombre_distrito"
+            "SELECT j.id_juzgado, j.num_juzgado, j.nombre, j.estado, j.id_distrito, d.nombre AS nombre_distrito"
                     + " FROM juzgado_Ofc j"
-                    + " JOIN distrito_Ofc d ON d.clave_distrito = j.clave_distrito";
+                    + " JOIN distrito_Ofc d ON d.id_distrito = j.id_distrito";
 
     public List<Juzgado> listar(String q) {
         StringBuilder sql = new StringBuilder(SELECT);
         boolean tieneFiltro = q != null && !q.isBlank();
         if (tieneFiltro) {
-            sql.append(" WHERE LOWER(j.clave_juzgado) LIKE ? OR LOWER(j.nombre) LIKE ? OR LOWER(d.nombre) LIKE ? OR LOWER(j.estado) LIKE ?");
+            sql.append(" WHERE CAST(j.num_juzgado AS CHAR) LIKE ? OR LOWER(j.nombre) LIKE ? OR LOWER(d.nombre) LIKE ? OR LOWER(j.estado) LIKE ?");
         }
-        sql.append(" ORDER BY j.clave_juzgado ASC");
+        sql.append(" ORDER BY j.num_juzgado ASC, j.id_juzgado ASC");
 
         List<Juzgado> lista = new ArrayList<>();
         try (Connection con = ConexionBD.obtener();
@@ -62,6 +62,23 @@ public class JuzgadoDao {
         }
     }
 
+    public List<Juzgado> listarSinOficialia() {
+        String sql = SELECT + " WHERE j.estado = 'ACTIVO'"
+                + " AND NOT EXISTS (SELECT 1 FROM oficialia_Ofc o WHERE o.id_juzgado = j.id_juzgado)"
+                + " ORDER BY j.nombre ASC";
+        List<Juzgado> lista = new ArrayList<>();
+        try (Connection con = ConexionBD.obtener();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(leer(rs));
+            }
+            return lista;
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron consultar los juzgados disponibles", e);
+        }
+    }
+
     public int contar() {
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM juzgado_Ofc");
@@ -73,12 +90,13 @@ public class JuzgadoDao {
     }
 
     public Juzgado getById(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return null;
         }
         try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(SELECT + " WHERE j.clave_juzgado = ?")) {
-            ps.setString(1, clave.trim());
+             PreparedStatement ps = con.prepareStatement(SELECT + " WHERE j.id_juzgado = ?")) {
+            ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? leer(rs) : null;
             }
@@ -88,53 +106,64 @@ public class JuzgadoDao {
     }
 
     public String crear(Juzgado juzgado) {
-        if (juzgado.getClave() == null || juzgado.getClave().isBlank()) {
-            return "La clave del juzgado es obligatoria.";
-        }
-        if (juzgado.getClave().trim().length() > 10) {
-            return "La clave del juzgado no debe exceder 10 caracteres.";
-        }
         if (juzgado.getNombre() == null || juzgado.getNombre().isBlank()) {
             return "El nombre del juzgado es obligatorio.";
         }
-        if (juzgado.getClaveDistrito() == null || juzgado.getClaveDistrito().isBlank()) {
+        Integer idDistrito = parsearId(juzgado.getClaveDistrito());
+        if (idDistrito == null) {
             return "Seleccione un distrito válido.";
         }
-        String clave = juzgado.getClave().trim().toUpperCase();
-        if (getById(clave) != null) {
-            return "Ya existe un juzgado registrado con la clave " + clave + ".";
-        }
-        String sql = "INSERT INTO juzgado_Ofc (clave_juzgado, nombre, estado, clave_distrito) VALUES (?, ?, 'ACTIVO', ?)";
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave);
-            ps.setString(2, juzgado.getNombre().trim());
-            ps.setString(3, juzgado.getClaveDistrito().trim());
-            ps.executeUpdate();
-            return null;
-        } catch (SQLIntegrityConstraintViolationException e) {
-            return "No se pudo registrar el juzgado: verifique que la clave no esté duplicada y el distrito exista.";
+        try (Connection con = ConexionBD.obtener()) {
+            con.setAutoCommit(false);
+            try {
+                int siguienteNum = 1;
+                try (PreparedStatement psMax = con.prepareStatement(
+                        "SELECT COALESCE(MAX(num_juzgado), 0) + 1 FROM juzgado_Ofc FOR UPDATE");
+                     ResultSet rs = psMax.executeQuery()) {
+                    if (rs.next()) {
+                        siguienteNum = rs.getInt(1);
+                    }
+                }
+                String sql = "INSERT INTO juzgado_Ofc (num_juzgado, nombre, estado, id_distrito) VALUES (?, ?, 'ACTIVO', ?)";
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, siguienteNum);
+                    ps.setString(2, juzgado.getNombre().trim());
+                    ps.setInt(3, idDistrito);
+                    ps.executeUpdate();
+                }
+                con.commit();
+                juzgado.setNumJuzgado(siguienteNum);
+                return null;
+            } catch (SQLIntegrityConstraintViolationException e) {
+                con.rollback();
+                return "No se pudo registrar el juzgado: verifique que el distrito exista.";
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            }
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo registrar el juzgado", e);
         }
     }
 
     public String actualizar(Juzgado juzgado) {
-        if (juzgado.getClave() == null || juzgado.getClave().isBlank()) {
-            return "No se especificó la clave del juzgado.";
+        Integer id = parsearId(juzgado.getClave());
+        if (id == null) {
+            return "No se especificó el identificador del juzgado.";
         }
         if (juzgado.getNombre() == null || juzgado.getNombre().isBlank()) {
             return "El nombre del juzgado es obligatorio.";
         }
-        if (juzgado.getClaveDistrito() == null || juzgado.getClaveDistrito().isBlank()) {
+        Integer idDistrito = parsearId(juzgado.getClaveDistrito());
+        if (idDistrito == null) {
             return "Seleccione un distrito válido.";
         }
-        String sql = "UPDATE juzgado_Ofc SET nombre = ?, clave_distrito = ? WHERE clave_juzgado = ?";
+        String sql = "UPDATE juzgado_Ofc SET nombre = ?, id_distrito = ? WHERE id_juzgado = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, juzgado.getNombre().trim());
-            ps.setString(2, juzgado.getClaveDistrito().trim());
-            ps.setString(3, juzgado.getClave().trim());
+            ps.setInt(2, idDistrito);
+            ps.setInt(3, id);
             if (ps.executeUpdate() == 0) {
                 return "No se encontró el juzgado a actualizar.";
             }
@@ -152,11 +181,11 @@ public class JuzgadoDao {
             return "No se encontró el juzgado especificado.";
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE juzgado_Ofc SET estado = ? WHERE clave_juzgado = ?";
+        String sql = "UPDATE juzgado_Ofc SET estado = ? WHERE id_juzgado = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
-            ps.setString(2, actual.getClave());
+            ps.setInt(2, Integer.parseInt(actual.getClave()));
             ps.executeUpdate();
             return null;
         } catch (SQLException e) {
@@ -165,13 +194,14 @@ public class JuzgadoDao {
     }
 
     public String eliminar(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se especificó el juzgado a eliminar.";
         }
-        String sql = "DELETE FROM juzgado_Ofc WHERE clave_juzgado = ?";
+        String sql = "DELETE FROM juzgado_Ofc WHERE id_juzgado = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave.trim());
+            ps.setInt(1, id);
             if (ps.executeUpdate() == 0) {
                 return "No se encontró el juzgado a eliminar.";
             }
@@ -184,12 +214,25 @@ public class JuzgadoDao {
     }
 
     private Juzgado leer(ResultSet rs) throws SQLException {
-        return new Juzgado(
-                rs.getString("clave_juzgado"),
+        Juzgado j = new Juzgado(
+                String.valueOf(rs.getInt("id_juzgado")),
                 rs.getString("nombre"),
-                rs.getString("clave_distrito"),
+                String.valueOf(rs.getInt("id_distrito")),
                 rs.getString("nombre_distrito"),
                 rs.getString("estado")
         );
+        j.setNumJuzgado(rs.getInt("num_juzgado"));
+        return j;
+    }
+
+    private Integer parsearId(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(valor.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

@@ -7,10 +7,13 @@ import java.util.List;
 public class Demanda implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    private long idDemanda;
+    private int anio;
+    private int consecutivo;
     private String folio;
     private String claveMateria;
     private String materia;
-    private String tipo; // "PUBLICO" o "PRIVADO"
+    private String tipo; // "PUBLICA" o "PRIVADA"
     private String claveOficialia;
     private String oficialia;
     private String claveJuzgado;
@@ -28,6 +31,30 @@ public class Demanda implements Serializable {
     private String nombreMesa;
 
     private List<DocumentoDemanda> documentos = new ArrayList<>();
+
+    public long getIdDemanda() {
+        return idDemanda;
+    }
+
+    public void setIdDemanda(long idDemanda) {
+        this.idDemanda = idDemanda;
+    }
+
+    public int getAnio() {
+        return anio;
+    }
+
+    public void setAnio(int anio) {
+        this.anio = anio;
+    }
+
+    public int getConsecutivo() {
+        return consecutivo;
+    }
+
+    public void setConsecutivo(int consecutivo) {
+        this.consecutivo = consecutivo;
+    }
 
     public String getFolio() {
         return folio;
@@ -54,7 +81,7 @@ public class Demanda implements Serializable {
     }
 
     public String getTipo() {
-        return tipo != null ? tipo : "PUBLICO";
+        return tipo != null ? tipo : "PUBLICA";
     }
 
     public void setTipo(String tipo) {
@@ -62,7 +89,8 @@ public class Demanda implements Serializable {
     }
 
     public String getTipoTexto() {
-        return "PRIVADO".equalsIgnoreCase(getTipo()) ? "Privada" : "Pública";
+        return ("PRIVADA".equalsIgnoreCase(getTipo()) || "PRIVADO".equalsIgnoreCase(getTipo()))
+                ? "Privada" : "Pública";
     }
 
     public String getClaveOficialia() {

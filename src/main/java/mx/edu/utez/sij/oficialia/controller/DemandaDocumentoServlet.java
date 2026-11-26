@@ -22,7 +22,7 @@ public class DemandaDocumentoServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        UsuarioSesion usuario = OficialiaAuth.exigirSesion(request, response);
+        UsuarioSesion usuario = OficialiaAuth.exigirOperativo(request, response);
         if (usuario == null) {
             return;
         }

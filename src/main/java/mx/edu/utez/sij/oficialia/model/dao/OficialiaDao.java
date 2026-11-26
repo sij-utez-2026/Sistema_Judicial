@@ -18,14 +18,14 @@ public class OficialiaDao {
     public static final String ROL_OFICIALIA_ADMIN = "OFICIALIA_ADMIN";
 
     private static final String SELECT =
-            "SELECT o.clave_oficialia, o.nombre, o.estado, o.clave_juzgado,"
+            "SELECT o.id_oficialia, o.nombre, o.estado, o.id_juzgado,"
                     + " j.nombre AS nombre_juzgado, d.nombre AS nombre_distrito,"
                     + " adm.id_usuario AS admin_id, adm.nombre_completo AS admin_nombre, adm.correo AS admin_correo"
                     + " FROM oficialia_Ofc o"
-                    + " JOIN juzgado_Ofc j ON j.clave_juzgado = o.clave_juzgado"
-                    + " JOIN distrito_Ofc d ON d.clave_distrito = j.clave_distrito"
+                    + " JOIN juzgado_Ofc j ON j.id_juzgado = o.id_juzgado"
+                    + " JOIN distrito_Ofc d ON d.id_distrito = j.id_distrito"
                     + " LEFT JOIN ("
-                    + "   SELECT op.clave_oficialia, u.id_usuario,"
+                    + "   SELECT op.id_oficialia, u.id_usuario,"
                     + "          CONCAT_WS(' ', u.nombre, u.apellido_paterno, NULLIF(u.apellido_materno, '')) AS nombre_completo,"
                     + "          u.correo"
                     + "   FROM oficialia_personal_Ofc op"
@@ -37,19 +37,19 @@ public class OficialiaDao {
                     + "         FROM oficialia_personal_Ofc op2"
                     + "         JOIN user_Ofc u2 ON u2.id_usuario = op2.id_usuario"
                     + "         JOIN Rol r2 ON r2.id_rol = u2.id_rol"
-                    + "         WHERE op2.clave_oficialia = op.clave_oficialia"
+                    + "         WHERE op2.id_oficialia = op.id_oficialia"
                     + "           AND r2.rol = '" + ROL_OFICIALIA_ADMIN + "'"
                     + "     )"
-                    + " ) adm ON adm.clave_oficialia = o.clave_oficialia";
+                    + " ) adm ON adm.id_oficialia = o.id_oficialia";
 
     public List<Oficialia> listar(String q) {
         StringBuilder sql = new StringBuilder(SELECT);
         boolean tieneFiltro = q != null && !q.isBlank();
         if (tieneFiltro) {
-            sql.append(" WHERE LOWER(o.clave_oficialia) LIKE ? OR LOWER(o.nombre) LIKE ? OR LOWER(j.nombre) LIKE ?"
+            sql.append(" WHERE CAST(o.id_oficialia AS CHAR) LIKE ? OR LOWER(o.nombre) LIKE ? OR LOWER(j.nombre) LIKE ?"
                     + " OR LOWER(COALESCE(adm.nombre_completo, '')) LIKE ? OR LOWER(o.estado) LIKE ?");
         }
-        sql.append(" ORDER BY o.clave_oficialia ASC");
+        sql.append(" ORDER BY o.id_oficialia ASC");
 
         List<Oficialia> lista = new ArrayList<>();
         try (Connection con = ConexionBD.obtener();
@@ -84,12 +84,13 @@ public class OficialiaDao {
     }
 
     public Oficialia getById(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return null;
         }
         try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(SELECT + " WHERE o.clave_oficialia = ?")) {
-            ps.setString(1, clave.trim());
+             PreparedStatement ps = con.prepareStatement(SELECT + " WHERE o.id_oficialia = ?")) {
+            ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? leer(rs) : null;
             }
@@ -98,10 +99,6 @@ public class OficialiaDao {
         }
     }
 
-    /**
-     * Crea una oficialía junto con su administrador de oficialía (user_Ofc + oficialia_personal_Ofc)
-     * en una sola transacción. El trigger de BD sincroniza el usuario hacia Login.
-     */
     public String crearConAdministrador(Oficialia oficialia, Usuario admin, String contrasenaCifrada) {
         String errorOfi = validarOficialia(oficialia);
         if (errorOfi != null) {
@@ -111,13 +108,10 @@ public class OficialiaDao {
         if (errorAdmin != null) {
             return errorAdmin;
         }
-        String clave = oficialia.getClave().trim().toUpperCase();
+        int idJuzgado = Integer.parseInt(oficialia.getClaveJuzgado().trim());
         String correo = admin.getCorreo().trim().toLowerCase();
 
         try (Connection con = ConexionBD.obtener()) {
-            if (existeClave(con, clave)) {
-                return "Ya existe una oficialía registrada con la clave " + clave + ".";
-            }
             if (existeCorreoEnSistema(con, correo)) {
                 return "Ya existe un usuario registrado con el correo " + correo + ".";
             }
@@ -126,22 +120,26 @@ public class OficialiaDao {
             try {
                 int idRol = obtenerORegistrarRolAdmin(con);
 
-                String sqlOfi = "INSERT INTO oficialia_Ofc (clave_oficialia, nombre, estado, clave_juzgado) VALUES (?, ?, 'ACTIVO', ?)";
-                try (PreparedStatement ps = con.prepareStatement(sqlOfi)) {
-                    ps.setString(1, clave);
-                    ps.setString(2, oficialia.getNombre().trim());
-                    ps.setString(3, oficialia.getClaveJuzgado().trim());
+                int idOficialia;
+                String sqlOfi = "INSERT INTO oficialia_Ofc (nombre, estado, id_juzgado) VALUES (?, 'ACTIVO', ?)";
+                try (PreparedStatement ps = con.prepareStatement(sqlOfi, Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setString(1, oficialia.getNombre().trim());
+                    ps.setInt(2, idJuzgado);
                     ps.executeUpdate();
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        keys.next();
+                        idOficialia = keys.getInt(1);
+                    }
                 }
 
                 long idUsuario = insertarUsuarioOficialia(con, admin, correo, contrasenaCifrada, idRol);
-                vincularPersonal(con, idUsuario, clave);
+                vincularPersonal(con, idUsuario, idOficialia);
 
                 con.commit();
                 return null;
             } catch (SQLIntegrityConstraintViolationException e) {
                 con.rollback();
-                return "No se pudo guardar: la clave de oficialía o el correo ya están registrados, o el juzgado no es válido.";
+                return "No se pudo guardar: el juzgado ya tiene una oficialía asignada o el correo ya existe.";
             } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
@@ -151,22 +149,19 @@ public class OficialiaDao {
         }
     }
 
-    /**
-     * Crea un nuevo usuario con rol OFICIALIA_ADMIN y lo asigna como administrador de una oficialía existente.
-     */
     public String asignarNuevoAdministrador(String claveOficialia, Usuario admin, String contrasenaCifrada) {
-        if (claveOficialia == null || claveOficialia.isBlank()) {
+        Integer idOficialia = parsearId(claveOficialia);
+        if (idOficialia == null) {
             return "No se especificó la oficialía.";
         }
         String errorAdmin = validarAdmin(admin);
         if (errorAdmin != null) {
             return errorAdmin;
         }
-        String clave = claveOficialia.trim();
         String correo = admin.getCorreo().trim().toLowerCase();
 
         try (Connection con = ConexionBD.obtener()) {
-            if (!existeClave(con, clave)) {
+            if (!existeId(con, idOficialia)) {
                 return "La oficialía seleccionada no existe.";
             }
             if (existeCorreoEnSistema(con, correo)) {
@@ -178,18 +173,17 @@ public class OficialiaDao {
                 int idRol = obtenerORegistrarRolAdmin(con);
                 long idUsuario = insertarUsuarioOficialia(con, admin, correo, contrasenaCifrada, idRol);
 
-                // Desvincula al administrador anterior de esta oficialía (solo rol OFICIALIA_ADMIN)
                 String sqlLimpiar = "DELETE op FROM oficialia_personal_Ofc op"
                         + " JOIN user_Ofc u ON u.id_usuario = op.id_usuario"
                         + " JOIN Rol r ON r.id_rol = u.id_rol"
-                        + " WHERE op.clave_oficialia = ? AND r.rol = ?";
+                        + " WHERE op.id_oficialia = ? AND r.rol = ?";
                 try (PreparedStatement ps = con.prepareStatement(sqlLimpiar)) {
-                    ps.setString(1, clave);
+                    ps.setInt(1, idOficialia);
                     ps.setString(2, ROL_OFICIALIA_ADMIN);
                     ps.executeUpdate();
                 }
 
-                vincularPersonal(con, idUsuario, clave);
+                vincularPersonal(con, idUsuario, idOficialia);
                 con.commit();
                 return null;
             } catch (SQLIntegrityConstraintViolationException e) {
@@ -205,22 +199,27 @@ public class OficialiaDao {
     }
 
     public String actualizar(Oficialia oficialia) {
+        Integer id = parsearId(oficialia.getClave());
+        if (id == null) {
+            return "No se especificó el identificador de la oficialía.";
+        }
         String errorOfi = validarOficialia(oficialia);
         if (errorOfi != null) {
             return errorOfi;
         }
-        String sql = "UPDATE oficialia_Ofc SET nombre = ?, clave_juzgado = ? WHERE clave_oficialia = ?";
+        int idJuzgado = Integer.parseInt(oficialia.getClaveJuzgado().trim());
+        String sql = "UPDATE oficialia_Ofc SET nombre = ?, id_juzgado = ? WHERE id_oficialia = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, oficialia.getNombre().trim());
-            ps.setString(2, oficialia.getClaveJuzgado().trim());
-            ps.setString(3, oficialia.getClave().trim());
+            ps.setInt(2, idJuzgado);
+            ps.setInt(3, id);
             if (ps.executeUpdate() == 0) {
                 return "No se encontró la oficialía a actualizar.";
             }
             return null;
         } catch (SQLIntegrityConstraintViolationException e) {
-            return "El juzgado seleccionado no existe.";
+            return "El juzgado seleccionado ya cuenta con una oficialía o no existe.";
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo actualizar la oficialía", e);
         }
@@ -232,11 +231,11 @@ public class OficialiaDao {
             return "No se encontró la oficialía especificada.";
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE oficialia_Ofc SET estado = ? WHERE clave_oficialia = ?";
+        String sql = "UPDATE oficialia_Ofc SET estado = ? WHERE id_oficialia = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
-            ps.setString(2, actual.getClave());
+            ps.setInt(2, Integer.parseInt(actual.getClave()));
             ps.executeUpdate();
             return null;
         } catch (SQLException e) {
@@ -245,19 +244,19 @@ public class OficialiaDao {
     }
 
     public String eliminar(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se especificó la oficialía a eliminar.";
         }
-        String claveLimpia = clave.trim();
         try (Connection con = ConexionBD.obtener()) {
             con.setAutoCommit(false);
             try {
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM oficialia_personal_Ofc WHERE clave_oficialia = ?")) {
-                    ps.setString(1, claveLimpia);
+                try (PreparedStatement ps = con.prepareStatement("DELETE FROM oficialia_personal_Ofc WHERE id_oficialia = ?")) {
+                    ps.setInt(1, id);
                     ps.executeUpdate();
                 }
-                try (PreparedStatement ps = con.prepareStatement("DELETE FROM oficialia_Ofc WHERE clave_oficialia = ?")) {
-                    ps.setString(1, claveLimpia);
+                try (PreparedStatement ps = con.prepareStatement("DELETE FROM oficialia_Ofc WHERE id_oficialia = ?")) {
+                    ps.setInt(1, id);
                     if (ps.executeUpdate() == 0) {
                         con.rollback();
                         return "No se encontró la oficialía a eliminar.";
@@ -278,16 +277,10 @@ public class OficialiaDao {
     }
 
     private String validarOficialia(Oficialia o) {
-        if (o.getClave() == null || o.getClave().isBlank()) {
-            return "La clave de la oficialía es obligatoria.";
-        }
-        if (o.getClave().trim().length() > 10) {
-            return "La clave de la oficialía no debe exceder 10 caracteres.";
-        }
         if (o.getNombre() == null || o.getNombre().isBlank()) {
             return "El nombre de la oficialía es obligatorio.";
         }
-        if (o.getClaveJuzgado() == null || o.getClaveJuzgado().isBlank()) {
+        if (parsearId(o.getClaveJuzgado()) == null) {
             return "Seleccione un juzgado válido.";
         }
         return null;
@@ -309,9 +302,9 @@ public class OficialiaDao {
         return null;
     }
 
-    private boolean existeClave(Connection con, String clave) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM oficialia_Ofc WHERE clave_oficialia = ?")) {
-            ps.setString(1, clave);
+    private boolean existeId(Connection con, int idOficialia) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM oficialia_Ofc WHERE id_oficialia = ?")) {
+            ps.setInt(1, idOficialia);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -353,6 +346,13 @@ public class OficialiaDao {
 
     private long insertarUsuarioOficialia(Connection con, Usuario admin, String correo, String contrasenaCifrada, int idRol)
             throws SQLException {
+        String sqlLogin = "INSERT INTO Login (correo, contrasena, intentos_fallidos, bloqueado_hasta) "
+                + "VALUES (?, ?, 0, NULL) ON DUPLICATE KEY UPDATE contrasena = VALUES(contrasena)";
+        try (PreparedStatement psLogin = con.prepareStatement(sqlLogin)) {
+            psLogin.setString(1, correo);
+            psLogin.setString(2, contrasenaCifrada);
+            psLogin.executeUpdate();
+        }
         String sql = "INSERT INTO user_Ofc (nombre, apellido_paterno, apellido_materno, correo, contrasena, id_rol, Status)"
                 + " VALUES (?, ?, ?, ?, ?, ?, TRUE)";
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -371,21 +371,32 @@ public class OficialiaDao {
         }
     }
 
-    private void vincularPersonal(Connection con, long idUsuario, String claveOficialia) throws SQLException {
-        String sql = "INSERT INTO oficialia_personal_Ofc (id_usuario, clave_oficialia) VALUES (?, ?)";
+    private void vincularPersonal(Connection con, long idUsuario, int idOficialia) throws SQLException {
+        String sql = "INSERT INTO oficialia_personal_Ofc (id_usuario, id_oficialia) VALUES (?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setLong(1, idUsuario);
-            ps.setString(2, claveOficialia);
+            ps.setInt(2, idOficialia);
             ps.executeUpdate();
+        }
+    }
+
+    private Integer parsearId(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(valor.trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
     private Oficialia leer(ResultSet rs) throws SQLException {
         Oficialia ofi = new Oficialia();
-        ofi.setClave(rs.getString("clave_oficialia"));
+        ofi.setClave(String.valueOf(rs.getInt("id_oficialia")));
         ofi.setNombre(rs.getString("nombre"));
         ofi.setEstado(rs.getString("estado"));
-        ofi.setClaveJuzgado(rs.getString("clave_juzgado"));
+        ofi.setClaveJuzgado(String.valueOf(rs.getInt("id_juzgado")));
         ofi.setJuzgado(rs.getString("nombre_juzgado"));
         ofi.setDistrito(rs.getString("nombre_distrito"));
         long adminId = rs.getLong("admin_id");

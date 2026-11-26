@@ -34,6 +34,7 @@ public class OficialiaServlet extends HttpServlet {
 
         request.setAttribute("oficialias", oficialias);
         request.setAttribute("juzgados", juzgadoDao.listarActivos());
+        request.setAttribute("juzgadosDisponibles", juzgadoDao.listarSinOficialia());
         request.setAttribute("query", query);
         Vistas.mostrar(request, response, "oficialia/ificialias");
     }
@@ -92,11 +93,6 @@ public class OficialiaServlet extends HttpServlet {
             error = oficialiaDao.actualizar(oficialia);
             if (error == null) {
                 FlashMessage.exito(request, "Oficialía actualizada", null);
-            }
-        } else if ("eliminar".equals(action)) {
-            error = oficialiaDao.eliminar(Parametros.texto(request, "clave"));
-            if (error == null) {
-                FlashMessage.exito(request, "Oficialía eliminada", null);
             }
         }
 

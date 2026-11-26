@@ -20,71 +20,35 @@
 
         <div class="sij-etiqueta-menu mt-2 mb-2">Espacio de trabajo</div>
         <nav class="nav flex-column sij-menu" aria-label="Menú principal">
-            <c:choose>
-                <c:when test="${usuarioSesion.administradorGeneral and param.operativo ne 'true'}">
-                    <a href="<c:url value='/oficialia'/>" class="nav-link${sec eq 'inicio' ? ' active' : ''}">
-                        <n:icono nombre="inicio" tamano="16"/>
-                        <span>Inicio</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/distritos'/>" class="nav-link${sec eq 'distritos' ? ' active' : ''}">
-                        <n:icono nombre="edificio" tamano="16"/>
-                        <span>Distritos</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/juzgados'/>" class="nav-link${sec eq 'juzgados' ? ' active' : ''}">
-                        <n:icono nombre="balanza" tamano="16"/>
-                        <span>Juzgados</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/oficialias'/>" class="nav-link${sec eq 'oficialias' ? ' active' : ''}">
-                        <n:icono nombre="carpeta" tamano="16"/>
-                        <span>Oficialías de Partes</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/materias'/>" class="nav-link${sec eq 'materias' ? ' active' : ''}">
-                        <n:icono nombre="documento" tamano="16"/>
-                        <span>Materias</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/personalizacion'/>" class="nav-link${sec eq 'personalizacion' ? ' active' : ''}">
-                        <n:icono nombre="editar" tamano="16"/>
-                        <span>Personalización</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/demandas'/>" class="nav-link${sec eq 'demandas' ? ' active' : ''}">
-                        <n:icono nombre="buscar" tamano="16"/>
-                        <span>Demandas</span>
-                    </a>
-                </c:when>
-                <c:otherwise>
-                    <a href="<c:url value='/oficialia'/>" class="nav-link${sec eq 'inicio' ? ' active' : ''}">
-                        <n:icono nombre="inicio" tamano="16"/>
-                        <span>Inicio</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/demandas/nueva'/>" class="nav-link${sec eq 'registrar' ? ' active' : ''}">
-                        <n:icono nombre="documento" tamano="16"/>
-                        <span>Registrar demanda</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/demandas'/>" class="nav-link${sec eq 'demandas' ? ' active' : ''}">
-                        <n:icono nombre="buscar" tamano="16"/>
-                        <span>Buscar demandas</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/segunda-instancia'/>" class="nav-link${sec eq 'segunda' ? ' active' : ''}">
-                        <n:icono nombre="carpeta" tamano="16"/>
-                        <span>Segunda instancia</span>
-                    </a>
-                    <a href="<c:url value='/oficialia/perfil'/>" class="nav-link${sec eq 'perfil' ? ' active' : ''}">
-                        <n:icono nombre="persona" tamano="16"/>
-                        <span>Perfil</span>
-                    </a>
-                </c:otherwise>
-            </c:choose>
+            <a href="<c:url value='/oficialia'/>" class="nav-link${sec eq 'inicio' ? ' active' : ''}">
+                <n:icono nombre="inicio" tamano="16"/>
+                <span>Inicio</span>
+            </a>
+            <a href="<c:url value='/oficialia/distritos'/>" class="nav-link${sec eq 'distritos' ? ' active' : ''}">
+                <n:icono nombre="edificio" tamano="16"/>
+                <span>Distritos</span>
+            </a>
+            <a href="<c:url value='/oficialia/juzgados'/>" class="nav-link${sec eq 'juzgados' ? ' active' : ''}">
+                <n:icono nombre="balanza" tamano="16"/>
+                <span>Juzgados</span>
+            </a>
+            <a href="<c:url value='/oficialia/oficialias'/>" class="nav-link${sec eq 'oficialias' ? ' active' : ''}">
+                <n:icono nombre="carpeta" tamano="16"/>
+                <span>Oficialías de Partes</span>
+            </a>
+            <a href="<c:url value='/oficialia/materias'/>" class="nav-link${sec eq 'materias' ? ' active' : ''}">
+                <n:icono nombre="documento" tamano="16"/>
+                <span>Materias</span>
+            </a>
+            <a href="<c:url value='/oficialia/personalizacion'/>" class="nav-link${sec eq 'personalizacion' ? ' active' : ''}">
+                <n:icono nombre="editar" tamano="16"/>
+                <span>Personalización</span>
+            </a>
         </nav>
 
         <div class="sij-etiqueta-menu">Sistema</div>
         <nav class="nav flex-column sij-menu" aria-label="Menú del sistema">
             <c:if test="${usuarioSesion.administradorGeneral}">
-                <c:if test="${param.operativo eq 'true'}">
-                    <a href="<c:url value='/oficialia'/>" class="nav-link">
-                        <n:icono nombre="edificio" tamano="16"/>
-                        <span>Panel Superadmin</span>
-                    </a>
-                </c:if>
                 <a href="<c:url value='/'/>" class="nav-link">
                     <n:icono nombre="inicio" tamano="16"/>
                     <span>Inicio del sistema</span>

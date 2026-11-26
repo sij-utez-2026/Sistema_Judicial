@@ -23,8 +23,8 @@ public class ExpedienteOficialiaDao {
             "SELECT e.num_expediente, e.folio, "
             + "DATE_FORMAT(e.fecha_creacion, '%d/%m/%Y %H:%i') AS fecha_texto, "
             + "e.estado, e.clasificacion, e.id_mesa, COALESCE(ma.nombre_mesa, '') AS nombre_mesa, "
-            + "d.clave_materia, COALESCE(m.nombre, '') AS materia, "
-            + "j.clave_distrito, COALESCE(j.nombre, '') AS juzgado, d.descripcion, "
+            + "d.id_materia, COALESCE(m.nombre, '') AS materia, "
+            + "j.id_distrito, COALESCE(j.nombre, '') AS juzgado, d.descripcion, "
             + "pd.nombre AS nom_dem, pd.apellido_paterno AS pat_dem, pd.apellido_materno AS mat_dem, "
             + "pd.rfc AS rfc_dem, pd.curp AS curp_dem, "
             + "pdd.nombre AS nom_ddo, pdd.apellido_paterno AS pat_ddo, pdd.apellido_materno AS mat_ddo, "
@@ -33,9 +33,9 @@ public class ExpedienteOficialiaDao {
             + "DATE_FORMAT(si.fecha_registro, '%d/%m/%Y %H:%i') AS fecha_segunda "
             + "FROM expediente_Ofc e "
             + "JOIN demanda_Ofc d ON d.folio = e.folio "
-            + "LEFT JOIN materia_Ofc m ON m.clave_materia = d.clave_materia "
-            + "LEFT JOIN oficialia_Ofc o ON o.clave_oficialia = d.clave_oficialia "
-            + "LEFT JOIN juzgado_Ofc j ON j.clave_juzgado = o.clave_juzgado "
+            + "LEFT JOIN materia_Ofc m ON m.id_materia = d.id_materia "
+            + "LEFT JOIN oficialia_Ofc o ON o.id_oficialia = d.id_oficialia "
+            + "LEFT JOIN juzgado_Ofc j ON j.id_juzgado = o.id_juzgado "
             + "LEFT JOIN mesa_audiencia_Aud ma ON ma.id_mesa = e.id_mesa "
             + "LEFT JOIN persona_Ofc pd ON pd.id_persona = d.id_demandante "
             + "LEFT JOIN persona_Ofc pdd ON pdd.id_persona = d.id_demandado "
@@ -47,9 +47,10 @@ public class ExpedienteOficialiaDao {
         StringBuilder sql = new StringBuilder(BASE_SELECT).append("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
-        if (claveOficialia != null && !claveOficialia.isBlank()) {
-            sql.append("AND d.clave_oficialia = ? ");
-            params.add(claveOficialia);
+        Integer idOficialia = parsearInt(claveOficialia);
+        if (idOficialia != null) {
+            sql.append("AND d.id_oficialia = ? ");
+            params.add(idOficialia);
         }
         if (q != null && !q.isBlank()) {
             sql.append("AND (UPPER(e.num_expediente) LIKE UPPER(?) OR UPPER(e.folio) LIKE UPPER(?)) ");
@@ -57,7 +58,8 @@ public class ExpedienteOficialiaDao {
             params.add(pattern);
             params.add(pattern);
         }
-        if (estado != null && !estado.isBlank() && ("ACTIVA".equalsIgnoreCase(estado) || "CONCLUIDA".equalsIgnoreCase(estado))) {
+        if (estado != null && !estado.isBlank()
+                && ("ACTIVA".equalsIgnoreCase(estado) || "CONCLUIDA".equalsIgnoreCase(estado))) {
             sql.append("AND e.estado = ? ");
             params.add(estado.toUpperCase());
         }
@@ -83,18 +85,19 @@ public class ExpedienteOficialiaDao {
         if (numExpediente == null || numExpediente.isBlank()) {
             return null;
         }
+        Integer idOficialia = parsearInt(claveOficialia);
         StringBuilder sql = new StringBuilder(BASE_SELECT)
                 .append("WHERE UPPER(e.num_expediente) = UPPER(?) ");
-        if (claveOficialia != null && !claveOficialia.isBlank()) {
-            sql.append("AND d.clave_oficialia = ? ");
+        if (idOficialia != null) {
+            sql.append("AND d.id_oficialia = ? ");
         }
         sql.append("ORDER BY si.id_segunda_instancia DESC LIMIT 1");
 
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql.toString())) {
             ps.setString(1, numExpediente.trim());
-            if (claveOficialia != null && !claveOficialia.isBlank()) {
-                ps.setString(2, claveOficialia);
+            if (idOficialia != null) {
+                ps.setInt(2, idOficialia);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -109,23 +112,24 @@ public class ExpedienteOficialiaDao {
 
     public List<SalaDisponible> listarSalasActivas(String claveDistrito) {
         List<SalaDisponible> salas = new ArrayList<>();
+        int idDistrito = parsearInt(claveDistrito) != null ? parsearInt(claveDistrito) : 0;
         String sql = "SELECT s.id_sala, s.nombre, COALESCE(s.direccion, '') AS direccion, "
-                + "s.clave_distrito, COALESCE(di.nombre, s.clave_distrito) AS distrito "
+                + "s.clave_distrito, COALESCE(di.nombre, '') AS distrito "
                 + "FROM sala_Seg s "
-                + "LEFT JOIN distrito_Ofc di ON di.clave_distrito = s.clave_distrito "
+                + "LEFT JOIN distrito_Ofc di ON di.id_distrito = s.clave_distrito "
                 + "WHERE s.estatus = TRUE "
                 + "ORDER BY CASE WHEN s.clave_distrito = ? THEN 0 ELSE 1 END, s.nombre ASC";
 
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, claveDistrito != null ? claveDistrito : "");
+            ps.setInt(1, idDistrito);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     salas.add(new SalaDisponible(
                             rs.getLong("id_sala"),
                             rs.getString("nombre"),
                             rs.getString("direccion"),
-                            rs.getString("clave_distrito"),
+                            String.valueOf(rs.getInt("clave_distrito")),
                             rs.getString("distrito")
                     ));
                 }
@@ -143,6 +147,7 @@ public class ExpedienteOficialiaDao {
         if (idSala <= 0) {
             return "Selecciona una sala de segunda instancia.";
         }
+        Integer idOficialia = parsearInt(claveOficialia);
 
         try (Connection con = ConexionBD.obtener()) {
             con.setAutoCommit(false);
@@ -152,14 +157,14 @@ public class ExpedienteOficialiaDao {
                         + "FROM expediente_Ofc e "
                         + "JOIN demanda_Ofc d ON d.folio = e.folio "
                         + "WHERE UPPER(e.num_expediente) = UPPER(?) "
-                        + (claveOficialia != null && !claveOficialia.isBlank() ? "AND d.clave_oficialia = ? " : "")
+                        + (idOficialia != null ? "AND d.id_oficialia = ? " : "")
                         + "FOR UPDATE";
 
                 String numReal = null;
                 try (PreparedStatement ps = con.prepareStatement(sqlExp)) {
                     ps.setString(1, numExpediente.trim());
-                    if (claveOficialia != null && !claveOficialia.isBlank()) {
-                        ps.setString(2, claveOficialia);
+                    if (idOficialia != null) {
+                        ps.setInt(2, idOficialia);
                     }
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
@@ -253,9 +258,9 @@ public class ExpedienteOficialiaDao {
         exp.setClasificacion(rs.getString("clasificacion"));
         exp.setIdMesa(rs.getInt("id_mesa"));
         exp.setNombreMesa(rs.getString("nombre_mesa"));
-        exp.setClaveMateria(rs.getString("clave_materia"));
+        exp.setClaveMateria(String.valueOf(rs.getInt("id_materia")));
         exp.setMateria(rs.getString("materia"));
-        exp.setClaveDistrito(rs.getString("clave_distrito"));
+        exp.setClaveDistrito(String.valueOf(rs.getInt("id_distrito")));
         exp.setJuzgado(rs.getString("juzgado"));
         exp.setDescripcion(rs.getString("descripcion"));
 
@@ -293,5 +298,15 @@ public class ExpedienteOficialiaDao {
         if (rfc != null && !rfc.isBlank()) return rfc;
         return "Sin especificar";
     }
-}
 
+    private Integer parsearInt(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(valor.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+}

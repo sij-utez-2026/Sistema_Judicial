@@ -16,7 +16,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Verificación de sesión, permisos y contexto operativo del módulo de Oficialía de Partes.
+ * Verificación de sesión y separación estricta entre el espacio de Superadministrador
+ * y el espacio operativo de Personal de Oficialía de Partes.
  */
 final class OficialiaAuth {
 
@@ -47,6 +48,18 @@ final class OficialiaAuth {
             return null;
         }
         if (!usuario.isAdministradorGeneral()) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return null;
+        }
+        return usuario;
+    }
+
+    static UsuarioSesion exigirOperativo(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        UsuarioSesion usuario = exigirSesion(request, response);
+        if (usuario == null) {
+            return null;
+        }
+        if (usuario.isAdministradorGeneral()) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return null;
         }

@@ -6,10 +6,11 @@ public class Juzgado implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String clave;
+    private int numJuzgado;
     private String nombre;
     private String claveDistrito;
-    private String distrito; // Nombre del distrito para mostrar en tabla
-    private String estado;   // "ACTIVO" o "INACTIVO"
+    private String distrito;
+    private String estado; // "ACTIVO" o "INACTIVO"
 
     public Juzgado() {
         this.estado = "ACTIVO";
@@ -29,6 +30,14 @@ public class Juzgado implements Serializable {
 
     public void setClave(String clave) {
         this.clave = clave;
+    }
+
+    public int getNumJuzgado() {
+        return numJuzgado;
+    }
+
+    public void setNumJuzgado(int numJuzgado) {
+        this.numJuzgado = numJuzgado;
     }
 
     public String getNombre() {

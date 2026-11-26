@@ -122,33 +122,16 @@ function initActionButtons() {
         });
     });
 
-    document.querySelectorAll("[data-eliminar-distrito]").forEach(btn => {
-        btn.addEventListener("click", function () {
-            const { clave, nombre } = this.dataset;
-            document.getElementById("delete-distrito-clave").value = clave || "";
-            document.getElementById("delete-distrito-nombre").textContent = `${clave} - ${nombre}`;
-            openModal("modalEliminarDistrito");
-        });
-    });
-
     // Juzgados
     document.querySelectorAll("[data-editar-juzgado]").forEach(btn => {
         btn.addEventListener("click", function () {
-            const { clave, nombre, clavedistrito } = this.dataset;
+            const { clave, numjuzgado, nombre, clavedistrito } = this.dataset;
             document.getElementById("edit-juzgado-clave-hidden").value = clave || "";
-            document.getElementById("edit-juzgado-clave-display").value = clave || "";
+            const numInput = document.getElementById("edit-juzgado-clave-display");
+            if (numInput) numInput.value = numjuzgado || "";
             document.getElementById("edit-juzgado-nombre").value = nombre || "";
             document.getElementById("edit-juzgado-distrito").value = clavedistrito || "";
             openModal("modalEditarJuzgado");
-        });
-    });
-
-    document.querySelectorAll("[data-eliminar-juzgado]").forEach(btn => {
-        btn.addEventListener("click", function () {
-            const { clave, nombre } = this.dataset;
-            document.getElementById("delete-juzgado-clave").value = clave || "";
-            document.getElementById("delete-juzgado-nombre").textContent = `${clave} - ${nombre}`;
-            openModal("modalEliminarJuzgado");
         });
     });
 
@@ -177,15 +160,6 @@ function initActionButtons() {
         });
     });
 
-    document.querySelectorAll("[data-eliminar-oficialia]").forEach(btn => {
-        btn.addEventListener("click", function () {
-            const { clave, nombre } = this.dataset;
-            document.getElementById("delete-oficialia-clave").value = clave || "";
-            document.getElementById("delete-oficialia-nombre").textContent = `${clave} - ${nombre}`;
-            openModal("modalEliminarOficialia");
-        });
-    });
-
     // Materias
     document.querySelectorAll("[data-editar-materia]").forEach(btn => {
         btn.addEventListener("click", function () {
@@ -195,15 +169,6 @@ function initActionButtons() {
             document.getElementById("edit-materia-nombre").value = nombre || "";
             document.getElementById("edit-materia-desc").value = descripcion || "";
             openModal("modalEditarMateria");
-        });
-    });
-
-    document.querySelectorAll("[data-eliminar-materia]").forEach(btn => {
-        btn.addEventListener("click", function () {
-            const { clave, nombre } = this.dataset;
-            document.getElementById("delete-materia-clave").value = clave || "";
-            document.getElementById("delete-materia-nombre").textContent = `${clave} - ${nombre}`;
-            openModal("modalEliminarMateria");
         });
     });
 }

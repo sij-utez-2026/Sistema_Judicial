@@ -17,13 +17,12 @@
 </head>
 <body class="sij-body">
 <div class="sij-app">
-    <jsp:include page="sidebar.jsp">
+    <jsp:include page="sidebarOperativo.jsp">
         <jsp:param name="active" value="segunda"/>
-        <jsp:param name="operativo" value="true"/>
     </jsp:include>
 
     <div class="sij-contenido">
-        <jsp:include page="topbar.jsp"/>
+        <jsp:include page="topbarOperativo.jsp"/>
 
         <main class="sij-main" id="contenido">
             <n:mensajes/>

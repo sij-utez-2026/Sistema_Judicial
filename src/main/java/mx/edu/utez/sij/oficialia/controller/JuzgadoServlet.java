@@ -47,7 +47,7 @@ public class JuzgadoServlet extends HttpServlet {
 
         if ("crear".equals(action)) {
             Juzgado juzgado = new Juzgado(
-                    Parametros.texto(request, "clave"),
+                    null,
                     Parametros.texto(request, "nombre"),
                     Parametros.texto(request, "claveDistrito"),
                     null,
@@ -55,7 +55,8 @@ public class JuzgadoServlet extends HttpServlet {
             );
             error = juzgadoDao.crear(juzgado);
             if (error == null) {
-                FlashMessage.exito(request, "Juzgado registrado", "El juzgado quedó activo en el catálogo.");
+                FlashMessage.exito(request, "Juzgado registrado",
+                        "El juzgado #" + juzgado.getNumJuzgado() + " quedó activo en el catálogo.");
             }
         } else if ("toggle".equals(action)) {
             error = juzgadoDao.toggleEstado(Parametros.texto(request, "clave"));
@@ -73,11 +74,6 @@ public class JuzgadoServlet extends HttpServlet {
             error = juzgadoDao.actualizar(juzgado);
             if (error == null) {
                 FlashMessage.exito(request, "Juzgado actualizado", null);
-            }
-        } else if ("eliminar".equals(action)) {
-            error = juzgadoDao.eliminar(Parametros.texto(request, "clave"));
-            if (error == null) {
-                FlashMessage.exito(request, "Juzgado eliminado", null);
             }
         }
 

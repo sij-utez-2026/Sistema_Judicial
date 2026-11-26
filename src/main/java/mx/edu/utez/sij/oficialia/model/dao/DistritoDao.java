@@ -15,12 +15,12 @@ public class DistritoDao {
 
     public List<Distrito> listar(String q) {
         StringBuilder sql = new StringBuilder(
-                "SELECT clave_distrito, nombre, cabecera, estado FROM distrito_Ofc");
+                "SELECT id_distrito, nombre, cabecera, estado FROM distrito_Ofc");
         boolean tieneFiltro = q != null && !q.isBlank();
         if (tieneFiltro) {
-            sql.append(" WHERE LOWER(clave_distrito) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(COALESCE(cabecera, '')) LIKE ? OR LOWER(estado) LIKE ?");
+            sql.append(" WHERE CAST(id_distrito AS CHAR) LIKE ? OR LOWER(nombre) LIKE ? OR LOWER(COALESCE(cabecera, '')) LIKE ? OR LOWER(estado) LIKE ?");
         }
-        sql.append(" ORDER BY clave_distrito ASC");
+        sql.append(" ORDER BY id_distrito ASC");
 
         List<Distrito> lista = new ArrayList<>();
         try (Connection con = ConexionBD.obtener();
@@ -44,7 +44,7 @@ public class DistritoDao {
     }
 
     public List<Distrito> listarActivos() {
-        String sql = "SELECT clave_distrito, nombre, cabecera, estado FROM distrito_Ofc WHERE estado = 'ACTIVO' ORDER BY nombre ASC";
+        String sql = "SELECT id_distrito, nombre, cabecera, estado FROM distrito_Ofc WHERE estado = 'ACTIVO' ORDER BY nombre ASC";
         List<Distrito> lista = new ArrayList<>();
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -69,13 +69,14 @@ public class DistritoDao {
     }
 
     public Distrito getById(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return null;
         }
-        String sql = "SELECT clave_distrito, nombre, cabecera, estado FROM distrito_Ofc WHERE clave_distrito = ?";
+        String sql = "SELECT id_distrito, nombre, cabecera, estado FROM distrito_Ofc WHERE id_distrito = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave.trim());
+            ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? leer(rs) : null;
             }
@@ -85,47 +86,37 @@ public class DistritoDao {
     }
 
     public String crear(Distrito distrito) {
-        if (distrito.getClave() == null || distrito.getClave().isBlank()) {
-            return "La clave del distrito es obligatoria.";
-        }
-        if (distrito.getClave().trim().length() > 10) {
-            return "La clave del distrito no debe exceder 10 caracteres.";
-        }
         if (distrito.getNombre() == null || distrito.getNombre().isBlank()) {
             return "El nombre del distrito es obligatorio.";
         }
-        String clave = distrito.getClave().trim().toUpperCase();
-        if (getById(clave) != null) {
-            return "Ya existe un distrito registrado con la clave " + clave + ".";
-        }
-        String sql = "INSERT INTO distrito_Ofc (clave_distrito, nombre, cabecera, estado) VALUES (?, ?, ?, 'ACTIVO')";
+        String sql = "INSERT INTO distrito_Ofc (nombre, cabecera, estado) VALUES (?, ?, 'ACTIVO')";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave);
-            ps.setString(2, distrito.getNombre().trim());
-            ps.setString(3, vacioANull(distrito.getCabecera()));
+            ps.setString(1, distrito.getNombre().trim());
+            ps.setString(2, vacioANull(distrito.getCabecera()));
             ps.executeUpdate();
             return null;
         } catch (SQLIntegrityConstraintViolationException e) {
-            return "Ya existe un distrito registrado con la clave " + clave + ".";
+            return "Ya existe un distrito registrado con esos datos.";
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo registrar el distrito", e);
         }
     }
 
     public String actualizar(Distrito distrito) {
-        if (distrito.getClave() == null || distrito.getClave().isBlank()) {
-            return "No se especificó la clave del distrito.";
+        Integer id = parsearId(distrito.getClave());
+        if (id == null) {
+            return "No se especificó el identificador del distrito.";
         }
         if (distrito.getNombre() == null || distrito.getNombre().isBlank()) {
             return "El nombre del distrito es obligatorio.";
         }
-        String sql = "UPDATE distrito_Ofc SET nombre = ?, cabecera = ? WHERE clave_distrito = ?";
+        String sql = "UPDATE distrito_Ofc SET nombre = ?, cabecera = ? WHERE id_distrito = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, distrito.getNombre().trim());
             ps.setString(2, vacioANull(distrito.getCabecera()));
-            ps.setString(3, distrito.getClave().trim());
+            ps.setInt(3, id);
             if (ps.executeUpdate() == 0) {
                 return "No se encontró el distrito a actualizar.";
             }
@@ -141,11 +132,11 @@ public class DistritoDao {
             return "No se encontró el distrito especificado.";
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE distrito_Ofc SET estado = ? WHERE clave_distrito = ?";
+        String sql = "UPDATE distrito_Ofc SET estado = ? WHERE id_distrito = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
-            ps.setString(2, actual.getClave());
+            ps.setInt(2, Integer.parseInt(actual.getClave()));
             ps.executeUpdate();
             return null;
         } catch (SQLException e) {
@@ -154,19 +145,20 @@ public class DistritoDao {
     }
 
     public String eliminar(String clave) {
-        if (clave == null || clave.isBlank()) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se especificó el distrito a eliminar.";
         }
-        String sql = "DELETE FROM distrito_Ofc WHERE clave_distrito = ?";
+        String sql = "DELETE FROM distrito_Ofc WHERE id_distrito = ?";
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, clave.trim());
+            ps.setInt(1, id);
             if (ps.executeUpdate() == 0) {
                 return "No se encontró el distrito a eliminar.";
             }
             return null;
         } catch (SQLIntegrityConstraintViolationException e) {
-            return "No se puede eliminar el distrito porque tiene juzgados o registros asociados; puedes desactivarlo con el interruptor.";
+            return "No se puede eliminar el distrito porque tiene juzgados o salas asociadas; puedes desactivarlo con el interruptor.";
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo eliminar el distrito", e);
         }
@@ -174,11 +166,22 @@ public class DistritoDao {
 
     private Distrito leer(ResultSet rs) throws SQLException {
         return new Distrito(
-                rs.getString("clave_distrito"),
+                String.valueOf(rs.getInt("id_distrito")),
                 rs.getString("nombre"),
                 rs.getString("cabecera"),
                 rs.getString("estado")
         );
+    }
+
+    private Integer parsearId(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(valor.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private String vacioANull(String texto) {

@@ -123,12 +123,6 @@
                                                         data-admin="<c:out value='${o.adminNombre}'/>">
                                                     <n:icono nombre="persona" tamano="15"/>
                                                 </button>
-                                                <button type="button" class="ofi-btn-action ofi-btn-action-danger" title="Eliminar oficialía"
-                                                        data-eliminar-oficialia
-                                                        data-clave="<c:out value='${o.clave}'/>"
-                                                        data-nombre="<c:out value='${o.nombre}'/>">
-                                                    &#128465;
-                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -169,13 +163,7 @@
             <div class="p-4 bg-white">
                 <div class="ofi-modal-section-title mb-3">1. Datos de la Oficialía</div>
                 <div class="row g-3 mb-4">
-                    <div class="col-sm-4">
-                        <label class="form-label fw-semibold" for="new-oficialia-clave">
-                            Clave <span class="text-danger">*</span>
-                        </label>
-                        <input type="text" id="new-oficialia-clave" name="clave" maxlength="10" class="form-control" placeholder="Ej. OP2CIV" required>
-                    </div>
-                    <div class="col-sm-8">
+                    <div class="col-12">
                         <label class="form-label fw-semibold" for="new-oficialia-nombre">
                             Nombre de la Oficialía <span class="text-danger">*</span>
                         </label>
@@ -186,13 +174,18 @@
                             Juzgado <span class="text-danger">*</span>
                         </label>
                         <select id="new-oficialia-juzgado" name="claveJuzgado" class="form-select" required>
-                            <option value="" disabled selected>Selecciona un juzgado</option>
-                            <c:forEach var="j" items="${juzgados}">
+                            <option value="" disabled selected>Selecciona un juzgado disponible</option>
+                            <c:forEach var="j" items="${juzgadosDisponibles}">
                                 <option value="<c:out value='${j.clave}'/>">
-                                    <c:out value="${j.nombre}"/> (<c:out value="${j.distrito}"/>)
+                                    #<c:out value="${j.numJuzgado}"/> · <c:out value="${j.nombre}"/> (<c:out value="${j.distrito}"/>)
                                 </option>
                             </c:forEach>
                         </select>
+                        <c:if test="${empty juzgadosDisponibles}">
+                            <div class="form-text text-danger">
+                                Todos los juzgados activos ya tienen una oficialía asignada. Crea primero un nuevo juzgado en la sección Juzgados.
+                            </div>
+                        </c:if>
                     </div>
                 </div>
 
@@ -364,34 +357,6 @@
             <div class="d-flex justify-content-end gap-2 p-3 px-4 border-top bg-white">
                 <button type="button" class="btn btn-sij-secundario" data-close-modal>Cancelar</button>
                 <button type="submit" class="btn btn-primary">Guardar y asignar administrador</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- MODAL ELIMINAR OFICIALÍA -->
-<div class="ofi-modal-backdrop" id="modalEliminarOficialia">
-    <div class="ofi-modal-dialog" style="max-width: 440px;">
-        <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom bg-white">
-            <h2 class="h5 fw-semibold mb-0 text-danger">&#9888; ¿Eliminar oficialía?</h2>
-            <button type="button" class="ofi-modal-close" data-close-modal aria-label="Cerrar">&times;</button>
-        </div>
-
-        <form action="<c:url value='/oficialia/oficialias'/>" method="post">
-            <n:csrf/>
-            <input type="hidden" name="action" value="eliminar">
-            <input type="hidden" id="delete-oficialia-clave" name="clave">
-
-            <div class="p-4 bg-white">
-                <p class="sij-texto-suave mb-2" style="font-size: .88rem;">
-                    Esta acción dará de baja la oficialía seleccionada del catálogo institucional:
-                </p>
-                <div id="delete-oficialia-nombre" class="p-2 px-3 rounded bg-light border text-danger fw-semibold"></div>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2 p-3 px-4 border-top bg-white">
-                <button type="button" class="btn btn-sij-secundario" data-close-modal>Cancelar</button>
-                <button type="submit" class="btn btn-danger">Eliminar definitivamente</button>
             </div>
         </form>
     </div>

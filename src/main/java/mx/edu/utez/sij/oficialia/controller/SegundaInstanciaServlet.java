@@ -27,7 +27,7 @@ public class SegundaInstanciaServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        UsuarioSesion usuario = OficialiaAuth.exigirSesion(request, response);
+        UsuarioSesion usuario = OficialiaAuth.exigirOperativo(request, response);
         if (usuario == null) {
             return;
         }
@@ -52,7 +52,7 @@ public class SegundaInstanciaServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        UsuarioSesion usuario = OficialiaAuth.exigirSesion(request, response);
+        UsuarioSesion usuario = OficialiaAuth.exigirOperativo(request, response);
         if (usuario == null) {
             return;
         }

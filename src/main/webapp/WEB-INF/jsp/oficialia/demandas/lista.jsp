@@ -17,13 +17,12 @@
 </head>
 <body class="sij-body">
 <div class="sij-app">
-    <jsp:include page="../sidebar.jsp">
+    <jsp:include page="../sidebarOperativo.jsp">
         <jsp:param name="active" value="demandas"/>
-        <jsp:param name="operativo" value="true"/>
     </jsp:include>
 
     <div class="sij-contenido">
-        <jsp:include page="../topbar.jsp"/>
+        <jsp:include page="../topbarOperativo.jsp"/>
 
         <main class="sij-main" id="contenido">
             <n:mensajes/>
@@ -79,8 +78,8 @@
                                 <label for="filtro-tipo" class="form-label small fw-semibold mb-1">Tipo</label>
                                 <select id="filtro-tipo" name="tipo" class="form-select form-select-sm">
                                     <option value="">Todos los tipos</option>
-                                    <option value="PUBLICO" ${tipoFiltro eq 'PUBLICO' ? 'selected' : ''}>Pública</option>
-                                    <option value="PRIVADO" ${tipoFiltro eq 'PRIVADO' ? 'selected' : ''}>Privada</option>
+                                    <option value="PUBLICA" ${tipoFiltro eq 'PUBLICA' or tipoFiltro eq 'PUBLICO' ? 'selected' : ''}>Pública</option>
+                                    <option value="PRIVADA" ${tipoFiltro eq 'PRIVADA' or tipoFiltro eq 'PRIVADO' ? 'selected' : ''}>Privada</option>
                                 </select>
                             </div>
                             <div class="col-md-2">
