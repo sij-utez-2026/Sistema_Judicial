@@ -69,7 +69,7 @@
 
             <form method="post" action="<c:url value='/logout'/>">
                 <n:csrf/>
-                <button type="submit" class="btn btn-sij-salir">
+                <button type="submit" class="btn sij-btn-salir w-100 d-flex align-items-center gap-2">
                     <n:icono nombre="salir" tamano="15"/>
                     <span>Cerrar sesión</span>
                 </button>

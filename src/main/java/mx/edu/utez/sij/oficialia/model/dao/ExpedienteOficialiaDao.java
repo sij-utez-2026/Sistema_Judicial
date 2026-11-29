@@ -1,6 +1,5 @@
 package mx.edu.utez.sij.oficialia.model.dao;
 
-import mx.edu.utez.sij.nucleo.bd.ConexionBD;
 import mx.edu.utez.sij.oficialia.model.ExpedienteOficialia;
 import mx.edu.utez.sij.oficialia.model.SalaDisponible;
 
@@ -43,7 +42,6 @@ public class ExpedienteOficialiaDao {
             + "LEFT JOIN sala_Seg s ON s.id_sala = si.id_sala ";
 
     public List<ExpedienteOficialia> listarExpedientes(String claveOficialia, String q, String estado) {
-        List<ExpedienteOficialia> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder(BASE_SELECT).append("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
@@ -65,20 +63,24 @@ public class ExpedienteOficialiaDao {
         }
         sql.append("ORDER BY e.fecha_creacion DESC, e.num_expediente DESC");
 
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            for (int i = 0; i < params.size(); i++) {
-                ps.setObject(i + 1, params.get(i));
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lista.add(mapearExpediente(rs));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<ExpedienteOficialia> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    for (int i = 0; i < params.size(); i++) {
+                        ps.setObject(i + 1, params.get(i));
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            lista.add(mapearExpediente(rs));
+                        }
+                    }
                 }
-            }
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("Error al consultar los expedientes de oficialía.", e);
         }
-        return lista;
     }
 
     public ExpedienteOficialia buscarPorNumero(String numExpediente, String claveOficialia) {
@@ -93,25 +95,27 @@ public class ExpedienteOficialiaDao {
         }
         sql.append("ORDER BY si.id_segunda_instancia DESC LIMIT 1");
 
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            ps.setString(1, numExpediente.trim());
-            if (idOficialia != null) {
-                ps.setInt(2, idOficialia);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapearExpediente(rs);
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    ps.setString(1, numExpediente.trim());
+                    if (idOficialia != null) {
+                        ps.setInt(2, idOficialia);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            return mapearExpediente(rs);
+                        }
+                    }
                 }
-            }
+                return null;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("Error al buscar el expediente " + numExpediente, e);
         }
-        return null;
     }
 
     public List<SalaDisponible> listarSalasActivas(String claveDistrito) {
-        List<SalaDisponible> salas = new ArrayList<>();
         int idDistrito = parsearInt(claveDistrito) != null ? parsearInt(claveDistrito) : 0;
         String sql = "SELECT s.id_sala, s.nombre, COALESCE(s.direccion, '') AS direccion, "
                 + "s.clave_distrito, COALESCE(di.nombre, '') AS distrito "
@@ -120,24 +124,28 @@ public class ExpedienteOficialiaDao {
                 + "WHERE s.estatus = TRUE "
                 + "ORDER BY CASE WHEN s.clave_distrito = ? THEN 0 ELSE 1 END, s.nombre ASC";
 
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, idDistrito);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    salas.add(new SalaDisponible(
-                            rs.getLong("id_sala"),
-                            rs.getString("nombre"),
-                            rs.getString("direccion"),
-                            String.valueOf(rs.getInt("clave_distrito")),
-                            rs.getString("distrito")
-                    ));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<SalaDisponible> salas = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, idDistrito);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            salas.add(new SalaDisponible(
+                                    rs.getLong("id_sala"),
+                                    rs.getString("nombre"),
+                                    rs.getString("direccion"),
+                                    String.valueOf(rs.getInt("clave_distrito")),
+                                    rs.getString("distrito")
+                            ));
+                        }
+                    }
                 }
-            }
+                return salas;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("Error al listar las salas activas de segunda instancia.", e);
         }
-        return salas;
     }
 
     public String enviarASegundaInstancia(String numExpediente, long idSala, String claveOficialia, Long idUsuario) {
@@ -149,7 +157,7 @@ public class ExpedienteOficialiaDao {
         }
         Integer idOficialia = parsearInt(claveOficialia);
 
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             con.setAutoCommit(false);
             try {
                 String estadoActual = null;

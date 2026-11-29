@@ -23,7 +23,7 @@
 /* =========================================================
    BOTONES DE ACCIÓN (PALETA INSTITUCIONAL VERDE SIJ)
    ========================================================= */
-.btn-primary, .btn-ofi-accion {
+.btn-primary, .btn-ofi-accion, .btn-sij-primario {
     background-color: var(--ofi-color-accion) !important;
     border-color: var(--ofi-color-accion) !important;
     color: #ffffff !important;
@@ -37,12 +37,20 @@
     gap: 0.5rem;
 }
 
-.btn-primary:hover, .btn-ofi-accion:hover {
+.btn-primary:hover, .btn-ofi-accion:hover, .btn-sij-primario:hover {
     background-color: var(--ofi-color-accion-hover) !important;
     border-color: var(--ofi-color-accion-hover) !important;
     color: #ffffff !important;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(31, 58, 44, 0.22);
+}
+
+.btn-primary:disabled, .btn-primary.disabled,
+.btn-sij-primario:disabled, .btn-sij-primario.disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 .btn-sij-secundario {
@@ -929,4 +937,56 @@
     font-size: 0.9rem;
     color: #1c241e;
     font-weight: 500;
+}
+
+/* =========================================================
+   TARJETAS KPI PARA ADMINISTRADOR DE OFICIALÍA
+   ========================================================= */
+.ofi-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .ofi-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ofi-kpi-card {
+    background: #faf8f2;
+    border: 1px solid var(--sij-borde);
+    border-radius: 10px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 2px 8px rgba(31, 58, 44, 0.05);
+}
+
+.ofi-kpi-titulo {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--sij-texto-suave);
+    margin-bottom: 0.5rem;
+}
+
+.ofi-kpi-numero {
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #66293d;
+    margin-bottom: 0.35rem;
+}
+
+.ofi-kpi-numero-activo {
+    color: #66293d;
+}
+
+.ofi-kpi-numero-inactivo {
+    color: #66293d;
+}
+
+.ofi-kpi-sub {
+    font-size: 0.75rem;
+    color: var(--sij-texto-suave);
 }

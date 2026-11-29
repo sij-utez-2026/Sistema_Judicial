@@ -1,6 +1,5 @@
 package mx.edu.utez.sij.oficialia.model.dao;
 
-import mx.edu.utez.sij.nucleo.bd.ConexionBD;
 import mx.edu.utez.sij.oficialia.model.Materia;
 
 import java.sql.Connection;
@@ -22,32 +21,38 @@ public class MateriaDao {
         }
         sql.append(" ORDER BY id_materia ASC");
 
-        List<Materia> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            if (tieneFiltro) {
-                String patron = "%" + q.trim().toLowerCase() + "%";
-                ps.setString(1, patron);
-                ps.setString(2, patron);
-                ps.setString(3, patron);
-                ps.setString(4, patron);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lista.add(leer(rs));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Materia> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    if (tieneFiltro) {
+                        String patron = "%" + q.trim().toLowerCase() + "%";
+                        ps.setString(1, patron);
+                        ps.setString(2, patron);
+                        ps.setString(3, patron);
+                        ps.setString(4, patron);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            lista.add(leer(rs));
+                        }
+                    }
                 }
-            }
-            return lista;
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar las materias", e);
         }
     }
 
     public int contar() {
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM materia_Ofc");
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM materia_Ofc");
+                     ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getInt(1) : 0;
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo contar las materias", e);
         }
@@ -59,12 +64,15 @@ public class MateriaDao {
             return null;
         }
         String sql = "SELECT id_materia, nombre, descripcion, estado FROM materia_Ofc WHERE id_materia = ?";
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? leer(rs) : null;
-            }
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return rs.next() ? leer(rs) : null;
+                    }
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo consultar la materia", e);
         }
@@ -75,7 +83,7 @@ public class MateriaDao {
             return "El nombre de la materia es obligatorio.";
         }
         String sql = "INSERT INTO materia_Ofc (nombre, descripcion, estado) VALUES (?, ?, 'ACTIVO')";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, materia.getNombre().trim());
             ps.setString(2, vacioANull(materia.getDescripcion()));
@@ -97,7 +105,7 @@ public class MateriaDao {
             return "El nombre de la materia es obligatorio.";
         }
         String sql = "UPDATE materia_Ofc SET nombre = ?, descripcion = ? WHERE id_materia = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, materia.getNombre().trim());
             ps.setString(2, vacioANull(materia.getDescripcion()));
@@ -120,7 +128,7 @@ public class MateriaDao {
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
         String sql = "UPDATE materia_Ofc SET estado = ? WHERE id_materia = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
             ps.setInt(2, Integer.parseInt(actual.getClave()));
@@ -137,7 +145,7 @@ public class MateriaDao {
             return "No se especificó la materia a eliminar.";
         }
         String sql = "DELETE FROM materia_Ofc WHERE id_materia = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             if (ps.executeUpdate() == 0) {

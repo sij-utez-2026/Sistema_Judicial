@@ -1,6 +1,5 @@
 package mx.edu.utez.sij.oficialia.model.dao;
 
-import mx.edu.utez.sij.nucleo.bd.ConexionBD;
 import mx.edu.utez.sij.oficialia.model.Oficialia;
 import mx.edu.utez.sij.oficialia.model.Usuario;
 
@@ -51,33 +50,39 @@ public class OficialiaDao {
         }
         sql.append(" ORDER BY o.id_oficialia ASC");
 
-        List<Oficialia> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            if (tieneFiltro) {
-                String patron = "%" + q.trim().toLowerCase() + "%";
-                ps.setString(1, patron);
-                ps.setString(2, patron);
-                ps.setString(3, patron);
-                ps.setString(4, patron);
-                ps.setString(5, patron);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lista.add(leer(rs));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Oficialia> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    if (tieneFiltro) {
+                        String patron = "%" + q.trim().toLowerCase() + "%";
+                        ps.setString(1, patron);
+                        ps.setString(2, patron);
+                        ps.setString(3, patron);
+                        ps.setString(4, patron);
+                        ps.setString(5, patron);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            lista.add(leer(rs));
+                        }
+                    }
                 }
-            }
-            return lista;
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar las oficialías", e);
         }
     }
 
     public int contar() {
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM oficialia_Ofc");
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM oficialia_Ofc");
+                     ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getInt(1) : 0;
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo contar las oficialías", e);
         }
@@ -88,12 +93,15 @@ public class OficialiaDao {
         if (id == null) {
             return null;
         }
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(SELECT + " WHERE o.id_oficialia = ?")) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? leer(rs) : null;
-            }
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(SELECT + " WHERE o.id_oficialia = ?")) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return rs.next() ? leer(rs) : null;
+                    }
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo consultar la oficialía", e);
         }
@@ -111,7 +119,7 @@ public class OficialiaDao {
         int idJuzgado = Integer.parseInt(oficialia.getClaveJuzgado().trim());
         String correo = admin.getCorreo().trim().toLowerCase();
 
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             if (existeCorreoEnSistema(con, correo)) {
                 return "Ya existe un usuario registrado con el correo " + correo + ".";
             }
@@ -160,7 +168,7 @@ public class OficialiaDao {
         }
         String correo = admin.getCorreo().trim().toLowerCase();
 
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             if (!existeId(con, idOficialia)) {
                 return "La oficialía seleccionada no existe.";
             }
@@ -209,7 +217,7 @@ public class OficialiaDao {
         }
         int idJuzgado = Integer.parseInt(oficialia.getClaveJuzgado().trim());
         String sql = "UPDATE oficialia_Ofc SET nombre = ?, id_juzgado = ? WHERE id_oficialia = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, oficialia.getNombre().trim());
             ps.setInt(2, idJuzgado);
@@ -232,7 +240,7 @@ public class OficialiaDao {
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
         String sql = "UPDATE oficialia_Ofc SET estado = ? WHERE id_oficialia = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
             ps.setInt(2, Integer.parseInt(actual.getClave()));
@@ -248,7 +256,7 @@ public class OficialiaDao {
         if (id == null) {
             return "No se especificó la oficialía a eliminar.";
         }
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             con.setAutoCommit(false);
             try {
                 try (PreparedStatement ps = con.prepareStatement("DELETE FROM oficialia_personal_Ofc WHERE id_oficialia = ?")) {
@@ -312,15 +320,19 @@ public class OficialiaDao {
     }
 
     private boolean existeCorreoEnSistema(Connection con, String correo) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM Login WHERE correo = ?")) {
-            ps.setString(1, correo);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return true;
-                }
-            }
+        if (existeEnLogin(con, correo)) {
+            return true;
         }
         try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM user_Ofc WHERE correo = ?")) {
+            ps.setString(1, correo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private boolean existeEnLogin(Connection con, String correo) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM Login WHERE correo = ?")) {
             ps.setString(1, correo);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
@@ -346,15 +358,10 @@ public class OficialiaDao {
 
     private long insertarUsuarioOficialia(Connection con, Usuario admin, String correo, String contrasenaCifrada, int idRol)
             throws SQLException {
-        String sqlLogin = "INSERT INTO Login (correo, contrasena, intentos_fallidos, bloqueado_hasta) "
-                + "VALUES (?, ?, 0, NULL) ON DUPLICATE KEY UPDATE contrasena = VALUES(contrasena)";
-        try (PreparedStatement psLogin = con.prepareStatement(sqlLogin)) {
-            psLogin.setString(1, correo);
-            psLogin.setString(2, contrasenaCifrada);
-            psLogin.executeUpdate();
-        }
+        // Insertar primero en user_Ofc: si la base tiene trigger hacia Login, este lo registra automáticamente.
         String sql = "INSERT INTO user_Ofc (nombre, apellido_paterno, apellido_materno, correo, contrasena, id_rol, Status)"
                 + " VALUES (?, ?, ?, ?, ?, ?, TRUE)";
+        long idUsuario;
         try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, admin.getNombre().trim());
             ps.setString(2, admin.getApellidoPaterno().trim());
@@ -366,9 +373,20 @@ public class OficialiaDao {
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 keys.next();
-                return keys.getLong(1);
+                idUsuario = keys.getLong(1);
             }
         }
+        // Respaldo para entornos sin trigger en user_Ofc
+        if (!existeEnLogin(con, correo)) {
+            String sqlLogin = "INSERT INTO Login (correo, contrasena, intentos_fallidos, bloqueado_hasta)"
+                    + " VALUES (?, ?, 0, NULL)";
+            try (PreparedStatement psLogin = con.prepareStatement(sqlLogin)) {
+                psLogin.setString(1, correo);
+                psLogin.setString(2, contrasenaCifrada);
+                psLogin.executeUpdate();
+            }
+        }
+        return idUsuario;
     }
 
     private void vincularPersonal(Connection con, long idUsuario, int idOficialia) throws SQLException {

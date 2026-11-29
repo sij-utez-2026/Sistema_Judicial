@@ -171,6 +171,21 @@ function initActionButtons() {
             openModal("modalEditarMateria");
         });
     });
+
+    // Personal de Oficialía (Admin de Oficialía)
+    document.querySelectorAll("[data-editar-trabajador]").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const { id, nombre, paterno, materno, correo } = this.dataset;
+            document.getElementById("edit-trabajador-id").value = id || "";
+            document.getElementById("edit-trabajador-nombre").value = nombre || "";
+            document.getElementById("edit-trabajador-paterno").value = paterno || "";
+            document.getElementById("edit-trabajador-materno").value = materno || "";
+            document.getElementById("edit-trabajador-correo").value = correo || "";
+            const passInput = document.getElementById("edit-trabajador-contrasena");
+            if (passInput) passInput.value = "";
+            openModal("modalEditarTrabajador");
+        });
+    });
 }
 
 /* =========================================================
@@ -228,9 +243,13 @@ function initRegistroDemanda() {
 
             btnValidar.disabled = true;
             try {
-                const headers = typeof SIJ !== "undefined" && SIJ.encabezadosCsrf
-                    ? SIJ.encabezadosCsrf({ "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" })
-                    : { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" };
+                const csrfHeaders = typeof SIJ !== "undefined" && SIJ.encabezadosCsrf
+                    ? SIJ.encabezadosCsrf()
+                    : {};
+                const headers = Object.assign(
+                    { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+                    csrfHeaders
+                );
 
                 const resp = await fetch(btnValidar.dataset.url, {
                     method: "POST",

@@ -1,6 +1,5 @@
 package mx.edu.utez.sij.oficialia.model.dao;
 
-import mx.edu.utez.sij.nucleo.bd.ConexionBD;
 import mx.edu.utez.sij.oficialia.model.Usuario;
 
 import java.sql.Connection;
@@ -13,23 +12,26 @@ public class UsuarioDao {
     public Usuario buscarPorId(long idUsuario) {
         String sql = "SELECT u.id_usuario, u.nombre, u.apellido_paterno, u.apellido_materno, u.correo, u.Status, r.rol"
                 + " FROM user_Ofc u JOIN Rol r ON r.id_rol = u.id_rol WHERE u.id_usuario = ?";
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setLong(1, idUsuario);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    return null;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setLong(1, idUsuario);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            return null;
+                        }
+                        Usuario u = new Usuario();
+                        u.setId(rs.getLong("id_usuario"));
+                        u.setNombre(rs.getString("nombre"));
+                        u.setApellidoPaterno(rs.getString("apellido_paterno"));
+                        u.setApellidoMaterno(rs.getString("apellido_materno"));
+                        u.setCorreo(rs.getString("correo"));
+                        u.setActivo(rs.getBoolean("Status"));
+                        u.setRol(rs.getString("rol"));
+                        return u;
+                    }
                 }
-                Usuario u = new Usuario();
-                u.setId(rs.getLong("id_usuario"));
-                u.setNombre(rs.getString("nombre"));
-                u.setApellidoPaterno(rs.getString("apellido_paterno"));
-                u.setApellidoMaterno(rs.getString("apellido_materno"));
-                u.setCorreo(rs.getString("correo"));
-                u.setActivo(rs.getBoolean("Status"));
-                u.setRol(rs.getString("rol"));
-                return u;
-            }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo consultar el usuario", e);
         }
@@ -40,7 +42,7 @@ public class UsuarioDao {
             return "El nombre y apellido paterno son obligatorios.";
         }
         String sql = "UPDATE user_Ofc SET nombre = ?, apellido_paterno = ?, apellido_materno = ? WHERE id_usuario = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nombre.trim());
             ps.setString(2, apellidoPaterno.trim());

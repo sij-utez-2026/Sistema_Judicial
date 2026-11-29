@@ -12,8 +12,8 @@
     </c:if>
     <title>Buscar demandas · Oficialía de Partes</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=2'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=4'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=4'/>">
 </head>
 <body class="sij-body">
 <div class="sij-app">
@@ -38,7 +38,7 @@
                     <h1 class="sij-titulo mt-0 mb-1">Buscar demandas</h1>
                     <p class="sij-descripcion mb-0">Localiza demandas por folio o expedientes generados por número.</p>
                 </div>
-                <a href="<c:url value='/oficialia/demandas/nueva'/>" class="btn btn-sij-primario btn-sm">
+                <a href="<c:url value='/oficialia/demandas/nueva'/>" class="btn btn-primary btn-sm">
                     + Registrar demanda
                 </a>
             </div>
@@ -63,7 +63,7 @@
                                 <div class="ofi-eyebrow">CONSULTA</div>
                                 <h2 class="h6 fw-bold mb-0">Filtros de búsqueda</h2>
                             </div>
-                            <a href="<c:url value='/oficialia/demandas?tab=demandas'/>" class="btn btn-sm btn-outline-secondary">
+                            <a href="<c:url value='/oficialia/demandas?tab=demandas'/>" class="btn btn-sm btn-sij-secundario">
                                 Limpiar filtros
                             </a>
                         </div>
@@ -110,7 +110,7 @@
                                 </select>
                             </div>
                             <div class="col-md-1 d-grid">
-                                <button type="submit" class="btn btn-sij-primario btn-sm">Buscar</button>
+                                <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
                             </div>
                         </div>
                     </form>
@@ -157,7 +157,7 @@
                                                 <td><c:out value="${d.fechaTexto}"/></td>
                                                 <td class="text-center">
                                                     <a href="<c:url value='/oficialia/demandas/detalle?folio=${d.folio}'/>"
-                                                       class="btn btn-sm btn-outline-secondary" title="Ver detalle del folio">
+                                                       class="ofi-btn-action" title="Ver detalle del folio">
                                                         <n:icono nombre="ojo" tamano="15"/>
                                                     </a>
                                                 </td>
@@ -189,8 +189,8 @@
                                 </select>
                             </div>
                             <div class="col-md-3 d-flex gap-2">
-                                <button type="submit" class="btn btn-sij-primario btn-sm flex-grow-1">Buscar</button>
-                                <a href="<c:url value='/oficialia/demandas?tab=expedientes'/>" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+                                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Buscar</button>
+                                <a href="<c:url value='/oficialia/demandas?tab=expedientes'/>" class="btn btn-sij-secundario btn-sm">Limpiar</a>
                             </div>
                         </div>
                     </form>
@@ -238,12 +238,12 @@
                                                 <td class="text-center">
                                                     <div class="d-inline-flex gap-1">
                                                         <a href="<c:url value='/oficialia/demandas/detalle?folio=${exp.folio}'/>"
-                                                           class="btn btn-sm btn-outline-secondary" title="Ver folio">
+                                                           class="ofi-btn-action" title="Ver folio">
                                                             <n:icono nombre="ojo" tamano="15"/>
                                                         </a>
                                                         <c:if test="${exp.concluido}">
                                                             <a href="<c:url value='/oficialia/segunda-instancia?numExpediente=${exp.numExpediente}'/>"
-                                                               class="btn btn-sm btn-sij-primario" title="Turnar a segunda instancia">
+                                                               class="btn btn-sm btn-primary" title="Turnar a segunda instancia">
                                                                 2a Instancia
                                                             </a>
                                                         </c:if>
@@ -268,8 +268,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
-<script src="<c:url value='/recursos/oficialia/js/main.js?v=2'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=4'/>"></script>
+<script src="<c:url value='/recursos/oficialia/js/main.js?v=4'/>"></script>
 </body>
 </html>
 

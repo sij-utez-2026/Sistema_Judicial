@@ -1,6 +1,5 @@
 package mx.edu.utez.sij.oficialia.model.dao;
 
-import mx.edu.utez.sij.nucleo.bd.ConexionBD;
 import mx.edu.utez.sij.oficialia.model.Demanda;
 import mx.edu.utez.sij.oficialia.model.DocumentoDemanda;
 import mx.edu.utez.sij.oficialia.model.MesaDisponible;
@@ -70,29 +69,30 @@ public class DemandaDao {
                 + "WHERE o.estado = 'ACTIVO' "
                 + "ORDER BY o.id_oficialia ASC LIMIT 1";
 
-        try (Connection con = ConexionBD.obtener()) {
-            try (PreparedStatement ps = con.prepareStatement(sqlAsignada)) {
-                ps.setLong(1, idUsuario);
-                try (ResultSet rs = ps.executeQuery()) {
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(sqlAsignada)) {
+                    ps.setLong(1, idUsuario);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            return mapearOficialia(rs);
+                        }
+                    }
+                }
+                try (PreparedStatement ps = con.prepareStatement(sqlFallback);
+                     ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         return mapearOficialia(rs);
                     }
                 }
-            }
-            try (PreparedStatement ps = con.prepareStatement(sqlFallback);
-                 ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapearOficialia(rs);
-                }
-            }
+                return null;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo obtener la oficialía asignada al usuario.", e);
         }
-        return null;
     }
 
     public int[] contarResumen(String claveOficialia) {
-        int[] totales = new int[3];
         Integer idOficialia = parsearInt(claveOficialia);
         String filtroDem = idOficialia != null ? " WHERE d.id_oficialia = ?" : "";
         String sqlDem = "SELECT COUNT(*) AS total, "
@@ -103,32 +103,35 @@ public class DemandaDao {
                 + "JOIN expediente_Ofc e ON e.num_expediente = si.num_expediente "
                 + "JOIN demanda_Ofc d ON d.folio = e.folio" + filtroDem;
 
-        try (Connection con = ConexionBD.obtener()) {
-            try (PreparedStatement ps = con.prepareStatement(sqlDem)) {
-                if (idOficialia != null) {
-                    ps.setInt(1, idOficialia);
-                }
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        totales[0] = rs.getInt("total");
-                        totales[1] = rs.getInt("pendientes");
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                int[] totales = new int[3];
+                try (PreparedStatement ps = con.prepareStatement(sqlDem)) {
+                    if (idOficialia != null) {
+                        ps.setInt(1, idOficialia);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            totales[0] = rs.getInt("total");
+                            totales[1] = rs.getInt("pendientes");
+                        }
                     }
                 }
-            }
-            try (PreparedStatement ps = con.prepareStatement(sqlSeg)) {
-                if (idOficialia != null) {
-                    ps.setInt(1, idOficialia);
-                }
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        totales[2] = rs.getInt("total_seg");
+                try (PreparedStatement ps = con.prepareStatement(sqlSeg)) {
+                    if (idOficialia != null) {
+                        ps.setInt(1, idOficialia);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            totales[2] = rs.getInt("total_seg");
+                        }
                     }
                 }
-            }
+                return totales;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo obtener el resumen operativo de Oficialía.", e);
         }
-        return totales;
     }
 
     public List<Demanda> buscarDuplicados(String claveMateria, Persona demandante, Persona demandado) {
@@ -177,20 +180,24 @@ public class DemandaDao {
         sql.append(String.join(" OR ", condiciones))
                 .append(") ORDER BY d.fecha_recepcion DESC, d.id_demanda DESC LIMIT 10");
 
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            for (int i = 0; i < params.size(); i++) {
-                ps.setObject(i + 1, params.get(i));
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    coincidencias.add(mapearDemanda(rs));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Demanda> encontradas = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    for (int i = 0; i < params.size(); i++) {
+                        ps.setObject(i + 1, params.get(i));
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            encontradas.add(mapearDemanda(rs));
+                        }
+                    }
                 }
-            }
+                return encontradas;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("Error al verificar posible duplicidad de demandas.", e);
         }
-        return coincidencias;
     }
 
     public String registrar(Demanda demanda, Persona demandante, Persona demandado,
@@ -209,7 +216,7 @@ public class DemandaDao {
             }
         }
 
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             con.setAutoCommit(false);
             try {
                 int anio = Year.now().getValue();
@@ -284,7 +291,6 @@ public class DemandaDao {
 
     public List<Demanda> listar(String claveOficialia, String folio, String tipo,
                                 String estado, String claveMateria, String orden) {
-        List<Demanda> lista = new ArrayList<>();
         StringBuilder sql = new StringBuilder(SELECT_BASE).append("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
@@ -323,20 +329,24 @@ public class DemandaDao {
             sql.append("ORDER BY d.fecha_recepcion DESC, d.id_demanda DESC");
         }
 
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            for (int i = 0; i < params.size(); i++) {
-                ps.setObject(i + 1, params.get(i));
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lista.add(mapearDemanda(rs));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Demanda> resultados = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    for (int i = 0; i < params.size(); i++) {
+                        ps.setObject(i + 1, params.get(i));
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            resultados.add(mapearDemanda(rs));
+                        }
+                    }
                 }
-            }
+                return resultados;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("Error al listar las demandas de Oficialía.", e);
         }
-        return lista;
     }
 
     public Demanda buscarPorFolio(String folio, String claveOficialia) {
@@ -351,23 +361,25 @@ public class DemandaDao {
         }
         sql.append("LIMIT 1");
 
-        try (Connection con = ConexionBD.obtener()) {
-            Demanda demanda = null;
-            try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
-                ps.setString(1, folio.trim());
-                if (idOficialia != null) {
-                    ps.setInt(2, idOficialia);
-                }
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        demanda = mapearDemanda(rs);
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                Demanda demanda = null;
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    ps.setString(1, folio.trim());
+                    if (idOficialia != null) {
+                        ps.setInt(2, idOficialia);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            demanda = mapearDemanda(rs);
+                        }
                     }
                 }
-            }
-            if (demanda != null) {
-                demanda.setDocumentos(listarDocumentos(con, demanda.getIdDemanda(), demanda.getFolio()));
-            }
-            return demanda;
+                if (demanda != null) {
+                    demanda.setDocumentos(listarDocumentos(con, demanda.getIdDemanda(), demanda.getFolio()));
+                }
+                return demanda;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("Error al consultar el detalle del folio " + folio, e);
         }
@@ -384,35 +396,37 @@ public class DemandaDao {
             sql.append("AND d.id_oficialia = ? ");
         }
 
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            ps.setLong(1, idDocumento);
-            if (idOficialia != null) {
-                ps.setInt(2, idOficialia);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    DocumentoDemanda doc = new DocumentoDemanda(
-                            rs.getLong("id_documento"),
-                            rs.getString("folio"),
-                            "Documento_" + rs.getLong("id_documento") + ".pdf",
-                            rs.getInt("tamano")
-                    );
-                    doc.setContenido(rs.getBytes("ruta_archivo"));
-                    return doc;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    ps.setLong(1, idDocumento);
+                    if (idOficialia != null) {
+                        ps.setInt(2, idOficialia);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            DocumentoDemanda doc = new DocumentoDemanda(
+                                    rs.getLong("id_documento"),
+                                    rs.getString("folio"),
+                                    "Documento_" + rs.getLong("id_documento") + ".pdf",
+                                    rs.getInt("tamano")
+                            );
+                            doc.setContenido(rs.getBytes("ruta_archivo"));
+                            return doc;
+                        }
+                    }
                 }
-            }
+                return null;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo recuperar el documento adjunto.", e);
         }
-        return null;
     }
 
     public List<MesaDisponible> listarMesasPorMateria(String claveMateria, String claveJuzgado) {
-        List<MesaDisponible> mesas = new ArrayList<>();
         Integer idMateria = parsearInt(claveMateria);
         if (idMateria == null) {
-            return mesas;
+            return new ArrayList<>();
         }
         int idJuzgado = parsearInt(claveJuzgado) != null ? parsearInt(claveJuzgado) : 0;
 
@@ -424,25 +438,29 @@ public class DemandaDao {
                 + "GROUP BY ma.id_mesa, ma.nombre_mesa, ma.clave_juzgado, ma.clave_materia "
                 + "ORDER BY CASE WHEN ma.clave_juzgado = ? THEN 0 ELSE 1 END, carga_activa ASC, ma.id_mesa ASC";
 
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, idMateria);
-            ps.setInt(2, idJuzgado);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    mesas.add(new MesaDisponible(
-                            rs.getInt("id_mesa"),
-                            rs.getString("nombre_mesa"),
-                            String.valueOf(rs.getInt("clave_juzgado")),
-                            String.valueOf(rs.getInt("clave_materia")),
-                            rs.getInt("carga_activa")
-                    ));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<MesaDisponible> mesas = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, idMateria);
+                    ps.setInt(2, idJuzgado);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            mesas.add(new MesaDisponible(
+                                    rs.getInt("id_mesa"),
+                                    rs.getString("nombre_mesa"),
+                                    String.valueOf(rs.getInt("clave_juzgado")),
+                                    String.valueOf(rs.getInt("clave_materia")),
+                                    rs.getInt("carga_activa")
+                            ));
+                        }
+                    }
                 }
-            }
+                return mesas;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar las mesas de audiencia disponibles.", e);
         }
-        return mesas;
     }
 
     public String dictaminarProcedente(String folio, String claveOficialia, Long idMesaElegida, Long idUsuario) {
@@ -451,7 +469,7 @@ public class DemandaDao {
         }
         Integer idOficialia = parsearInt(claveOficialia);
 
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             con.setAutoCommit(false);
             try {
                 String sqlDem = "SELECT d.id_demanda, d.folio, d.id_materia, d.tipo, d.estado, "
@@ -570,7 +588,7 @@ public class DemandaDao {
         Integer idOficialia = parsearInt(claveOficialia);
         String motivoRecortado = recortar(motivo, 255);
 
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             con.setAutoCommit(false);
             try {
                 String sqlDem = "SELECT d.id_demanda, d.folio, d.estado FROM demanda_Ofc d WHERE UPPER(d.folio) = UPPER(?) "

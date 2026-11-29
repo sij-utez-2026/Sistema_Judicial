@@ -9,6 +9,7 @@ import mx.edu.utez.sij.nucleo.web.UsuarioVista;
 import mx.edu.utez.sij.nucleo.web.Vistas;
 import mx.edu.utez.sij.oficialia.model.Oficialia;
 import mx.edu.utez.sij.oficialia.model.dao.DemandaDao;
+import mx.edu.utez.sij.oficialia.model.dao.OficialiaDao;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -16,15 +17,22 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Verificación de sesión y separación estricta entre el espacio de Superadministrador
- * y el espacio operativo de Personal de Oficialía de Partes.
+ * Verificación de sesión y separación estricta entre los tres espacios de Oficialía:
+ * Superadministrador (SISTEMA_ADMIN), Administrador de Oficialía (OFICIALIA_ADMIN)
+ * y Personal operativo de Oficialía (OFICIALIA_PERSONAL / OFICIALIA_REVISOR).
  */
 final class OficialiaAuth {
+
+    static final String ROL_ADMIN_OFICIALIA = OficialiaDao.ROL_OFICIALIA_ADMIN;
 
     private static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy · HH:mm", Locale.forLanguageTag("es-MX"));
 
     private OficialiaAuth() {
+    }
+
+    static boolean esAdminOficialia(UsuarioSesion usuario) {
+        return usuario != null && ROL_ADMIN_OFICIALIA.equals(usuario.getRol());
     }
 
     static UsuarioSesion exigirSesion(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -54,12 +62,24 @@ final class OficialiaAuth {
         return usuario;
     }
 
+    static UsuarioSesion exigirAdminOficialia(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        UsuarioSesion usuario = exigirSesion(request, response);
+        if (usuario == null) {
+            return null;
+        }
+        if (!esAdminOficialia(usuario)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return null;
+        }
+        return usuario;
+    }
+
     static UsuarioSesion exigirOperativo(HttpServletRequest request, HttpServletResponse response) throws IOException {
         UsuarioSesion usuario = exigirSesion(request, response);
         if (usuario == null) {
             return null;
         }
-        if (usuario.isAdministradorGeneral()) {
+        if (usuario.isAdministradorGeneral() || esAdminOficialia(usuario)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return null;
         }

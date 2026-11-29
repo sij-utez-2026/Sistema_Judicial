@@ -12,8 +12,8 @@
     </c:if>
     <title>Segunda instancia · Oficialía de Partes</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=2'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=4'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=4'/>">
 </head>
 <body class="sij-body">
 <div class="sij-app">
@@ -44,7 +44,7 @@
                     <div class="d-flex gap-2">
                         <input id="numExpediente" type="text" name="numExpediente" class="form-control" required
                                placeholder="Ej. DE-2026-01-00001" value="<c:out value='${numExpedienteFiltro}'/>">
-                        <button type="submit" class="btn btn-sij-primario px-4 text-nowrap">
+                        <button type="submit" class="btn btn-primary px-4 text-nowrap">
                             Buscar
                         </button>
                     </div>
@@ -150,7 +150,7 @@
                                         </select>
                                     </div>
                                     <div class="col-md-4 d-grid">
-                                        <button type="submit" class="btn btn-sij-primario">
+                                        <button type="submit" class="btn btn-primary">
                                             Enviar a segunda instancia
                                         </button>
                                     </div>
@@ -169,8 +169,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
-<script src="<c:url value='/recursos/oficialia/js/main.js?v=2'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=4'/>"></script>
+<script src="<c:url value='/recursos/oficialia/js/main.js?v=4'/>"></script>
 </body>
 </html>
 

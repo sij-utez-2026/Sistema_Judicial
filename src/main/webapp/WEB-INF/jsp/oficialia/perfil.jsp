@@ -13,8 +13,8 @@
                 </c:if>
                 <title>Perfil · Oficialía de Partes</title>
                 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-                <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-                <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=2'/>">
+                <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=4'/>">
+                <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=4'/>">
             </head>
 
             <body class="sij-body">
@@ -82,10 +82,10 @@
                                 </div>
 
                                 <div class="d-flex justify-content-end flex-wrap gap-2">
-                                    <a href="<c:url value='/cuenta/password'/>" class="btn btn-outline-secondary">
+                                    <a href="<c:url value='/cuenta/password'/>" class="btn btn-sij-secundario">
                                         Cambiar contraseña
                                     </a>
-                                    <button type="button" class="btn btn-sij-primario"
+                                    <button type="button" class="btn btn-primary"
                                         data-open-modal="modalEditarPerfil">
                                         Editar perfil
                                     </button>
@@ -127,17 +127,17 @@
                                     maxlength="50" value="<c:out value='${perfilUsuario.apellidoMaterno}'/>">
                             </div>
                             <div class="d-flex justify-content-end gap-2">
-                                <button type="button" class="btn btn-outline-secondary"
+                                <button type="button" class="btn btn-sij-secundario"
                                     data-close-modal>Cancelar</button>
-                                <button type="submit" class="btn btn-sij-primario">Guardar cambios</button>
+                                <button type="submit" class="btn btn-primary">Guardar cambios</button>
                             </div>
                         </form>
                     </div>
                 </div>
 
                 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-                <script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
-                <script src="<c:url value='/recursos/oficialia/js/main.js?v=2'/>"></script>
+                <script src="<c:url value='/recursos/nucleo/js/comun.js?v=4'/>"></script>
+                <script src="<c:url value='/recursos/oficialia/js/main.js?v=4'/>"></script>
             </body>
 
             </html>

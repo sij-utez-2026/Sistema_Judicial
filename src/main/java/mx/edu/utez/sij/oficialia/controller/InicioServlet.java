@@ -40,6 +40,10 @@ public class InicioServlet extends HttpServlet {
             Vistas.mostrar(request, response, "oficialia/inicioAdmin");
             return;
         }
+        if (OficialiaAuth.esAdminOficialia(usuario)) {
+            Vistas.redirigir(request, response, "/oficialia/personal");
+            return;
+        }
         Oficialia oficialia = OficialiaAuth.cargarContextoOperativo(request, usuario);
         String claveScope = OficialiaAuth.resolverClaveScope(usuario, oficialia);
         int[] resumen = demandaDao.contarResumen(claveScope);

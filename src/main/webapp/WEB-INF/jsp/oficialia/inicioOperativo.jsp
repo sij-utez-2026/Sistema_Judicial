@@ -12,8 +12,8 @@
     </c:if>
     <title>Inicio · Oficialía de Partes</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=2'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=4'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=4'/>">
 </head>
 <body class="sij-body">
 <div class="sij-app">
@@ -148,8 +148,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
-<script src="<c:url value='/recursos/oficialia/js/main.js?v=2'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=4'/>"></script>
+<script src="<c:url value='/recursos/oficialia/js/main.js?v=4'/>"></script>
 </body>
 </html>
 

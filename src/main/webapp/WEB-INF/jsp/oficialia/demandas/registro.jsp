@@ -12,8 +12,8 @@
     </c:if>
     <title>Registrar demanda · Oficialía de Partes</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=2'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=4'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=4'/>">
 </head>
 <body class="sij-body">
 <div class="sij-app">
@@ -84,7 +84,7 @@
                             Si confirmas que no es un duplicado (y vuelves a seleccionar tus archivos PDF si aplica), presiona confirmar.
                         </span>
                         <button type="submit" form="form-registrar-demanda" name="confirmarDuplicado" value="true"
-                                class="btn btn-sij-primario btn-sm">
+                                class="btn btn-primary btn-sm">
                             Registrar de todos modos
                         </button>
                     </div>
@@ -153,7 +153,7 @@
                         </div>
                         <button type="button" id="btn-validar-duplicidad"
                                 data-url="<c:url value='/oficialia/demandas/duplicados'/>"
-                                class="btn btn-sm btn-outline-secondary">
+                                class="btn btn-sm btn-sij-secundario">
                             Validar duplicidad
                         </button>
                     </div>
@@ -268,8 +268,8 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2 px-4 py-3 bg-light border-top">
-                    <a href="<c:url value='/oficialia'/>" class="btn btn-outline-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-sij-primario">Registrar demanda</button>
+                    <a href="<c:url value='/oficialia'/>" class="btn btn-sij-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Registrar demanda</button>
                 </div>
             </form>
         </main>
@@ -281,8 +281,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
-<script src="<c:url value='/recursos/oficialia/js/main.js?v=2'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=4'/>"></script>
+<script src="<c:url value='/recursos/oficialia/js/main.js?v=4'/>"></script>
 </body>
 </html>
 

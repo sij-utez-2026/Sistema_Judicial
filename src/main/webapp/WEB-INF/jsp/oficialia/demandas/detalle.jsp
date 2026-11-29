@@ -12,8 +12,8 @@
     </c:if>
     <title>Detalle del folio · Oficialía de Partes</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=2'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=4'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/oficialia/css/oficialia.css?v=4'/>">
 </head>
 <body class="sij-body">
 <div class="sij-app">
@@ -127,7 +127,7 @@
                                         <div class="ofi-file-chip">
                                             <span><c:out value="${doc.nombreMostrar}"/> (<c:out value="${doc.tamanoBytes}"/> bytes)</span>
                                             <a href="<c:url value='/oficialia/demandas/documento?id=${doc.id}'/>"
-                                               target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                                               target="_blank" rel="noopener" class="btn btn-sm btn-sij-secundario">
                                                 Ver PDF
                                             </a>
                                         </div>
@@ -147,7 +147,7 @@
                                 El folio está pendiente de dictamen. Selecciona si la demanda es procedente (generando expediente y turno automático a mesa) o improcedente indicando el motivo.
                             </p>
                             <div class="d-grid gap-2">
-                                <button type="button" class="btn btn-sij-primario" data-open-modal="modalProcedente"
+                                <button type="button" class="btn btn-primary" data-open-modal="modalProcedente"
                                         ${empty mesasDisponibles ? 'disabled' : ''}>
                                     Marcar como procedente
                                 </button>
@@ -180,7 +180,7 @@
                             </div>
                             <c:if test="${demanda.estadoExpediente eq 'CONCLUIDA'}">
                                 <a href="<c:url value='/oficialia/segunda-instancia?numExpediente=${demanda.numExpediente}'/>"
-                                   class="btn btn-sij-primario btn-sm w-100">
+                                   class="btn btn-primary btn-sm w-100">
                                     Enviar a segunda instancia
                                 </a>
                             </c:if>
@@ -199,7 +199,7 @@
                         </c:if>
                     </section>
 
-                    <a href="<c:url value='/oficialia/demandas'/>" class="btn btn-outline-secondary">
+                    <a href="<c:url value='/oficialia/demandas'/>" class="btn btn-sij-secundario">
                         Volver al listado
                     </a>
                 </div>
@@ -242,8 +242,8 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-outline-secondary" data-close-modal>Cancelar</button>
-                    <button type="submit" class="btn btn-sij-primario">Confirmar procedencia</button>
+                    <button type="button" class="btn btn-sij-secundario" data-close-modal>Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Confirmar procedencia</button>
                 </div>
             </form>
         </div>
@@ -269,7 +269,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-outline-secondary" data-close-modal>Cancelar</button>
+                    <button type="button" class="btn btn-sij-secundario" data-close-modal>Cancelar</button>
                     <button type="submit" class="btn btn-danger">Registrar improcedencia</button>
                 </div>
             </form>
@@ -278,8 +278,8 @@
 </c:if>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
-<script src="<c:url value='/recursos/oficialia/js/main.js?v=2'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=4'/>"></script>
+<script src="<c:url value='/recursos/oficialia/js/main.js?v=4'/>"></script>
 </body>
 </html>
 

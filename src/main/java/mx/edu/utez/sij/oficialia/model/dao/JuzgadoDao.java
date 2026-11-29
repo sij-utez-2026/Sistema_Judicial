@@ -1,6 +1,5 @@
 package mx.edu.utez.sij.oficialia.model.dao;
 
-import mx.edu.utez.sij.nucleo.bd.ConexionBD;
 import mx.edu.utez.sij.oficialia.model.Juzgado;
 
 import java.sql.Connection;
@@ -26,22 +25,25 @@ public class JuzgadoDao {
         }
         sql.append(" ORDER BY j.num_juzgado ASC, j.id_juzgado ASC");
 
-        List<Juzgado> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            if (tieneFiltro) {
-                String patron = "%" + q.trim().toLowerCase() + "%";
-                ps.setString(1, patron);
-                ps.setString(2, patron);
-                ps.setString(3, patron);
-                ps.setString(4, patron);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lista.add(leer(rs));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Juzgado> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    if (tieneFiltro) {
+                        String patron = "%" + q.trim().toLowerCase() + "%";
+                        ps.setString(1, patron);
+                        ps.setString(2, patron);
+                        ps.setString(3, patron);
+                        ps.setString(4, patron);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            lista.add(leer(rs));
+                        }
+                    }
                 }
-            }
-            return lista;
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar los juzgados", e);
         }
@@ -49,14 +51,17 @@ public class JuzgadoDao {
 
     public List<Juzgado> listarActivos() {
         String sql = SELECT + " WHERE j.estado = 'ACTIVO' ORDER BY j.nombre ASC";
-        List<Juzgado> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                lista.add(leer(rs));
-            }
-            return lista;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Juzgado> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lista.add(leer(rs));
+                    }
+                }
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar los juzgados activos", e);
         }
@@ -66,24 +71,30 @@ public class JuzgadoDao {
         String sql = SELECT + " WHERE j.estado = 'ACTIVO'"
                 + " AND NOT EXISTS (SELECT 1 FROM oficialia_Ofc o WHERE o.id_juzgado = j.id_juzgado)"
                 + " ORDER BY j.nombre ASC";
-        List<Juzgado> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                lista.add(leer(rs));
-            }
-            return lista;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Juzgado> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lista.add(leer(rs));
+                    }
+                }
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar los juzgados disponibles", e);
         }
     }
 
     public int contar() {
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM juzgado_Ofc");
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM juzgado_Ofc");
+                     ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getInt(1) : 0;
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo contar los juzgados", e);
         }
@@ -94,12 +105,15 @@ public class JuzgadoDao {
         if (id == null) {
             return null;
         }
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(SELECT + " WHERE j.id_juzgado = ?")) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? leer(rs) : null;
-            }
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(SELECT + " WHERE j.id_juzgado = ?")) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return rs.next() ? leer(rs) : null;
+                    }
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo consultar el juzgado", e);
         }
@@ -113,7 +127,7 @@ public class JuzgadoDao {
         if (idDistrito == null) {
             return "Seleccione un distrito válido.";
         }
-        try (Connection con = ConexionBD.obtener()) {
+        try (Connection con = ConexionOficialia.obtener()) {
             con.setAutoCommit(false);
             try {
                 int siguienteNum = 1;
@@ -159,7 +173,7 @@ public class JuzgadoDao {
             return "Seleccione un distrito válido.";
         }
         String sql = "UPDATE juzgado_Ofc SET nombre = ?, id_distrito = ? WHERE id_juzgado = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, juzgado.getNombre().trim());
             ps.setInt(2, idDistrito);
@@ -182,7 +196,7 @@ public class JuzgadoDao {
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
         String sql = "UPDATE juzgado_Ofc SET estado = ? WHERE id_juzgado = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
             ps.setInt(2, Integer.parseInt(actual.getClave()));
@@ -199,7 +213,7 @@ public class JuzgadoDao {
             return "No se especificó el juzgado a eliminar.";
         }
         String sql = "DELETE FROM juzgado_Ofc WHERE id_juzgado = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             if (ps.executeUpdate() == 0) {

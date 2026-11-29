@@ -1,6 +1,5 @@
 package mx.edu.utez.sij.oficialia.model.dao;
 
-import mx.edu.utez.sij.nucleo.bd.ConexionBD;
 import mx.edu.utez.sij.oficialia.model.Distrito;
 
 import java.sql.Connection;
@@ -22,22 +21,25 @@ public class DistritoDao {
         }
         sql.append(" ORDER BY id_distrito ASC");
 
-        List<Distrito> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql.toString())) {
-            if (tieneFiltro) {
-                String patron = "%" + q.trim().toLowerCase() + "%";
-                ps.setString(1, patron);
-                ps.setString(2, patron);
-                ps.setString(3, patron);
-                ps.setString(4, patron);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    lista.add(leer(rs));
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Distrito> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                    if (tieneFiltro) {
+                        String patron = "%" + q.trim().toLowerCase() + "%";
+                        ps.setString(1, patron);
+                        ps.setString(2, patron);
+                        ps.setString(3, patron);
+                        ps.setString(4, patron);
+                    }
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            lista.add(leer(rs));
+                        }
+                    }
                 }
-            }
-            return lista;
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar los distritos", e);
         }
@@ -45,24 +47,30 @@ public class DistritoDao {
 
     public List<Distrito> listarActivos() {
         String sql = "SELECT id_distrito, nombre, cabecera, estado FROM distrito_Ofc WHERE estado = 'ACTIVO' ORDER BY nombre ASC";
-        List<Distrito> lista = new ArrayList<>();
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                lista.add(leer(rs));
-            }
-            return lista;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                List<Distrito> lista = new ArrayList<>();
+                try (PreparedStatement ps = con.prepareStatement(sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lista.add(leer(rs));
+                    }
+                }
+                return lista;
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudieron consultar los distritos activos", e);
         }
     }
 
     public int contar() {
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM distrito_Ofc");
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM distrito_Ofc");
+                     ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getInt(1) : 0;
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo contar los distritos", e);
         }
@@ -74,12 +82,15 @@ public class DistritoDao {
             return null;
         }
         String sql = "SELECT id_distrito, nombre, cabecera, estado FROM distrito_Ofc WHERE id_distrito = ?";
-        try (Connection con = ConexionBD.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? leer(rs) : null;
-            }
+        try {
+            return ConexionOficialia.ejecutar(con -> {
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return rs.next() ? leer(rs) : null;
+                    }
+                }
+            });
         } catch (SQLException e) {
             throw new IllegalStateException("No se pudo consultar el distrito", e);
         }
@@ -90,7 +101,7 @@ public class DistritoDao {
             return "El nombre del distrito es obligatorio.";
         }
         String sql = "INSERT INTO distrito_Ofc (nombre, cabecera, estado) VALUES (?, ?, 'ACTIVO')";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, distrito.getNombre().trim());
             ps.setString(2, vacioANull(distrito.getCabecera()));
@@ -112,7 +123,7 @@ public class DistritoDao {
             return "El nombre del distrito es obligatorio.";
         }
         String sql = "UPDATE distrito_Ofc SET nombre = ?, cabecera = ? WHERE id_distrito = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, distrito.getNombre().trim());
             ps.setString(2, vacioANull(distrito.getCabecera()));
@@ -133,7 +144,7 @@ public class DistritoDao {
         }
         String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
         String sql = "UPDATE distrito_Ofc SET estado = ? WHERE id_distrito = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, nuevoEstado);
             ps.setInt(2, Integer.parseInt(actual.getClave()));
@@ -150,7 +161,7 @@ public class DistritoDao {
             return "No se especificó el distrito a eliminar.";
         }
         String sql = "DELETE FROM distrito_Ofc WHERE id_distrito = ?";
-        try (Connection con = ConexionBD.obtener();
+        try (Connection con = ConexionOficialia.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             if (ps.executeUpdate() == 0) {
