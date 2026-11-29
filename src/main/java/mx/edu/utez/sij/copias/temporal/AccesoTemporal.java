@@ -29,8 +29,8 @@ public class AccesoTemporal {
     }
 
     /**
-     * Exige que el usuario pueda operar Copias Certificadas ({@code COPIAS_PERSONAL}/{@code usuario_op}
-     * o {@code COPIAS_ADMIN}/{@code admin_op}/{@code SISTEMA_ADMIN} perteneciente a {@code user_Ofc}).
+     * Exige que el usuario pueda operar Copias Certificadas ({@code COPIAS_PERSONAL}/{@code OFICIALIA_PERSONAL}
+     * o {@code COPIAS_ADMIN}/{@code OFICIALIA_ADMIN}/{@code SISTEMA_ADMIN} perteneciente a {@code user_Ofc}).
      */
     public UsuarioCopias exigirAcceso(HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (sesion.esTablaNoPermitida(request)) {

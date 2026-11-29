@@ -34,8 +34,8 @@ class SesionCopiasTest {
 
     private final Long admin = usuarios.crear("Admin Copias", "admin@example.com", RolesCopias.ADMIN).getId();
     private final Long trabajador = usuarios.crear("Trabajadora", "t@example.com", RolesCopias.PERSONAL).getId();
-    private final Long adminOp = usuarios.crear("Admin OP", "aop@example.com", "admin_op").getId();
-    private final Long usuarioOp = usuarios.crear("Usuario OP", "uop@example.com", "usuario_op").getId();
+    private final Long adminOp = usuarios.crear("Admin OP", "aop@example.com", "OFICIALIA_ADMIN").getId();
+    private final Long usuarioOp = usuarios.crear("Usuario OP", "uop@example.com", "OFICIALIA_PERSONAL").getId();
     private final Long ajeno = usuarios.crear("Perito", "p@example.com", "PERITAJES_PERITO").getId();
 
     // ===== Petición y sesión falsas =====
@@ -67,17 +67,17 @@ class SesionCopiasTest {
 
     @Test
     void equivalenciaDeRolesConOficialia() {
-        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("admin_op")));
-        assertEquals(RolesCopias.PERSONAL, RolesCopias.rolEnCopias(List.of("usuario_op")));
+        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("OFICIALIA_ADMIN")));
+        assertEquals(RolesCopias.PERSONAL, RolesCopias.rolEnCopias(List.of("OFICIALIA_PERSONAL")));
         assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("COPIAS_ADMIN")));
         assertEquals(RolesCopias.PERSONAL, RolesCopias.rolEnCopias(List.of("COPIAS_PERSONAL")));
         assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of(UsuarioSesion.ADMINISTRADOR_GENERAL)));
         // Con roles de varios módulos gana el de administrador
-        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("usuario_op", "COPIAS_ADMIN")));
+        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("OFICIALIA_PERSONAL", "COPIAS_ADMIN")));
         // Sin rol válido no entra
         assertNull(RolesCopias.rolEnCopias(List.of("PERITAJES_PERITO")));
         assertNull(RolesCopias.rolEnCopias(List.of("Superadministrador")));
-        assertTrue(RolesCopias.vieneDeOficialia(List.of("usuario_op")));
+        assertTrue(RolesCopias.vieneDeOficialia(List.of("OFICIALIA_PERSONAL")));
         assertFalse(RolesCopias.vieneDeOficialia(List.of("COPIAS_PERSONAL")));
     }
 
@@ -103,7 +103,7 @@ class SesionCopiasTest {
     @Test
     void permiteAdminOpYCopiasAdminEnUserOfcOperarCopias() throws Exception {
         atributosSesion.put(SesionCopias.ATRIBUTO_USUARIO_SESION,
-                new UsuarioSesion(10L, "user_Ofc", "Admin OP", "admin.op@utez.edu.mx", "admin_op"));
+                new UsuarioSesion(10L, "user_Ofc", "Admin OP", "admin.op@utez.edu.mx", "OFICIALIA_ADMIN"));
 
         UsuarioCopias u = acceso.exigirAcceso(peticion, respuesta);
         assertNotNull(u);

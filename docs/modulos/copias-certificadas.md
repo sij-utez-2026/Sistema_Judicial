@@ -55,15 +55,15 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 | Solicitante (ciudadano, parte, abogado) | **No entra al sistema** | Da sus datos en ventanilla y recibe el comprobante y el aviso por correo |
 | `COPIAS_PERSONAL` (trabajador o juzgado) | Login | Capturar solicitudes, validar privadas (ve la INE), registrar el pago, imprimir o enviar el comprobante, avisar y registrar la entrega |
 | `COPIAS_ADMIN` (administrador del área) | Login | Dar de alta, desactivar y reactivar trabajadores; cambiar los colores de Copias |
-| `usuario_op` (usuario de Oficialía de Partes) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo que `COPIAS_PERSONAL` (entra como **Trabajador**) |
-| `admin_op` (administrador de usuarios de Oficialía) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo que `COPIAS_ADMIN` (entra como **Administrador**) |
+| `OFICIALIA_PERSONAL` (usuario de Oficialía de Partes) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo que `COPIAS_PERSONAL` (entra como **Trabajador**) |
+| `OFICIALIA_ADMIN` (administrador de usuarios de Oficialía) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo que `COPIAS_ADMIN` (entra como **Administrador**) |
 | Superadministrador (general) | — | Sin cambios por ahora [Confirmar] |
 
 **Copias funciona como una sección más de Oficialía de Partes** (sección 14). La equivalencia de roles está en un solo lugar: `RolesCopias.rolEnCopias(...)`.
 
 **Las vistas están separadas:** cada rol tiene su propio inicio, su menú y sus pantallas, y no puede abrir las del otro (página 403). El administrador no captura ni entrega solicitudes.
 
-**Mientras no exista el inicio de sesión del núcleo (TEMPORAL):** el menú tiene un selector **"Modo de prueba"** para entrar como cualquiera de los usuarios de prueba: el administrador y los trabajadores del Equipo 5, o los usuarios simulados de Oficialía (`admin_op` y `usuario_op`). Sin contraseña. Si no se elige a nadie, entra el primer trabajador activo. Así cada acción queda a nombre de una persona real (`capturado_por`, `validado_por`, `entregado_por`...).
+**Mientras no exista el inicio de sesión del núcleo (TEMPORAL):** el menú tiene un selector **"Modo de prueba"** para entrar como cualquiera de los usuarios de prueba: el administrador y los trabajadores del Equipo 5, o los usuarios simulados de Oficialía (`OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`). Sin contraseña. Si no se elige a nadie, entra el primer trabajador activo. Así cada acción queda a nombre de una persona real (`capturado_por`, `validado_por`, `entregado_por`...).
 
 ---
 
@@ -330,7 +330,7 @@ No son de nuestras carpetas; se piden con un issue `contrato`.
 4. La paleta institucional acordada es distinta a la de `estilos.css` del núcleo.
 5. Un servicio de correo para destinatarios sin cuenta, con adjunto (el `NotificacionService` es para usuarios).
 6. El formato de ramas `equipo-N/<tarea>` de `AGENTS.md` no funciona en Git porque ya existe la rama `equipo-N`; se usa `equipo-N-<tarea>`.
-7. **Copias como sección de Oficialía:** cuando `FiltroNucleo` revise el permiso por módulo (ARQUITECTURA, sección 10), dejar entrar a `/copias/**` a los roles `admin_op` y `usuario_op`, no solo a `COPIAS_*`. Agregarlos a la tabla de roles (7.2). Ver la sección 14.
+7. **Copias como sección de Oficialía:** cuando `FiltroNucleo` revise el permiso por módulo (ARQUITECTURA, sección 10), dejar entrar a `/copias/**` a los roles `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`, no solo a `COPIAS_*`. Agregarlos a la tabla de roles (7.2). Ver la sección 14.
 
 ---
 
@@ -387,8 +387,8 @@ Es un enlace normal dentro de la misma aplicación (`/sij`), así que **la sesi�
 
 | Rol en Oficialía | Entra a Copias como | Ve |
 | :---- | :---- | :---- |
-| `usuario_op` | Trabajador (`COPIAS_PERSONAL`) | Nueva solicitud, registro, validación y entregas |
-| `admin_op` | Administrador (`COPIAS_ADMIN`) | Trabajadores y colores del área |
+| `OFICIALIA_PERSONAL` | Trabajador (`COPIAS_PERSONAL`) | Nueva solicitud, registro, validación y entregas |
+| `OFICIALIA_ADMIN` | Administrador (`COPIAS_ADMIN`) | Trabajadores y colores del área |
 | Superadministrador | — | Por ahora no entra [Confirmar] |
 
 Quien entra con un rol de Oficialía ve en el menú de Copias **"← Volver a Oficialía"**, que lleva a `/oficialia` (constante `RolesCopias.INICIO_OFICIALIA`; si su inicio está en otra ruta, se cambia ahí).
@@ -396,9 +396,9 @@ Quien entra con un rol de Oficialía ve en el menú de Copias **"← Volver a Of
 ### 14.3 La sesión
 
 - Copias reconoce al usuario con el **login del núcleo** (`usuarioSesion`: id, nombre y roles, ARQUITECTURA sección 10). Oficialía no tiene que guardar nada extra para Copias.
-- Mientras no existe el login, Copias tiene su **"Modo de prueba"** con dos usuarios simulados de Oficialía (`admin_op` y `usuario_op`) para probar todo.
+- Mientras no existe el login, Copias tiene su **"Modo de prueba"** con dos usuarios simulados de Oficialía (`OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`) para probar todo.
 - Copias **no lee ni modifica** el atributo `"usuario"` que hoy usa Oficialía, ni ningún otro atributo de sesión que no empiece con `copias.`.
-- Para que `FiltroNucleo` deje pasar a `admin_op` y `usuario_op` a `/copias/**`, hay que pedirlo a los integradores (sección 11, punto 7).
+- Para que `FiltroNucleo` deje pasar a `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL` a `/copias/**`, hay que pedirlo a los integradores (sección 11, punto 7).
 
 ### 14.4 Cómo probarlo
 

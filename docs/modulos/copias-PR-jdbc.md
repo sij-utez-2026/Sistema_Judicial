@@ -21,7 +21,7 @@ Cambios principales:
 - **Sesión del núcleo y restricción `user_Ofc`**:
   - `SesionCopias.delNucleo` lee `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) y resuelve el rol con `RolesCopias.rolEnCopias`.
   - Si la cuenta en sesión pertenece a una tabla distinta de `user_Ofc` (FK requerida por las tablas `_Cop`), se niega con **403** y un mensaje claro.
-  - Tanto `COPIAS_PERSONAL`/`usuario_op` como `COPIAS_ADMIN`/`admin_op` (y `SISTEMA_ADMIN` si vive en `user_Ofc`) pueden operar el módulo al retirarse las pantallas de administración.
+  - Tanto `COPIAS_PERSONAL`/`OFICIALIA_PERSONAL` como `COPIAS_ADMIN`/`OFICIALIA_ADMIN` (y `SISTEMA_ADMIN` si vive en `user_Ofc`) pueden operar el módulo al retirarse las pantallas de administración.
   - El **Modo de prueba** (`ModoPruebaServlet`, selector en `menu.jsp`) queda oculto y deshabilitado cuando existe `usuarioSesion`.
 - **Cableado y documentación**: `Copias.java` usa los DAOs JDBC y `ExpedienteApiJdbc`; se retiraron `ArranqueCopias` y `DatosInicialesCopias` para no sembrar datos en la BD compartida. Se actualizaron `bd/50_copias.sql` (DDL real de `SHOW CREATE TABLE`, marcado como ya aplicado), `docs/modulos/copias-diccionario-datos.md` y la §10 de `docs/modulos/copias-certificadas.md`.
 - **Pagos sin tocar**: no se creó ni modificó `pago_Cop`; el botón "Ir al pago (pendiente)" en `solicitudes/detalle.jsp` sigue deshabilitado con su `TODO pagos` para el PR de Sergio.
@@ -92,7 +92,7 @@ Ejecuta 47 pruebas (31 de Copias + 16 de núcleo/peritajes), incluyendo:
 - `TraductorEstadoSolicitudTest`: traducción en ambos sentidos, distinción `PUBLICO`/`PRIVADO` en `APROBADA` y no uso de `REGISTRADA`.
 - `ArchivoIneTest`: detección por primeros bytes (`%PDF`, `\x89PNG`, `FF D8`), nombre `INE-<folio>.<ext>`, rechazo de firmas falsas y archivos > 5 MB.
 - `SolicitudCopiaServiceTest` y `FlujoCopiasTest`: pública directo a pago, privada exige INE, aprobación/rechazo con motivo obligatorio, no entregar sin pagar, folio inhabilitado tras entregar.
-- `SesionCopiasTest`: lectura de `usuarioSesion`, negación con 403 y mensaje claro para cuentas fuera de `user_Ofc`, ocultamiento/bloqueo del Modo de prueba con sesión real y acceso para `COPIAS_PERSONAL`/`usuario_op` y `COPIAS_ADMIN`/`admin_op`.
+- `SesionCopiasTest`: lectura de `usuarioSesion`, negación con 403 y mensaje claro para cuentas fuera de `user_Ofc`, ocultamiento/bloqueo del Modo de prueba con sesión real y acceso para `COPIAS_PERSONAL`/`OFICIALIA_PERSONAL` y `COPIAS_ADMIN`/`OFICIALIA_ADMIN`.
 
 ### Pruebas en Tomcat 11 (con `src/main/resources/bd.properties`)
 1. Configurar `src/main/resources/bd.properties` (ignorado por Git) apuntando a `sistema_judicial`.
@@ -112,8 +112,8 @@ Ejecuta 47 pruebas (31 de Copias + 16 de núcleo/peritajes), incluyendo:
 
 No se tocó ningún archivo del núcleo ni de otros equipos; se requieren estas acciones en issues/PRs aparte:
 
-1. **`FiltroNucleo` / `UsuarioSesion` (Integradores):** `UsuarioSesion.puedeEntrar(ModuloSistema.COPIAS)` actualmente solo deja entrar a `/copias/**` a roles con prefijo `COPIAS_` y a `SISTEMA_ADMIN`. Los usuarios con roles `admin_op` o `usuario_op` de Oficialía recibirán `403` antes de llegar a los servlets de Copias hasta que `UsuarioSesion` permita esos roles en `COPIAS`.
-2. **Roles en tabla `Rol` y cuentas en `user_Ofc` (Encargado de BD / Equipo 1):** En `SELECT * FROM Rol` actualmente solo existen `SISTEMA_ADMIN`, `PERITAJES_ADMIN`, `PERITAJES_PERITO`, `SEGUNDA_ADMIN`, `SEGUNDA_MAGISTRADO`, `Magistrado`, `Admin_ssi`, `Abogados_Audiencia` y `Admin_AA`. Faltan los roles `COPIAS_PERSONAL`, `COPIAS_ADMIN`, `usuario_op` y `admin_op`, así como cuentas operativas en `user_Ofc` (actualmente solo hay 1 usuario activo en `user_Ofc`, con rol `SISTEMA_ADMIN`).
+1. **`FiltroNucleo` / `UsuarioSesion` (Integradores):** `UsuarioSesion.puedeEntrar(ModuloSistema.COPIAS)` actualmente solo deja entrar a `/copias/**` a roles con prefijo `COPIAS_` y a `SISTEMA_ADMIN`. Los usuarios con roles `OFICIALIA_ADMIN` o `OFICIALIA_PERSONAL` de Oficialía recibirán `403` antes de llegar a los servlets de Copias hasta que `UsuarioSesion` permita esos roles en `COPIAS`.
+2. **Cuentas en `user_Ofc` (Encargado de BD / Equipo 1):** los roles `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL` ya existen en la tabla `Rol` de la base nueva; falta dar de alta cuentas de Oficialía con esos roles y expedientes de prueba para probar Copias de punta a punta.
 3. **`ENUM demanda_Ofc.tipo` sin acento (Equipo 1 / Encargado de BD):** En la BD real la columna es `ENUM('PUBLICA','PRIVADA')` (sin acento), mientras que el script/documentación 3.1 menciona `'Pública','Privada'`. Copias determina público/privado mediante `expediente_Ofc.clasificacion` (`ENUM('PUBLICO','PRIVADO')`), pero conviene alinear el script de Oficialía.
 4. **Datos de prueba en `expediente_Ofc` y `persona_Ofc.rfc` (Equipo 1 / Encargado de BD):** Actualmente `expediente_Ofc` tiene `0` registros (hay 6 demandas en `demanda_Ofc` aún sin expediente generado) y los registros actuales en `persona_Ofc` tienen `rfc = NULL`. Para pruebas integrales en Tomcat con la BD compartida se necesitarán expedientes en `expediente_Ofc` (público y privado) y RFC en `persona_Ofc`.
 5. **Pagos (`pago_Cop`):** Lo integrará Sergio en su PR aparte (conectando el botón "Ir al pago" en `solicitudes/detalle.jsp`).

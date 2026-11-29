@@ -3,15 +3,14 @@ package mx.edu.utez.sij.copias;
 import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 
 import java.util.Collection;
-import java.util.Locale;
 
 /**
  * Roles reconocidos por Copias Certificadas y su equivalencia con Oficialía de Partes
  * (docs/modulos/copias-certificadas.md, sección 3):
  *
- *   admin_op   (administrador de usuarios de OP) → COPIAS_ADMIN
- *   usuario_op (usuario de OP)                   → COPIAS_PERSONAL
- *   SISTEMA_ADMIN (si pertenece a user_Ofc)      → COPIAS_ADMIN
+ *   OFICIALIA_ADMIN    (administrador de Oficialía) → COPIAS_ADMIN
+ *   OFICIALIA_PERSONAL (personal de Oficialía)       → COPIAS_PERSONAL
+ *   SISTEMA_ADMIN      (si pertenece a user_Ofc)     → COPIAS_ADMIN
  *
  * Ambos perfiles (siempre que su cuenta pertenezca a {@code user_Ofc}) pueden operar
  * las pantallas de Copias (inicio, solicitudes, validación y entregas).
@@ -24,9 +23,9 @@ public final class RolesCopias {
     /** Administrador del área (también puede operar Copias si pertenece a user_Ofc). */
     public static final String ADMIN = "COPIAS_ADMIN";
 
-    /** Roles de Oficialía de Partes (nombres que dio el Equipo 1). */
-    public static final String OFICIALIA_ADMIN = "admin_op";
-    public static final String OFICIALIA_USUARIO = "usuario_op";
+    /** Roles de Oficialía de Partes (nombres de la tabla Rol en la base). */
+    public static final String OFICIALIA_ADMIN = "OFICIALIA_ADMIN";
+    public static final String OFICIALIA_PERSONAL = "OFICIALIA_PERSONAL";
 
     /** Tabla de usuarios requerida por las llaves foráneas de Copias ({@code user_Ofc}). */
     public static final String TABLA_USUARIOS_PERMITIDA = "user_Ofc";
@@ -50,10 +49,10 @@ public final class RolesCopias {
         for (String rol : roles) {
             String r = rol == null ? "" : rol.trim();
             if (r.equals(ADMIN)
-                    || r.toLowerCase(Locale.ROOT).equals(OFICIALIA_ADMIN)
+                    || r.equalsIgnoreCase(OFICIALIA_ADMIN)
                     || UsuarioSesion.ADMINISTRADOR_GENERAL.equals(r)) {
                 admin = true;
-            } else if (r.equals(PERSONAL) || r.toLowerCase(Locale.ROOT).equals(OFICIALIA_USUARIO)) {
+            } else if (r.equals(PERSONAL) || r.equalsIgnoreCase(OFICIALIA_PERSONAL)) {
                 personal = true;
             }
         }
@@ -69,7 +68,7 @@ public final class RolesCopias {
             return false;
         }
         return roles.stream().anyMatch(r -> r != null
-                && (r.trim().equalsIgnoreCase(OFICIALIA_ADMIN) || r.trim().equalsIgnoreCase(OFICIALIA_USUARIO)));
+                && (r.trim().equalsIgnoreCase(OFICIALIA_ADMIN) || r.trim().equalsIgnoreCase(OFICIALIA_PERSONAL)));
     }
 
     /** "Administrador" o "Trabajador", para mostrar en pantalla. */

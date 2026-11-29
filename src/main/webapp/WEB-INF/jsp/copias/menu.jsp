@@ -4,7 +4,7 @@
 <%--
   Menú lateral del módulo de Copias Certificadas (EQUIPO 5). Lo incluye layout.tag cuando la pantalla usa modulo="copias".
   - clave: la misma que la pantalla pone en <t:layout seccion="...">, para marcarla activa.
-  - Quien entra con un rol de Oficialía (admin_op / usuario_op) ve además "Volver a Oficialía".
+  - Quien entra con un rol de Oficialía (OFICIALIA_ADMIN / OFICIALIA_PERSONAL) ve además "Volver a Oficialía".
   - El bloque "Modo de prueba" solo se muestra cuando NO hay usuarioSesion real (modoPruebaActivo).
 --%>
 <c:if test="${not empty usuarioCopias and usuarioCopias.deOficialia}">

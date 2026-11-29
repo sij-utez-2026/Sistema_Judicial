@@ -15,7 +15,7 @@ import java.util.Set;
  * Copias lo usa para:
  * - que COPIAS_ADMIN dé de alta, desactive y reactive a sus trabajadores;
  * - el "Modo de prueba" (SesionCopias), que deja entrar como cualquiera de estos usuarios,
- *   incluidos los de prueba de Oficialía (admin_op y usuario_op).
+ *   incluidos los de prueba de Oficialía (OFICIALIA_ADMIN y OFICIALIA_PERSONAL).
  * Cuando exista el núcleo se cambian los import y se borra esta clase.
  */
 public class UsuarioServiceTemporal {
