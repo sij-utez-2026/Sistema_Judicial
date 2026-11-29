@@ -126,4 +126,15 @@ class FlujoCopiasTest {
         assertThrows(ReglaNegocioException.class, () -> p.entregaService.avisarListaParaRecoger(s.getId(), CopiasPrueba.USUARIO));
         assertEquals(EstadoSolicitud.PAGADO_EN_PREPARACION, p.solicitudService.obtener(s.getId()).getEstado());
     }
+
+    @Test
+    void elAvisoEsHtmlConLosDatosCapturadosEscapados() {
+        SolicitudCopia s = publica();
+        s.setSolicitanteNombre("Ana <b>Ruiz</b> & Cía");
+        p.correoService.enviarListaParaRecoger(s);
+
+        assertTrue(p.correo.ultimoHtml.contains("Ana &lt;b&gt;Ruiz&lt;/b&gt; &amp; Cía"));
+        assertTrue(p.correo.ultimoHtml.contains(s.getFolio()));
+        assertFalse(p.correo.ultimoHtml.contains("<b>Ruiz"));
+    }
 }

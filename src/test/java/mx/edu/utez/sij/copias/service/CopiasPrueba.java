@@ -7,7 +7,6 @@ import mx.edu.utez.sij.copias.dto.ArchivoSubido;
 import mx.edu.utez.sij.copias.dto.SolicitudForm;
 import mx.edu.utez.sij.copias.model.EstadoSolicitud;
 import mx.edu.utez.sij.copias.model.SolicitudCopia;
-import mx.edu.utez.sij.copias.temporal.CorreoTemporal;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApiTemporal;
 
 import java.io.ByteArrayInputStream;
@@ -21,16 +20,18 @@ import java.time.LocalDate;
  */
 class CopiasPrueba {
 
-    static class CorreoDePrueba extends CorreoTemporal {
+    static class CorreoDePrueba implements EnvioCorreo {
         boolean falla;
         int enviados;
+        String ultimoHtml;
 
         @Override
-        public boolean enviar(String destinatario, String asunto, String cuerpo) {
+        public boolean enviar(String destinatario, String asunto, String html) {
             if (falla) {
                 return false;
             }
             enviados++;
+            ultimoHtml = html;
             return true;
         }
     }

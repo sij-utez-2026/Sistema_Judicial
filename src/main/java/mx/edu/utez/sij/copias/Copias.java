@@ -15,7 +15,7 @@ import mx.edu.utez.sij.copias.service.TarifaService;
 import mx.edu.utez.sij.copias.service.ValidacionService;
 import mx.edu.utez.sij.copias.sesion.SesionCopias;
 import mx.edu.utez.sij.copias.temporal.AccesoTemporal;
-import mx.edu.utez.sij.copias.temporal.CorreoTemporal;
+import mx.edu.utez.sij.copias.service.CorreoNucleo;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApi;
 import mx.edu.utez.sij.copias.temporal.UsuarioServiceTemporal;
 
@@ -40,8 +40,8 @@ public final class Copias {
     private static final TarifaDao TARIFA_DAO = new TarifaDaoJdbc();
     private static final ExpedienteApi EXPEDIENTE_API = new ExpedienteApiJdbc();
 
-    // Correo simulado en consola hasta que el núcleo provea servicio de correo
-    private static final CorreoTemporal CORREO = new CorreoTemporal();
+    // Correo del núcleo (correo.properties; apagado = se escribe en la consola de Tomcat)
+    private static final CorreoNucleo CORREO = new CorreoNucleo();
 
     // Sesión real del núcleo ("usuarioSesion"); el modo de prueba solo actúa si no hay sesión real
     private static final UsuarioServiceTemporal USUARIOS_PRUEBA = new UsuarioServiceTemporal();

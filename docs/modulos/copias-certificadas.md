@@ -316,7 +316,7 @@ Copias Certificadas ya está conectado a la base de datos real **`sistema_judici
 | Sesión del núcleo | **Conectado** | `SesionCopias.delNucleo` lee el atributo de sesión `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) y exige cuentas de `user_Ofc` (FK); si la cuenta proviene de otra tabla responde `403` con mensaje claro. El "Modo de prueba" se oculta y deshabilita cuando existe `usuarioSesion`. |
 | Administración, historial, correos en BD y colores | **Retirados por decisión del equipo** | Se eliminaron `/copias/admin/**`, `ColoresCopiasService`, `PersonalCopiasService`, `HistorialService`, `CorreoEnviado` y `Entrega` como entidad aparte. La paleta institucional queda fija en `recursos/copias/css/copias.css`. |
 | Pagos (`pago_Cop`) | **Pendiente (otro PR)** | Lo implementa otro integrante del equipo; el botón "Ir al pago" permanece deshabilitado con su `TODO pagos`. |
-| Correo y `PdfService` del núcleo | **Pendiente del núcleo** | Los avisos se siguen enviando mediante `CorreoTemporal` (consola), sin guardar registro en BD, hasta contar con el servicio de correo/PDF del núcleo. |
+| Correo y `PdfService` del núcleo | **Correo: conectado. PDF: pendiente del núcleo** | Los avisos se envían con el correo del núcleo (`CorreoNucleo` → `nucleo.correo.Correo`; con `correo.activo=false` se escriben en la consola), sin guardar registro en BD, hasta contar con el servicio de correo/PDF del núcleo. |
 
 ---
 
