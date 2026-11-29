@@ -342,3 +342,8 @@
 .sin-pantalla .sin-form-acciones {
     padding-top: .35rem;
 }
+
+.sin-pantalla .sin-resolucion-texto,
+.sin-pantalla .resolucion-cuerpo {
+    white-space: pre-line;
+}

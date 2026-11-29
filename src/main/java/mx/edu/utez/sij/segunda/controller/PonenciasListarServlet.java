@@ -59,7 +59,7 @@ public class PonenciasListarServlet extends HttpServlet {
             if (estado != null && ponencia.getEstado() != estado) continue;
 
             PonenciaListaItem item = new PonenciaListaItem(
-                    ponencia, toca.getFolioToca(), toca.getNumeroExpediente());
+                    ponencia, toca);
             if (!consulta.isEmpty()
                     && !contiene(item.getFolioToca(), consulta)
                     && !contiene(item.getNumeroExpediente(), consulta)) continue;

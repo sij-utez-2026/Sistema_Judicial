@@ -18,8 +18,7 @@ import java.io.IOException;
  * RF 3.2 Listado de salas con filtros y paginación.
  * URL: GET /segunda/salas?q=&distritoId=&estado=activa|inactiva&page=0&size=25
  * Vista: WEB-INF/jsp/segunda/salas/lista.jsp
- *
- * TODO: solo SEGUNDA_ADMIN, cuando exista el inicio de sesión.
+ * Consulta disponible para ADMIN y MAGISTRADO; la administración sigue restringida a ADMIN.
  */
 @WebServlet("/segunda/salas")
 public class SalaListarServlet extends HttpServlet {
@@ -29,7 +28,11 @@ public class SalaListarServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!SegundaPermisos.requiereAdmin(request, response)) return;
+        var usuario = Segunda.usuarioActual(request);
+        if (!SegundaPermisos.esAdmin(usuario) && !SegundaPermisos.esMagistrado(usuario)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         String q = Parametros.texto(request, "q");
         String distritoId = Parametros.texto(request, "distritoId");
         String estado = Parametros.texto(request, "estado");
@@ -57,5 +60,3 @@ public class SalaListarServlet extends HttpServlet {
         Vistas.mostrar(request, response, "segunda/salas/lista");
     }
 }
-
-

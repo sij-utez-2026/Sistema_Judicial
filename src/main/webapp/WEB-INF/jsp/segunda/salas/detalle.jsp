@@ -13,6 +13,7 @@
                 descripcion="${sala.distritoNombre} · ${sala.direccion}">
     <n:estado valor="${sala.activa ? 'Activa' : 'Inactiva'}"/>
     <a class="btn btn-sij-secundario" href="<c:url value='/segunda/salas/editar?id=${sala.id}'/>">Editar</a>
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda/salas'/>">Volver a salas</a>
   </n:encabezado>
 
   <div class="row g-3 mt-1 justify-content-center">
@@ -74,4 +75,3 @@
         </div>
     </jsp:body>
 </t:layout>
-

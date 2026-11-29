@@ -17,6 +17,7 @@
     <n:estado valor="${magistrado.activo ? 'Activo' : 'Inactivo'}"/>
     <a class="btn btn-sij-secundario"
        href="<c:url value='/segunda/magistrados/editar?id=${magistrado.id}'/>">Editar</a>
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda/magistrados'/>">Volver a magistrados</a>
   </n:encabezado>
 
   <div class="row g-3 mt-1 justify-content-center">
@@ -72,4 +73,3 @@
         </div>
     </jsp:body>
 </t:layout>
-

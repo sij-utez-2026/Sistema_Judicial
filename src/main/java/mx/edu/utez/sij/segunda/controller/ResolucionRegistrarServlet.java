@@ -61,6 +61,10 @@ public class ResolucionRegistrarServlet extends HttpServlet {
                 UsuarioSesion usuario = Segunda.usuarioActual(request);
                 Segunda.bitacoraDao().registrar("SEGUNDA", "resolucion_Seg", resolucion.getId(),
                         "Resolución registrada", usuario.getId(),
+                        null,
+                        Map.of("toca", toca.get().getFolioToca(),
+                                "sentido", resolucion.getSentido().getEtiqueta(),
+                                "estado", "Vigente"),
                         "Toca " + toca.get().getFolioToca() + " · sentido " + resolucion.getSentido().getEtiqueta(), "green");
                 FlashMessage.exito(request, "Resolución registrada",
                         "Sentido: " + resolucion.getSentido().getEtiqueta());

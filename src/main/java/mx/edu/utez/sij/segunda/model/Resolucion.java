@@ -57,6 +57,26 @@ public class Resolucion {
     public String getComentarios() { return comentarios; }
     public void setComentarios(String comentarios) { this.comentarios = comentarios; }
 
+    /** Texto de lectura sin etiquetas; las vistas lo imprimen con c:out. */
+    public String getComentariosTexto() {
+        if (comentarios == null) return "";
+        String texto = comentarios
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)</(p|li|ol|ul)\\s*>", "\n")
+                .replaceAll("(?i)<li\\b[^>]*>", "• ")
+                .replaceAll("<[^>]*>", "")
+                .replace("&nbsp;", " ")
+                .replace("&#160;", " ")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&amp;", "&");
+        return texto.replaceAll("[ \\t]+", " ")
+                .replaceAll(" *\\n *", "\n")
+                .trim();
+    }
+
     public EstadoResolucion getEstado() { return estado; }
     public void setEstado(EstadoResolucion estado) { this.estado = estado; }
 

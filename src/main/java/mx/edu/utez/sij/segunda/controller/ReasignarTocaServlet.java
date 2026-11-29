@@ -15,6 +15,7 @@ import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /** Permite a SEGUNDA_ADMIN ejecutar reasignaciones directas de tocas abiertas. */
 @WebServlet("/segunda/tocas/reasignar")
@@ -65,6 +66,8 @@ public class ReasignarTocaServlet extends HttpServlet {
                     "Sala " + resultado.salaOrigenId() + " → sala " + resultado.salaDestinoId());
             Segunda.bitacoraDao().registrar("SEGUNDA", "reasignacion_seg", resultado.reasignacionId(),
                     "Reasignación administrativa ejecutada", usuario.getId(),
+                    Map.of("salaId", resultado.salaOrigenId()),
+                    Map.of("salaId", resultado.salaDestinoId()),
                     "Toca " + resultado.tocaId() + "; sala origen " + resultado.salaOrigenId()
                             + "; sala destino " + resultado.salaDestinoId()
                             + "; motivo: " + motivo.trim(), "gold");
