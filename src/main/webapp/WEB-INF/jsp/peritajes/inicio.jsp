@@ -11,10 +11,14 @@
 --%>
 <t:layout titulo="Inicio" modulo="peritajes" seccion="inicio">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
     </jsp:attribute>
     <jsp:body>
         <n:migas>Inicio</n:migas>
+        <%-- Solo el administrador general tiene la página con los cinco módulos; para los demás esta es su inicio --%>
+        <c:if test="${usuarioSesion.administradorGeneral}">
+            <n:regresar url="/" texto="Regresar a los módulos"/>
+        </c:if>
         <n:encabezado titulo="Hola, ${usuarioPeritajes.nombre}"
                       descripcion="${usuarioPeritajes.rol} · ${moduloActual.nombreLargo}"/>
 

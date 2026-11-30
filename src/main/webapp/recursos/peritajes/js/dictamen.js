@@ -157,6 +157,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // "Confirmar entrega" solo se activa con la casilla de confirmación marcada
+    var casillaEntrega = document.querySelector('[data-confirmo-entrega]');
+    var botonEntrega = document.querySelector('[data-boton-entrega]');
+    function actualizarBotonEntrega() {
+        botonEntrega.disabled = !casillaEntrega.checked;
+    }
+    casillaEntrega.addEventListener('change', actualizarBotonEntrega);
+    actualizarBotonEntrega();
+
     // Entregar: se manda lo que hay en pantalla y su versión; el servidor lo guarda y lo finaliza
     var formularioEntrega = document.querySelector('[data-finalizar]');
     formularioEntrega.addEventListener('submit', function () {
