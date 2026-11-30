@@ -15,6 +15,7 @@
     <n:encabezado titulo="${toca.folioToca}"
                   descripcion="Expediente ${toca.numeroExpediente} · ${toca.materiaNombre} · ${toca.salaNombre}">
         <n:estado valor="${toca.estado.etiqueta()}"/>
+        <a class="btn btn-sij-secundario" href="<c:url value='/segunda/tocas'/>">Volver a tocas</a>
     </n:encabezado>
 
     <div class="d-flex flex-wrap gap-2 my-3 sin-resumen">
@@ -265,7 +266,7 @@
                             <c:out value="${resolucionVigente.fechaTexto}"/>
                         </div>
                         <c:if test="${not empty resolucionVigente.comentarios}">
-                            <div class="mt-2"><c:out value="${resolucionVigente.comentarios}"/></div>
+                            <div class="mt-2 sin-resolucion-texto"><c:out value="${resolucionVigente.comentariosTexto}"/></div>
                         </c:if>
                     </div>
                     <a class="btn btn-sm btn-sij-secundario w-100" href="<c:url value='/segunda/resoluciones/pdf?id=${resolucionVigente.id}'/>" target="_blank" rel="noopener">Abrir PDF de la resolución</a>

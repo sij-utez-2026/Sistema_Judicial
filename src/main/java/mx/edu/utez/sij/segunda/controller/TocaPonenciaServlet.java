@@ -46,10 +46,13 @@ public class TocaPonenciaServlet extends HttpServlet {
             return;
         }
 
-        // Verificar que el magistrado sea dueño de la toca (o admin)
+        // Solo el magistrado titular puede registrar ponencias en su toca.
         UsuarioSesion usuario = Segunda.usuarioActual(request);
-        if (SegundaPermisos.esMagistrado(usuario)
-                && !usuario.getId().equals(toca.get().getMagistradoUsuarioId())) {
+        if (!SegundaPermisos.esMagistrado(usuario)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        if (!usuario.getId().equals(toca.get().getMagistradoUsuarioId())) {
             Vistas.noEncontrado(response);
             return;
         }
@@ -80,4 +83,3 @@ public class TocaPonenciaServlet extends HttpServlet {
         Vistas.redirigir(request, response, "/segunda/tocas/detalle?id=" + tocaId);
     }
 }
-

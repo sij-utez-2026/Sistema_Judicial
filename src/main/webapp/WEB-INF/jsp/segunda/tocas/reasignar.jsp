@@ -5,7 +5,9 @@
 <t:layout titulo="Reasignación de tocas" modulo="segunda" seccion="reasignacion">
   <n:migas><a href="<c:url value='/segunda/tocas'/>">Tocas</a> / Reasignación</n:migas>
   <n:encabezado titulo="Reasignación de tocas"
-                descripcion="Administración puede cambiar la sala de una toca abierta. El cambio actualiza también al magistrado de la sala destino y registra el motivo."/>
+                descripcion="Administración puede cambiar la sala de una toca abierta. El cambio actualiza también al magistrado de la sala destino y registra el motivo.">
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda/tocas'/>">Volver a tocas</a>
+  </n:encabezado>
 
   <n:tarjeta titulo="Ejecutar reasignación">
     <c:choose>

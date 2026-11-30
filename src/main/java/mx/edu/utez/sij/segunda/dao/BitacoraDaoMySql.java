@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 /** Consulta solo lectura de bitacora_Seg conforme al DDL entregado. */
 public class BitacoraDaoMySql {
@@ -19,17 +20,20 @@ public class BitacoraDaoMySql {
             + "b.detalle,b.tono" + FROM;
 
     public void registrar(String tipoFuente, String tabla, Long registroId, String accion,
-                          Long usuarioId, String detalle, String tono) {
-        String sql = "INSERT INTO bitacora_Seg (tipo_fuente,nombre_tabla,id_registro,accion,id_usuario,detalle,tono) "
-                + "VALUES (?,?,?,?,?,?,?)";
+                          Long usuarioId, Map<String, ?> valoresAnteriores,
+                          Map<String, ?> valoresNuevos, String detalle, String tono) {
+        String sql = "INSERT INTO bitacora_Seg (tipo_fuente,nombre_tabla,id_registro,accion,id_usuario,"
+                + "valores_anteriores,valores_nuevos,detalle,tono) VALUES (?,?,?,?,?,?,?,?,?)";
         try (Connection con = ConexionBD.obtener(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, limitar(tipoFuente, 50));
             ps.setString(2, limitar(tabla, 100));
             if (registroId == null) ps.setNull(3, Types.BIGINT); else ps.setLong(3, registroId);
             ps.setString(4, limitar(accion, 200));
             if (usuarioId == null) ps.setNull(5, Types.BIGINT); else ps.setLong(5, usuarioId);
-            ps.setString(6, limitar(detalle, 500));
-            ps.setString(7, tono == null ? "blue" : tono);
+            ps.setString(6, json(valoresAnteriores));
+            ps.setString(7, json(valoresNuevos));
+            ps.setString(8, limitar(detalle, 500));
+            ps.setString(9, tono == null ? "blue" : tono);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new IllegalStateException("Error JDBC al registrar evento en bitacora_Seg", e);
@@ -106,5 +110,43 @@ public class BitacoraDaoMySql {
     private String limitar(String value, int max) {
         if (value == null) return null;
         return value.length() <= max ? value : value.substring(0, max);
+    }
+
+    private String json(Map<String, ?> valores) {
+        if (valores == null) return null;
+        StringBuilder salida = new StringBuilder("{");
+        boolean primero = true;
+        for (Map.Entry<String, ?> entrada : valores.entrySet()) {
+            if (!primero) salida.append(',');
+            primero = false;
+            agregarCadenaJson(salida, entrada.getKey());
+            salida.append(':');
+            Object valor = entrada.getValue();
+            if (valor == null) salida.append("null");
+            else if (valor instanceof Number || valor instanceof Boolean) salida.append(valor);
+            else agregarCadenaJson(salida, valor.toString());
+        }
+        return salida.append('}').toString();
+    }
+
+    private void agregarCadenaJson(StringBuilder salida, String valor) {
+        salida.append('"');
+        for (int i = 0; i < valor.length(); i++) {
+            char caracter = valor.charAt(i);
+            switch (caracter) {
+                case '"' -> salida.append("\\\"");
+                case '\\' -> salida.append("\\\\");
+                case '\b' -> salida.append("\\b");
+                case '\f' -> salida.append("\\f");
+                case '\n' -> salida.append("\\n");
+                case '\r' -> salida.append("\\r");
+                case '\t' -> salida.append("\\t");
+                default -> {
+                    if (caracter < 0x20) salida.append(String.format("\\u%04x", (int) caracter));
+                    else salida.append(caracter);
+                }
+            }
+        }
+        salida.append('"');
     }
 }

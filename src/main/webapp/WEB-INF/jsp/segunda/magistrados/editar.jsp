@@ -9,7 +9,7 @@
     <jsp:body>
         <div class="sin-pantalla sin-vista-magistrados-editar">
             <n:migas><a href="<c:url value='/segunda/magistrados'/>">Magistrados</a> / Detalle</n:migas>
-            <n:encabezado titulo="Cuenta vinculada" descripcion="<c:out value='${magistrado.correo}'/> · <c:out value='${magistrado.nombreCompleto}'/>">
+            <n:encabezado titulo="Cuenta vinculada" descripcion="${magistrado.correo} · ${magistrado.nombreCompleto}">
                 <n:estado valor="${magistrado.activo ? 'Activo' : 'Inactivo'}"/>
             </n:encabezado>
 

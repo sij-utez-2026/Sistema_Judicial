@@ -15,7 +15,9 @@
         Historial
     </n:migas>
     <n:encabezado titulo="Historial de la toca"
-                  descripcion="Registro inalterable de eventos de ${toca.folioToca}"/>
+                  descripcion="Registro inalterable de eventos de ${toca.folioToca}">
+        <a class="btn btn-sij-secundario" href="<c:url value='/segunda/tocas/detalle?id=${toca.id}'/>">Volver a la toca</a>
+    </n:encabezado>
 
     <n:tarjeta sinRelleno="true">
         <c:choose>
@@ -46,5 +48,4 @@
         </div>
     </jsp:body>
 </t:layout>
-
 

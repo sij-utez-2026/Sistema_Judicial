@@ -15,6 +15,7 @@
   <n:encabezado titulo="Resolución ${resolucion.tocaFolio}"
                 descripcion="Expediente ${resolucion.tocaExpediente}">
     <n:estado valor="${resolucion.estado.etiqueta()}"/>
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda/resoluciones'/>">Volver a resoluciones</a>
   </n:encabezado>
 
   <c:if test="${not empty error}">
@@ -35,7 +36,7 @@
           </div>
           <div class="col-12">
             <div class="text-muted">Resolutivo</div>
-            <div class="mt-1 resolucion-cuerpo">${resolucion.comentarios}</div>
+            <div class="mt-1 resolucion-cuerpo"><c:out value="${resolucion.comentariosTexto}"/></div>
           </div>
         </div>
       </n:tarjeta>

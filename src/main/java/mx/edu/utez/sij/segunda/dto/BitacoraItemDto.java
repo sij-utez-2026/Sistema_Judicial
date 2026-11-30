@@ -2,6 +2,7 @@ package mx.edu.utez.sij.segunda.dto;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 public class BitacoraItemDto {
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
@@ -31,6 +32,17 @@ public class BitacoraItemDto {
     public LocalDateTime getFecha() { return fecha; }
     public String getFechaTexto() { return fecha == null ? "" : fecha.format(FECHA); }
     public String getTipoFuente() { return tipoFuente; }
+    public String getOrigenTexto() {
+        if (tipoFuente == null || tipoFuente.isBlank()) return "No especificado";
+        return switch (tipoFuente.toUpperCase(Locale.ROOT)) {
+            case "SEGUNDA" -> "Segunda Instancia";
+            case "OFICIALIA" -> "Oficialía";
+            case "AUDIENCIAS" -> "Audiencias";
+            case "PERITAJES" -> "Peritajes";
+            case "COPIAS" -> "Copias certificadas";
+            default -> "Otro origen";
+        };
+    }
     public String getNombreTabla() { return nombreTabla; }
     public Long getRegistroId() { return registroId; }
     public String getAccion() { return accion; }

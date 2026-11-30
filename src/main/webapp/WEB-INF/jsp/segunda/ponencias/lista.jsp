@@ -54,7 +54,7 @@
                 <td class="fw-semibold"><c:out value="${p.folioToca}"/></td>
                 <td><c:out value="${p.numeroExpediente}"/></td>
                 <td class="sij-texto-chico"><c:out value="${p.horarioTexto}"/></td>
-                <td><n:estado valor="${p.estado.etiqueta()}"/></td>
+                <td><n:estado valor="${p.estadoEtiqueta}"/></td>
                 <td class="text-end">
                   <a class="btn btn-sm btn-sij-secundario"
                      href="<c:url value='/segunda/tocas/detalle?id=${p.tocaId}'/>">Ver toca</a>
@@ -91,4 +91,3 @@
         </div>
     </jsp:body>
 </t:layout>
-
