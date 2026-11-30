@@ -9,7 +9,7 @@
 --%>
 <t:layout titulo="Mis peritajes" modulo="peritajes" seccion="mis-casos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:body>
         <n:migas>Mis peritajes</n:migas>

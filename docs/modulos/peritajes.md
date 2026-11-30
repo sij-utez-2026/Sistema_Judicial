@@ -239,6 +239,14 @@ Los hace el **núcleo** para todo el sistema (propuesta del Equipo 3 a los integ
 - `/logout`: botón "Cerrar sesión" del layout.
 - Peritajes (`PeritajesAuth`) solo revisa el permiso de cada pantalla con el usuario del núcleo (`Acceso.usuario(request)`).
 
+### 6.9 Panel de carga de trabajo (5.3) — `PanelCargaServlet`, `PeritoDao.cargaDeTrabajo`
+
+- **Quién:** Administrador, Perito Administrador y el administrador general.
+- **Qué muestra:** cada perito **activo** con sus peritajes Asignado, En Proceso y la carga activa (la suma, 6.1), de mayor a menor carga, en tabla con barras (ámbar = Asignado, primario = En Proceso). Arriba, los totales y los peritajes pendientes de asignación.
+- **Filtro:** materia, opcional (DFR: "si filtra por materia, el panel muestra solo los peritos de esa materia").
+- **Actualización:** se calcula cada vez que se abre, después de recibir las solicitudes nuevas, así que siempre refleja la última asignación, reasignación o entrega.
+- El DFR dice "carga = Asignado"; se usa Asignado + En Proceso, como en el resto del módulo (corrección de la sección 10).
+
 ---
 
 ## 7. Contratos
@@ -283,7 +291,7 @@ Los hace el **núcleo** para todo el sistema (propuesta del Equipo 3 a los integ
 | POST | `/peritajes/mis-casos/dictamen/archivos/eliminar` (con `id` y `archivoId`) | PER, PA | Quitar archivo |
 | POST | `/peritajes/mis-casos/dictamen/finalizar` (con `id`) | PER, PA | Entregar |
 | GET | `/peritajes/bitacora` | ADM, PA, AG | Bitácora del módulo `?desde&hasta&usuario&evento&q&page` |
-| GET | `/peritajes/panel` | ADM, PA, AG | Carga por perito y por materia (pendiente) |
+| GET | `/peritajes/panel` | ADM, PA, AG | Panel de carga de trabajo (RF 5.3) `?materia=<id_materia>` |
 
 `AG` = administrador general (`SISTEMA_ADMIN`): entra a todo lo de `ADM` y a nada de `/peritajes/mis-casos/**` (no ve dictámenes).
 Sin sesión, `FiltroNucleo` manda a `/login`. Con sesión pero sin el rol: 403. El menú lateral (`menu.jsp`) solo muestra las opciones del rol.
@@ -312,7 +320,7 @@ peritajes/
 │                 (pendiente) las clases que implementen SolicitudPeritajeApi y DictamenConsultaApi cuando existan
 │                 los contratos; usan PeritajeDao y DictamenDao
 src/main/webapp/WEB-INF/jsp/peritajes/  inicio.jsp  menu.jsp  peritos/ (lista, registro, editar)
-                                        casos/ (lista, detalle)  mis-casos/ (lista, expediente)  bitacora.jsp  panel.jsp (pendiente)
+                                        casos/ (lista, detalle)  mis-casos/ (lista, expediente)  bitacora.jsp  panel.jsp
 src/main/webapp/recursos/peritajes/     css/peritajes.css  js/peritos.js  js/casos.js  js/dictamen.js
 docs/modulos/                           peritajes-bd-script-corregido.sql  peritajes-bd-cambios.sql  peritajes-bd-cambios-v3.sql
                                         peritajes-bd-datos-prueba.sql  img.png (diseño del login)
@@ -322,6 +330,10 @@ src/main/java/mx/edu/utez/sij/nucleo/acceso/   Contrasena, UsuarioSesion, Acceso
                                         LoginServlet, LogoutServlet, RecuperarServlet, CuentaPasswordServlet,
                                         RestablecerServlet, TokenRecuperacion
 src/main/java/mx/edu/utez/sij/nucleo/correo/   Correo (Jakarta Mail; configuración en correo.properties)
+src/main/java/mx/edu/utez/sij/nucleo/admin/    Usuarios del sistema para el administrador general (/admin/usuarios):
+                                        RolSistema, UsuarioSistema, UsuarioSistemaDao y sus servlets
+src/main/java/mx/edu/utez/sij/nucleo/apariencia/  Apariencia del sistema (/admin/apariencia): colores e imágenes
+                                        del menú y del login, guardados en <Tomcat>/sij-apariencia
 src/main/java/mx/edu/utez/sij/nucleo/web/      FiltroNucleo (sesión y permiso por módulo), InicioServlet (/ por rol)
 src/main/webapp/WEB-INF/jsp/nucleo/       login.jsp  recuperar.jsp  restablecer.jsp  password.jsp  inicio.jsp
 src/main/webapp/WEB-INF/tags/             layout-acceso.tag (nuevo)  layout.tag (cerrar sesión y cambiar contraseña)
@@ -378,4 +390,3 @@ src/main/java/mx/edu/utez/sij/nucleo/bd/       ConexionBD (quita espacios al fin
 - Cancelación de solicitudes con el Equipo 2 (pendiente 10). La columna `fecha_cancelacion` ya existe. Al cancelar hay que llamar `PeritajeDao.actualizarCarga` para restarle el peritaje al perito.
 - `documento_Ofc.ruta_archivo`: confirmar con Oficialía si es la ruta o el archivo, para poder descargarlo.
 - Los nombres de materia, distrito, juzgados y oficialías de los datos de prueba (se buscan por nombre desde la versión 4): confirmar con Oficialía.
-- Panel de carga de trabajo (RF 5.3).

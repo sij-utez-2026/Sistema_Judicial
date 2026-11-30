@@ -5,7 +5,7 @@
 <%-- RF 3.1 Registro de perito (boceto docs/modulos/peritajes-figma-registro.png) --%>
 <t:layout titulo="Registrar perito" modulo="peritajes" seccion="peritos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="<c:url value='/recursos/peritajes/js/peritos.js'/>"></script>

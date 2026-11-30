@@ -22,7 +22,7 @@
 .per-opcion .per-materia:checked ~ .btn {
     background: var(--sij-primario);
     border-color: var(--sij-primario);
-    color: #fff;
+    color: var(--sij-sobre-primario, #fff);
 }
 
 .per-opcion .per-materia:checked ~ .btn::before {
@@ -30,7 +30,7 @@
 }
 
 .per-opcion .per-materia:focus-visible ~ .btn {
-    box-shadow: 0 0 0 .2rem rgba(31, 58, 44, .25);
+    box-shadow: 0 0 0 .2rem rgba(var(--sij-primario-rgb), .25);
 }
 
 /* Activo / Inactivo en la edición */
@@ -42,7 +42,7 @@
 .per-segmento:checked + .btn {
     background: var(--sij-primario);
     border-color: var(--sij-primario);
-    color: #fff;
+    color: var(--sij-sobre-primario, #fff);
 }
 
 /* ===================== Datos en pares etiqueta / valor (dl) ===================== */
@@ -76,7 +76,7 @@
     font-size: 2rem;
     font-weight: 700;
     line-height: 1.1;
-    color: var(--sij-primario);
+    color: var(--sij-primario-legible, var(--sij-primario));
 }
 
 /* ===================== Pestañas por estado (lista de casos) ===================== */
@@ -98,12 +98,12 @@
 
 .per-pestanas a:hover {
     background: var(--sij-primario-claro);
-    color: var(--sij-primario);
+    color: var(--sij-primario-legible, var(--sij-primario));
 }
 
 .per-pestanas a.activa {
     background: var(--sij-primario);
-    color: #fff;
+    color: var(--sij-sobre-primario, #fff);
 }
 
 /* ===================== Archivos (anexos del dictamen y documentos) ===================== */
@@ -240,7 +240,7 @@
 }
 
 .per-candidato:has(.form-check-input:focus-visible) {
-    box-shadow: 0 0 0 .2rem rgba(31, 58, 44, .25);
+    box-shadow: 0 0 0 .2rem rgba(var(--sij-primario-rgb), .25);
 }
 
 .per-candidato-datos {
@@ -266,7 +266,7 @@
 .per-carga strong {
     display: block;
     font-size: 1.1rem;
-    color: var(--sij-primario);
+    color: var(--sij-primario-legible, var(--sij-primario));
 }
 
 .per-carga span {
@@ -345,4 +345,43 @@
     border-left: 3px solid var(--sij-borde);
     border-radius: 0 .35rem .35rem 0;
     font-size: .88rem;
+}
+
+/* ===================== Panel de carga de trabajo (RF 5.3) ===================== */
+/* Barra apilada: Asignado (ámbar) + En Proceso (verde). El ancho lo calcula panel.jsp. */
+.per-columna-barra {
+    width: 40%;
+    min-width: 180px;
+}
+
+.per-barra {
+    display: flex;
+    flex: 1;
+    height: .9rem;
+    border-radius: 1rem;
+    background: var(--sij-fondo);
+    border: 1px solid var(--sij-borde);
+    overflow: hidden;
+}
+
+.per-barra-asignado {
+    background: var(--sij-acento);
+}
+
+.per-barra-proceso {
+    background: var(--sij-primario);
+}
+
+.per-barra-total {
+    min-width: 1.5rem;
+    text-align: right;
+}
+
+.per-leyenda {
+    display: inline-block;
+    width: .8rem;
+    height: .8rem;
+    border-radius: .2rem;
+    vertical-align: -.1rem;
+    margin-right: .2rem;
 }

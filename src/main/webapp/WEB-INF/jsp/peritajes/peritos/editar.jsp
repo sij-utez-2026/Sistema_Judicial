@@ -5,7 +5,7 @@
 <%-- RF 3.3 Edición y RF 3.4 Baja/reactivación de perito (boceto docs/modulos/peritajes-figma-editar.png) --%>
 <t:layout titulo="Editar perito" modulo="peritajes" seccion="peritos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="<c:url value='/recursos/peritajes/js/peritos.js'/>"></script>
