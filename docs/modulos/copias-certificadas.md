@@ -42,7 +42,7 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 | 2.2 | Solicitud de copia de demanda privada | Copias: el trabajador captura con la INE |
 | 2.3 | Consultar estado de la solicitud | Copias: registro y detalle (`/copias/solicitudes`) |
 | 3.1 | Validar solicitud privada (visto bueno) | Copias: bandeja de validación (`/copias/validacion`) |
-| 4.1 | Efectuar pago | Copias, pago **simulado**; comprobante imprimible y por correo (parte de pagos [Pendiente]) |
+| 4.1 | Efectuar pago | Copias, pago **simulado**; comprobante imprimible y por correo (`PagoService`, autor original Sergio) |
 | 5.1 | Registrar entrega | Copias (`/copias/entregas`), con aviso por correo si la copia no está lista |
 | 6.1 | Gestión de usuarios y roles | **Fuera de Copias:** la administración general da de alta las cuentas en `user_Ofc` con su rol |
 
@@ -80,7 +80,7 @@ erDiagram
     expediente_Ofc ||--o{ solicitud_copia_Cop : "se pide copia"
     user_Ofc ||--o{ solicitud_copia_Cop : "captura / entrega"
     solicitud_copia_Cop ||--o{ revision_solicitud_Cop : "visto bueno (privadas)"
-    solicitud_copia_Cop ||--o{ pago_Cop : "se paga (parte de pagos)"
+    solicitud_copia_Cop ||--o{ pago_Cop : "se paga"
 
     solicitud_copia_Cop {
         int id_solicitud PK
@@ -176,21 +176,16 @@ stateDiagram-v2
 - **Apoyo para validar:** junto a los datos y la INE se muestran las partes del expediente; se marca la parte cuyo RFC coincide con el del solicitante.
 - **Aprobar** → `APROBADO` (se habilita el pago). **Rechazar** → `CANCELADO` con **motivo obligatorio** (máx. 500) [Propuesta]; bloquea el pago para siempre.
 
-### 6.4 Pago simulado (4.1) — parte de pagos [Pendiente]
+### 6.4 Pago simulado (4.1) — `PagoService`
 
-> La parte de pagos (pago, comprobante y su correo) la hace otro integrante del equipo en su propio PR. Aquí quedan las reglas acordadas para que se conecte con lo demás:
-> - usar `SolicitudCopia` y `EstadoSolicitud` de este módulo (no crear otras);
-> - `EstadoSolicitud.sePuedePagar()` dice si se puede pagar; al pagar, cambiar el estado con `SolicitudCopiaDao.actualizarEstado(id, PAGADO_EN_PREPARACION)` (en la base queda `PAGADA` gracias a `TraductorEstadoSolicitud`);
-> - enviar el comprobante en HTML con `CorreoCopiasService.enviar(..., TipoCorreo.COMPROBANTE, ...)`, escapando los datos capturados con `CorreoCopiasService.html(...)`;
-> - guardar el pago en la tabla `pago_Cop` que ya existe en la base, y poner el botón en `solicitudes/detalle.jsp` (donde dice `TODO pagos`);
-> - **pago simulado** y **sin portal ciudadano**: lo registra el trabajador en sesión.
+> Parte de pagos de Sergio (rama `equipo-5-feat-pago-stripe`), integrada y adaptada a la base real: se guarda en `pago_Cop` con `PagoDaoJdbc`, cambia el estado con `SolicitudCopiaDao.actualizarEstado(id, PAGADO_EN_PREPARACION)` (en la base queda `PAGADA`) y manda el comprobante en HTML con `CorreoCopiasService`, escapando los datos con `CorreoCopiasService.html(...)`. **Pago simulado** y **sin portal ciudadano**: lo registra el trabajador en sesión. La pantalla imita un checkout de tarjeta, pero los campos de tarjeta **no tienen `name`**: no se envían ni se guardan.
 
 1. Solo `LISTO_PARA_PAGO` o `APROBADO`. Si está en espera: "Debe esperar la aprobación antes de pagar". Si está cancelada: "La solicitud fue cancelada y no se puede pagar".
 2. Resumen con la leyenda "Pago simulado — no se realiza ningún cargo".
-3. Al confirmar se crea un registro en `pago_Cop` (`estado_pago = 'CONFIRMADO'`, `monto` = `costo` de la solicitud, `folio_pago` del comprobante), el estado pasa a `PAGADO_EN_PREPARACION` y **el comprobante se envía por correo**.
+3. Al confirmar se crea un registro en `pago_Cop` (`estado_pago = 'CONFIRMADO'`, `monto` = `costo` de la solicitud, `folio_pago` del comprobante), el estado pasa a `PAGADO_EN_PREPARACION` y **el comprobante se envía por correo**. Si el correo falla, el pago queda registrado igual y se avisa para reenviarlo.
 4. **Sin pagos dobles:** antes de registrar, revisar que la solicitud no tenga ya un pago `CONFIRMADO`.
 
-### 6.5 Comprobante — parte de pagos [Pendiente]
+### 6.5 Comprobante — `PagoService`
 - Se imprime (al imprimir solo sale el comprobante) y se puede **reenviar por correo**.
 - **Datos esenciales:** folio del comprobante y de la solicitud, expediente, juzgado, materia, nombre, RFC y correo del solicitante, fecha, importe, estado y la leyenda de pago simulado.
 - **Nunca** la INE, las partes ni los documentos del expediente.
@@ -252,7 +247,10 @@ Todas las rutas son para cualquier usuario que pueda entrar a Copias (sección 3
 | GET | `/copias/validacion/detalle?id=` | Datos, INE y partes del expediente |
 | GET | `/copias/validacion/ine?id=` | La INE (inline) |
 | POST | `/copias/validacion/aprobar` · `/copias/validacion/rechazar` | Visto bueno (`id`; rechazar con `motivo`) |
-| — | Pago y comprobante | Parte de pagos [Pendiente] |
+| GET | `/copias/pagos/registrar?id=` | Pantalla del pago simulado (solo si se puede pagar) |
+| POST | `/copias/pagos/registrar` | Registrar el pago en `pago_Cop` y enviar el comprobante (`id`) |
+| GET | `/copias/pagos/comprobante?id=` | Comprobante imprimible (no disponible si ya se entregó) |
+| POST | `/copias/pagos/reenviar` | Reenviar el comprobante por correo (`id`) |
 | GET | `/copias/entregas` | Pagadas pendientes de entrega |
 | POST | `/copias/entregas/avisar` | Correo "lista para recoger" (`id`, `volver`) |
 | POST | `/copias/entregas/entregar` | Registrar la entrega (`id`, `volver`) |
@@ -302,7 +300,7 @@ Copias Certificadas ya está conectado a la base de datos real **`sistema_judici
 | Sesión del núcleo | **Conectado** | `SesionCopias.delNucleo` lee el atributo de sesión `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) y exige cuentas de `user_Ofc` (FK); si la cuenta proviene de otra tabla responde `403` con mensaje claro. El "Modo de prueba" se oculta y deshabilita cuando existe `usuarioSesion`. |
 | Roles de Oficialía | **Conectado** | `RolesCopias` reconoce `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`, que ya existen en la tabla `Rol`. Falta que `FiltroNucleo` los deje entrar a `/copias` (sección 11, punto 7). |
 | Administración, historial, correos en BD y colores | **Retirados por decisión del equipo** | Se eliminaron `/copias/admin/**`, `ColoresCopiasService`, `PersonalCopiasService`, `HistorialService`, `CorreoEnviado` y `Entrega` como entidad aparte. La paleta institucional queda fija en `recursos/copias/css/copias.css`. |
-| Pagos (`pago_Cop`) | **Pendiente (otro PR)** | Lo implementa otro integrante del equipo; el botón "Ir al pago" permanece deshabilitado con su `TODO pagos`. |
+| Pagos (`pago_Cop`) | **Conectado** | `PagoDaoJdbc` inserta en `pago_Cop` (`CONFIRMADO`, folio `CP-AAAA-XXXXXX`, `id_usuario_pago` = trabajador). El detalle de la solicitud muestra "Ir al pago" y "Ver comprobante". Sin pagos dobles: se revisa que no exista un pago `CONFIRMADO` (la tabla no tiene `UNIQUE` en `id_solicitud`). |
 | Correo y `PdfService` del núcleo | **Correo: conectado. PDF: pendiente del núcleo** | Los avisos se envían en HTML con el correo del núcleo (`CorreoNucleo` → `nucleo.correo.Correo`; con `correo.activo=false` se escriben en la consola), sin guardar registro en BD. El comprobante en PDF espera el `PdfService` del núcleo. |
 
 ---
