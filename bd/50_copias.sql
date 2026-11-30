@@ -8,8 +8,8 @@
 -- (el servidor opera con sql_mode que incluye ANSI_QUOTES).
 --
 -- Notas:
---   - `pago_Cop` ya existe en la base compartida y corresponde a la parte de pagos (Sergio);
---     no se modifica en este script.
+--   - `pago_Cop` ya existe en la base compartida (parte de pagos de Sergio); la usa `PagoDaoJdbc`
+--     y no se modifica en este script.
 --   - Se retiraron las tablas propuestas anteriormente: `cop_entrega` (ahora columnas
 --     `id_usuario_entrega` y `fecha_entrega` en `solicitud_copia_Cop`), `cop_solicitud_historial`,
 --     `cop_correo` y `cop_color`.

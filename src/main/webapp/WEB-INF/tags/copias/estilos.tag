@@ -9,4 +9,4 @@
   sin tocar estilos.css del núcleo.
 --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<link rel="stylesheet" href="<c:url value='/recursos/copias/css/copias.css'/>">
+<link rel="stylesheet" href="<c:url value='/recursos/copias/css/copias.css?v=6'/>">

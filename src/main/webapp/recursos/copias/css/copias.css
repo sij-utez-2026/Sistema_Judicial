@@ -151,13 +151,26 @@
     background: transparent;
 }
 
-/* Comprobante: al imprimir solo sale el comprobante */
+/* Pago y comprobante: al imprimir solo sale el comprobante */
 .cop-comprobante {
     max-width: 720px;
 }
 
 .cop-comprobante-encabezado {
     border-bottom: 3px solid var(--sij-acento);
+}
+
+.cop-total {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--cop-titulos);
+    line-height: 1.1;
+}
+
+.cop-total span {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--sij-texto-suave);
 }
 
 @media print {

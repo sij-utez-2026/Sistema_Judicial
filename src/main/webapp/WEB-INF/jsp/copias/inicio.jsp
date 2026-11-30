@@ -9,7 +9,7 @@
     <jsp:body>
         <n:migas>Inicio</n:migas>
         <n:encabezado titulo="Copias certificadas"
-                      descripcion="Captura, validación, pago simulado y entrega de copias certificadas.">
+                      descripcion="Captura, validación, pago y entrega de copias certificadas.">
             <a class="btn btn-primary" href="<c:url value='/copias/solicitudes/nueva'/>">+ Nueva solicitud</a>
         </n:encabezado>
 

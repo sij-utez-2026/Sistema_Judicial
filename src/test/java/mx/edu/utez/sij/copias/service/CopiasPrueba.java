@@ -1,5 +1,6 @@
 package mx.edu.utez.sij.copias.service;
 
+import mx.edu.utez.sij.copias.dao.PagoDaoMemoria;
 import mx.edu.utez.sij.copias.dao.RevisionSolicitudDaoMemoria;
 import mx.edu.utez.sij.copias.dao.SolicitudCopiaDaoMemoria;
 import mx.edu.utez.sij.copias.dao.TarifaDaoMemoria;
@@ -51,6 +52,8 @@ class CopiasPrueba {
     final ValidacionService validacionService = new ValidacionService(
             solicitudes, revisiones, solicitudService, expedienteApi);
     final CorreoCopiasService correoService = new CorreoCopiasService(correo);
+    final PagoDaoMemoria pagos = new PagoDaoMemoria();
+    final PagoService pagoService = new PagoService(pagos, solicitudes, solicitudService, correoService);
     final EntregaService entregaService = new EntregaService(solicitudes, solicitudService, correoService);
 
     CopiasPrueba() {
