@@ -178,16 +178,16 @@ stateDiagram-v2
 
 ### 6.4 Pago simulado (4.1) — `PagoService`
 
-> Parte de pagos de Sergio (rama `equipo-5-feat-pago-stripe`), integrada y adaptada a la base real: se guarda en `pago_Cop` con `PagoDaoJdbc`, cambia el estado con `SolicitudCopiaDao.actualizarEstado(id, PAGADO_EN_PREPARACION)` (en la base queda `PAGADA`) y manda el comprobante en HTML con `CorreoCopiasService`, escapando los datos con `CorreoCopiasService.html(...)`. **Pago simulado** y **sin portal ciudadano**: lo registra el trabajador en sesión. La pantalla imita un checkout de tarjeta, pero los campos de tarjeta **no tienen `name`**: no se envían ni se guardan.
+> Parte de pagos de Sergio (rama `equipo-5-feat-pago-stripe`), integrada y adaptada a la base real: se guarda en `pago_Cop` con `PagoDaoJdbc`, cambia el estado con `SolicitudCopiaDao.actualizarEstado(id, PAGADO_EN_PREPARACION)` (en la base queda `PAGADA`) y manda el comprobante en HTML con `CorreoCopiasService`, escapando los datos con `CorreoCopiasService.html(...)`. **Pago simulado** y **sin portal ciudadano**: lo registra el trabajador en sesión. La pantalla es una confirmación de cobro en ventanilla: muestra el resumen (concepto, expediente, solicitante, total) y el botón "Confirmar pago". No se capturan datos de tarjeta y en pantalla no aparecen textos de prueba.
 
 1. Solo `LISTO_PARA_PAGO` o `APROBADO`. Si está en espera: "Debe esperar la aprobación antes de pagar". Si está cancelada: "La solicitud fue cancelada y no se puede pagar".
-2. Resumen con la leyenda "Pago simulado — no se realiza ningún cargo".
+2. Resumen del cobro (concepto, expediente, solicitante, correo para el comprobante y total) y botón "Confirmar pago".
 3. Al confirmar se crea un registro en `pago_Cop` (`estado_pago = 'CONFIRMADO'`, `monto` = `costo` de la solicitud, `folio_pago` del comprobante), el estado pasa a `PAGADO_EN_PREPARACION` y **el comprobante se envía por correo**. Si el correo falla, el pago queda registrado igual y se avisa para reenviarlo.
 4. **Sin pagos dobles:** antes de registrar, revisar que la solicitud no tenga ya un pago `CONFIRMADO`.
 
 ### 6.5 Comprobante — `PagoService`
 - Se imprime (al imprimir solo sale el comprobante) y se puede **reenviar por correo**.
-- **Datos esenciales:** folio del comprobante y de la solicitud, expediente, juzgado, materia, nombre, RFC y correo del solicitante, fecha, importe, estado y la leyenda de pago simulado.
+- **Datos esenciales:** folio del comprobante y de la solicitud, expediente, juzgado, materia, nombre, RFC y correo del solicitante, fecha, importe, estado e indicaciones para la entrega física.
 - **Nunca** la INE, las partes ni los documentos del expediente.
 
 ### 6.6 Entrega (5.1) — `EntregaService`

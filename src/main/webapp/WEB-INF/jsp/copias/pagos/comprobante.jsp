@@ -3,10 +3,10 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
-<%-- RF 4.1 Comprobante imprimible del pago simulado (sin INE ni partes del expediente) --%>
+<%-- RF 4.1 Comprobante imprimible del pago (sin INE ni partes del expediente) --%>
 <t:layout titulo="Comprobante ${pago.folioPago}" modulo="copias" seccion="solicitudes">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
-    <jsp:attribute name="scripts"><script src="<c:url value='/recursos/copias/js/copias.js?v=4'/>"></script></jsp:attribute>
+    <jsp:attribute name="scripts"><script src="<c:url value='/recursos/copias/js/copias.js?v=5'/>"></script></jsp:attribute>
     <jsp:body>
         <div class="cop-no-imprimir">
             <n:migas>
@@ -38,7 +38,7 @@
                 </div>
                 <div class="text-md-end">
                     <n:estado valor="${solicitud.estado.texto}" color="${solicitud.estado.color}"/>
-                    <div class="cop-checkout-total mt-2">
+                    <div class="cop-total mt-2">
                         <c:out value="${pago.montoTexto}"/> <span>MXN</span>
                     </div>
                 </div>
@@ -59,7 +59,6 @@
             <div class="cop-dato"><span>Estado actual</span><strong><c:out value="${solicitud.estado.texto}"/></strong></div>
 
             <div class="cop-aviso mt-4 mb-0">
-                <strong>Pago simulado — no se realiza ningún cargo.</strong>
                 La entrega de las copias certificadas es únicamente física en ventanilla presentando este comprobante y una identificación oficial vigente.
             </div>
         </n:tarjeta>

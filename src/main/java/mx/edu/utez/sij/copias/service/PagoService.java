@@ -111,7 +111,7 @@ public class PagoService {
     private boolean enviarComprobante(SolicitudCopia solicitud, Pago pago) {
         String cuerpo = """
                 <p>Estimado(a) %s:</p>
-                <p>Se registró el pago simulado de su solicitud de copias certificadas.</p>
+                <p>Se registró el pago de su solicitud de copias certificadas.</p>
                 <table cellpadding="4" style="border-collapse:collapse">
                   <tr><td>Comprobante</td><td><strong>%s</strong></td></tr>
                   <tr><td>Folio de la solicitud</td><td><strong>%s</strong></td></tr>
@@ -123,7 +123,6 @@ public class PagoService {
                   <tr><td>Importe</td><td>%s MXN</td></tr>
                   <tr><td>Estado actual</td><td>%s</td></tr>
                 </table>
-                <p><strong>Pago simulado — no se realiza ningún cargo.</strong></p>
                 <p>Conserve este comprobante junto con una identificación oficial para recoger sus copias en ventanilla.</p>
                 """.formatted(
                 html(solicitud.getSolicitanteNombre()),

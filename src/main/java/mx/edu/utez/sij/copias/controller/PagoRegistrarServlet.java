@@ -21,7 +21,7 @@ import mx.edu.utez.sij.nucleo.web.Vistas;
 import java.io.IOException;
 
 /**
- * RF 4.1 Pantalla y registro del pago simulado (lo registra el trabajador en sesión).
+ * RF 4.1 Pantalla y registro del pago en ventanilla (lo registra el trabajador en sesión).
  * Autor original: Sergio (Corona_Ethan).
  * URL: GET  /copias/pagos/registrar?id=5
  *      POST /copias/pagos/registrar  con id=5
@@ -69,7 +69,7 @@ public class PagoRegistrarServlet extends HttpServlet {
             PagoRegistrado registro = pagoService.registrarPago(id, usuario.getId());
             Pago pago = registro.pago();
             if (registro.correoEnviado()) {
-                FlashMessage.exito(request, "Pago simulado registrado",
+                FlashMessage.exito(request, "Pago registrado",
                         "Comprobante " + pago.getFolioPago() + " · " + pago.getMontoTexto() + " MXN. Se envió por correo.");
             } else {
                 FlashMessage.error(request, "Pago registrado (comprobante " + pago.getFolioPago()
