@@ -24,7 +24,9 @@
     </c:if>
     <title><c:out value="${titulo}"/> · Sistema Judicial Integral</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=3'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=7'/>">
+    <%-- Colores elegidos por el administrador general (/admin/apariencia): pisan los de estilos.css --%>
+    <c:if test="${not empty apariencia}"><style>${apariencia.cssVariables}</style></c:if>
     <jsp:invoke fragment="estilos"/>
 </head>
 <body class="sij-body">
