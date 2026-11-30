@@ -22,15 +22,16 @@
     <title><c:out value="${titulo}"/> · Sistema Judicial Integral</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <%-- ?v= : se sube al cambiar el archivo para que el navegador no use el viejo guardado en caché --%>
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/acceso.css?v=1'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=3'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/acceso.css?v=2'/>">
 </head>
 <body class="sij-body">
 <div class="sij-acceso">
     <%-- Panel institucional --%>
     <aside class="sij-acceso-panel">
         <div class="sij-acceso-centro">
-            <div class="sij-acceso-emblema">Reservado para<br>emblema oficial</div>
+            <%-- Emblema: el mismo archivo que en el menú lateral (WEB-INF/tags/nucleo/emblema.tag) --%>
+            <div class="sij-acceso-emblema"><n:emblema clase="grande"/></div>
             <div class="sij-acceso-siglas">PJEM</div>
             <div class="sij-acceso-linea"></div>
             <div class="sij-acceso-institucion">Poder Judicial del Estado de Morelos</div>
@@ -50,6 +51,6 @@
     </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=3'/>"></script>
 </body>
 </html>
