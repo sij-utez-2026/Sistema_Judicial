@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.copias.Copias;
-import mx.edu.utez.sij.copias.RolesCopias;
 import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import mx.edu.utez.sij.copias.temporal.AccesoTemporal;
 import mx.edu.utez.sij.nucleo.web.Vistas;
@@ -14,7 +13,7 @@ import mx.edu.utez.sij.nucleo.web.Vistas;
 import java.io.IOException;
 
 /**
- * RF 3.1 Bandeja de solicitudes privadas en espera del visto bueno (COPIAS_PERSONAL).
+ * RF 3.1 Bandeja de solicitudes privadas en espera del visto bueno.
  * URL: GET /copias/validacion
  */
 @WebServlet("/copias/validacion")
@@ -24,7 +23,7 @@ public class ValidacionListarServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        UsuarioCopias usuario = acceso.exigirRol(request, response, RolesCopias.PERSONAL);
+        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
         if (usuario == null) {
             return;
         }

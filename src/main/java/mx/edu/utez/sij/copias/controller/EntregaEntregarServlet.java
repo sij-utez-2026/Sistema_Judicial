@@ -5,9 +5,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.copias.Copias;
-import mx.edu.utez.sij.copias.RolesCopias;
-import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import mx.edu.utez.sij.copias.model.SolicitudCopia;
+import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import mx.edu.utez.sij.copias.temporal.AccesoTemporal;
 import mx.edu.utez.sij.copias.temporal.ReglaNegocioException;
 import mx.edu.utez.sij.nucleo.web.FlashMessage;
@@ -17,7 +16,7 @@ import mx.edu.utez.sij.nucleo.web.Vistas;
 import java.io.IOException;
 
 /**
- * RF 5.1 Registrar la entrega física de la copia impresa. El folio queda inhabilitado (RN-03) (COPIAS_PERSONAL).
+ * RF 5.1 Registrar la entrega física de la copia impresa. El folio queda inhabilitado (RN-03).
  * URL: POST /copias/entregas/entregar  con  id=5 y volver=detalle|lista
  */
 @WebServlet("/copias/entregas/entregar")
@@ -27,7 +26,7 @@ public class EntregaEntregarServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        UsuarioCopias usuario = acceso.exigirRol(request, response, RolesCopias.PERSONAL);
+        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
         if (usuario == null) {
             return;
         }

@@ -20,8 +20,8 @@
             <form method="get" action="<c:url value='/copias/solicitudes/nueva'/>" class="row g-2 align-items-end">
                 <div class="col-md-6">
                     <label for="expediente" class="form-label">Número de expediente *</label>
-                    <input type="text" class="form-control" id="expediente" name="expediente" required maxlength="30"
-                           value="<c:out value='${solicitudForm.numeroExpediente}'/>" placeholder="EXP-2026-001"
+                    <input type="text" class="form-control" id="expediente" name="expediente" required maxlength="20"
+                           value="<c:out value='${solicitudForm.numeroExpediente}'/>" placeholder="Ej. EXP-2026-0001"
                            autocomplete="off">
                 </div>
                 <div class="col-md-auto">
@@ -30,7 +30,7 @@
                     </button>
                 </div>
                 <div class="col-12 sij-texto-chico">
-                    Expedientes de prueba: EXP-2026-001 y EXP-2026-003 (públicos), EXP-2026-002 y EXP-2026-004 (privados).
+                    Ingrese el número de expediente registrado en Oficialía de Partes.
                 </div>
             </form>
 

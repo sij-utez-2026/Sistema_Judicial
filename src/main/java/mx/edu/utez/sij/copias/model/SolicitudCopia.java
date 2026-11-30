@@ -6,13 +6,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Solicitud de copia certificada (tabla cop_solicitud, docs/modulos/copias-diccionario-datos.md).
+ * Solicitud de copia certificada (tabla {@code solicitud_copia_Cop}, docs/modulos/copias-diccionario-datos.md).
  *
- * Hoy los datos viven en SolicitudCopiaDaoMemoria; con MySQL los guarda SolicitudCopiaDaoMySql (bd/50_copias.sql).
- *
- * Del expediente de Oficialía solo se guardan los datos esenciales (número, tipo, juzgado y materia);
- * las partes se consultan con ExpedienteApi al validar y no se guardan aquí.
- * Columnas *_por: id de core_usuario (FK cuando exista el núcleo).
+ * En MySQL se complementa con lectura de {@code expediente_Ofc}, {@code demanda_Ofc}, {@code oficialia_Ofc},
+ * {@code juzgado_Ofc}, {@code materia_Ofc}, {@code revision_solicitud_Cop} y {@code user_Ofc}.
+ * La INE se guarda en {@code solicitud_copia_Cop.solicitante_ine} (MEDIUMBLOB) solo para privadas;
+ * las consultas de listado solo cargan {@code tieneIne} y los bytes completos se leen bajo demanda.
  */
 public class SolicitudCopia {
 
@@ -21,14 +20,13 @@ public class SolicitudCopia {
     // CC-AAAA-XXXXXX, con parte aleatoria para que no se pueda adivinar
     private String folio;
 
-    // Datos esenciales del expediente (Oficialía, sin FK)
+    // Expediente de Oficialía (FK a expediente_Ofc.num_expediente)
     private String numeroExpediente;
 
     private TipoExpediente tipo;
 
     private Long juzgadoId;
 
-    // Nombre del juzgado y de la materia al momento de la solicitud, para el registro y el comprobante
     private String juzgado;
 
     private Long materiaId;
@@ -42,8 +40,10 @@ public class SolicitudCopia {
 
     private String solicitanteCorreo;
 
-    // INE: id de core_archivo. Solo en expedientes privados
-    private Long ineArchivoId;
+    // INE en bytes (MEDIUMBLOB). Solo en expedientes privados
+    private byte[] solicitanteIne;
+
+    private boolean tieneIne;
 
     private EstadoSolicitud estado;
 
@@ -52,20 +52,37 @@ public class SolicitudCopia {
     // Costo congelado al crear la solicitud
     private BigDecimal costo;
 
-    private String motivoRechazo;
-
+    // Captura (user_Ofc.id_usuario)
     private Long capturadoPor;
 
-    private Long validadoPor;
+    private String capturadoPorNombre;
 
     private LocalDateTime fechaSolicitud;
 
+    // Revisión (revision_solicitud_Cop, solo privadas)
+    private Long validadoPor;
+
+    private String validadoPorNombre;
+
     private LocalDateTime fechaValidacion;
 
-    private LocalDateTime actualizadoEn;
+    private String resultadoRevision;
+
+    private String motivoRechazo;
+
+    // Entrega física (columnas id_usuario_entrega y fecha_entrega de solicitud_copia_Cop)
+    private Long entregadoPor;
+
+    private String entregadoPorNombre;
+
+    private LocalDateTime fechaEntrega;
 
     public boolean isPrivada() {
         return tipo == TipoExpediente.PRIVADO;
+    }
+
+    public boolean isTieneIne() {
+        return tieneIne || (solicitanteIne != null && solicitanteIne.length > 0);
     }
 
     public String getTipoTexto() {
@@ -82,6 +99,20 @@ public class SolicitudCopia {
 
     public String getFechaValidacionTexto() {
         return Formatos.fechaHora(fechaValidacion);
+    }
+
+    public String getFechaEntregaTexto() {
+        return Formatos.fechaHora(fechaEntrega);
+    }
+
+    public String getResultadoRevisionTexto() {
+        if (RevisionSolicitud.RESULTADO_APROBADA.equals(resultadoRevision)) {
+            return "Aprobada";
+        }
+        if (RevisionSolicitud.RESULTADO_RECHAZADA.equals(resultadoRevision)) {
+            return "Rechazada";
+        }
+        return "";
     }
 
     public Long getId() {
@@ -172,12 +203,17 @@ public class SolicitudCopia {
         this.solicitanteCorreo = solicitanteCorreo;
     }
 
-    public Long getIneArchivoId() {
-        return ineArchivoId;
+    public byte[] getSolicitanteIne() {
+        return solicitanteIne;
     }
 
-    public void setIneArchivoId(Long ineArchivoId) {
-        this.ineArchivoId = ineArchivoId;
+    public void setSolicitanteIne(byte[] solicitanteIne) {
+        this.solicitanteIne = solicitanteIne;
+        this.tieneIne = solicitanteIne != null && solicitanteIne.length > 0;
+    }
+
+    public void setTieneIne(boolean tieneIne) {
+        this.tieneIne = tieneIne;
     }
 
     public EstadoSolicitud getEstado() {
@@ -204,14 +240,6 @@ public class SolicitudCopia {
         this.costo = costo;
     }
 
-    public String getMotivoRechazo() {
-        return motivoRechazo;
-    }
-
-    public void setMotivoRechazo(String motivoRechazo) {
-        this.motivoRechazo = motivoRechazo;
-    }
-
     public Long getCapturadoPor() {
         return capturadoPor;
     }
@@ -220,12 +248,12 @@ public class SolicitudCopia {
         this.capturadoPor = capturadoPor;
     }
 
-    public Long getValidadoPor() {
-        return validadoPor;
+    public String getCapturadoPorNombre() {
+        return capturadoPorNombre;
     }
 
-    public void setValidadoPor(Long validadoPor) {
-        this.validadoPor = validadoPor;
+    public void setCapturadoPorNombre(String capturadoPorNombre) {
+        this.capturadoPorNombre = capturadoPorNombre;
     }
 
     public LocalDateTime getFechaSolicitud() {
@@ -236,6 +264,22 @@ public class SolicitudCopia {
         this.fechaSolicitud = fechaSolicitud;
     }
 
+    public Long getValidadoPor() {
+        return validadoPor;
+    }
+
+    public void setValidadoPor(Long validadoPor) {
+        this.validadoPor = validadoPor;
+    }
+
+    public String getValidadoPorNombre() {
+        return validadoPorNombre;
+    }
+
+    public void setValidadoPorNombre(String validadoPorNombre) {
+        this.validadoPorNombre = validadoPorNombre;
+    }
+
     public LocalDateTime getFechaValidacion() {
         return fechaValidacion;
     }
@@ -244,11 +288,43 @@ public class SolicitudCopia {
         this.fechaValidacion = fechaValidacion;
     }
 
-    public LocalDateTime getActualizadoEn() {
-        return actualizadoEn;
+    public String getResultadoRevision() {
+        return resultadoRevision;
     }
 
-    public void setActualizadoEn(LocalDateTime actualizadoEn) {
-        this.actualizadoEn = actualizadoEn;
+    public void setResultadoRevision(String resultadoRevision) {
+        this.resultadoRevision = resultadoRevision;
+    }
+
+    public String getMotivoRechazo() {
+        return motivoRechazo;
+    }
+
+    public void setMotivoRechazo(String motivoRechazo) {
+        this.motivoRechazo = motivoRechazo;
+    }
+
+    public Long getEntregadoPor() {
+        return entregadoPor;
+    }
+
+    public void setEntregadoPor(Long entregadoPor) {
+        this.entregadoPor = entregadoPor;
+    }
+
+    public String getEntregadoPorNombre() {
+        return entregadoPorNombre;
+    }
+
+    public void setEntregadoPorNombre(String entregadoPorNombre) {
+        this.entregadoPorNombre = entregadoPorNombre;
+    }
+
+    public LocalDateTime getFechaEntrega() {
+        return fechaEntrega;
+    }
+
+    public void setFechaEntrega(LocalDateTime fechaEntrega) {
+        this.fechaEntrega = fechaEntrega;
     }
 }

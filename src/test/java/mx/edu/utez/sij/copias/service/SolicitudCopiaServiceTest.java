@@ -1,6 +1,7 @@
 package mx.edu.utez.sij.copias.service;
 
 import mx.edu.utez.sij.copias.dto.ArchivoSubido;
+import mx.edu.utez.sij.copias.model.ArchivoIne;
 import mx.edu.utez.sij.copias.model.EstadoSolicitud;
 import mx.edu.utez.sij.copias.model.SolicitudCopia;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApi.TipoExpediente;
@@ -8,12 +9,12 @@ import mx.edu.utez.sij.copias.temporal.ReglaNegocioException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,15 +36,16 @@ class SolicitudCopiaServiceTest {
         assertEquals("CARA900721MZ4", s.getSolicitanteRfc());
         assertEquals("andrea@example.com", s.getSolicitanteCorreo());
         assertEquals(CopiasPrueba.USUARIO, s.getCapturadoPor());
-        assertNull(s.getIneArchivoId());
+        assertFalse(s.isTieneIne());
+        assertNull(s.getSolicitanteIne());
         assertTrue(s.getFolio().matches("CC-\\d{4}-[A-Z2-9]{6}"));
-        assertEquals(1, p.historialService.historial(s.getId()).size());
     }
 
     @Test
     void publicaIgnoraLaIneAunqueLaAdjunten() {
-        SolicitudCopia s = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-003"), CopiasPrueba.ine(), CopiasPrueba.USUARIO);
-        assertNull(s.getIneArchivoId());
+        SolicitudCopia s = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-003"), CopiasPrueba.inePng(), CopiasPrueba.USUARIO);
+        assertFalse(s.isTieneIne());
+        assertNull(s.getSolicitanteIne());
     }
 
     @Test
@@ -52,23 +54,31 @@ class SolicitudCopiaServiceTest {
                 () -> p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-002"), null, CopiasPrueba.USUARIO));
         assertEquals(0, p.solicitudService.total());
 
-        SolicitudCopia s = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-002"), CopiasPrueba.ine(), CopiasPrueba.USUARIO);
+        SolicitudCopia s = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-002"), CopiasPrueba.inePng(), CopiasPrueba.USUARIO);
         assertEquals(EstadoSolicitud.EN_ESPERA_VALIDACION, s.getEstado());
-        assertNotNull(s.getIneArchivoId());
+        assertTrue(s.isTieneIne());
     }
 
     @Test
     void ineSoloPdfJpgPngHasta5Mb() {
-        ArchivoSubido texto = CopiasPrueba.archivo("ine.txt", 1);
+        ArchivoSubido texto = CopiasPrueba.archivo("ine.txt", "hola".getBytes(StandardCharsets.UTF_8));
         assertThrows(ReglaNegocioException.class,
                 () -> p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-004"), texto, CopiasPrueba.USUARIO));
 
-        ArchivoSubido grande = CopiasPrueba.archivo("ine.pdf", 5 * 1024 * 1024 + 1);
+        byte[] grandeBytes = new byte[(int) ArchivoIne.TAMANO_MAXIMO_BYTES + 1];
+        grandeBytes[0] = '%';
+        grandeBytes[1] = 'P';
+        grandeBytes[2] = 'D';
+        grandeBytes[3] = 'F';
+        ArchivoSubido grande = CopiasPrueba.archivo("ine.pdf", grandeBytes);
         assertThrows(ReglaNegocioException.class,
                 () -> p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-004"), grande, CopiasPrueba.USUARIO));
 
-        ArchivoSubido jpeg = CopiasPrueba.archivo("INE.JPEG", 1);
-        assertNotNull(p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-004"), jpeg, CopiasPrueba.USUARIO).getIneArchivoId());
+        SolicitudCopia conJpeg = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-004"), CopiasPrueba.ineJpg(), CopiasPrueba.USUARIO);
+        assertTrue(conJpeg.isTieneIne());
+
+        SolicitudCopia conPdf = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-004"), CopiasPrueba.inePdf(), CopiasPrueba.USUARIO);
+        assertTrue(conPdf.isTieneIne());
     }
 
     @Test
@@ -92,7 +102,7 @@ class SolicitudCopiaServiceTest {
     @Test
     void registroFiltraPorTextoYEstado() {
         p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-001"), null, CopiasPrueba.USUARIO);
-        SolicitudCopia privada = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-002"), CopiasPrueba.ine(), CopiasPrueba.USUARIO);
+        SolicitudCopia privada = p.solicitudService.registrar(CopiasPrueba.form("EXP-2026-002"), CopiasPrueba.inePng(), CopiasPrueba.USUARIO);
 
         assertEquals(2, p.solicitudService.listar(" ", null, 0, 10).getTotalElements());
         assertEquals(1, p.solicitudService.listar(null, EstadoSolicitud.EN_ESPERA_VALIDACION, 0, 10).getTotalElements());

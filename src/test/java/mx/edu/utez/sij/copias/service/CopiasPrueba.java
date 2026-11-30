@@ -1,66 +1,57 @@
 package mx.edu.utez.sij.copias.service;
 
-import mx.edu.utez.sij.copias.dao.ColorAreaDaoMemoria;
-import mx.edu.utez.sij.copias.dao.CorreoEnviadoDaoMemoria;
-import mx.edu.utez.sij.copias.dao.EntregaDaoMemoria;
-import mx.edu.utez.sij.copias.dao.HistorialSolicitudDaoMemoria;
+import mx.edu.utez.sij.copias.dao.RevisionSolicitudDaoMemoria;
 import mx.edu.utez.sij.copias.dao.SolicitudCopiaDaoMemoria;
 import mx.edu.utez.sij.copias.dao.TarifaDaoMemoria;
 import mx.edu.utez.sij.copias.dto.ArchivoSubido;
 import mx.edu.utez.sij.copias.dto.SolicitudForm;
 import mx.edu.utez.sij.copias.model.EstadoSolicitud;
 import mx.edu.utez.sij.copias.model.SolicitudCopia;
-import mx.edu.utez.sij.copias.temporal.ArchivoServiceTemporal;
-import mx.edu.utez.sij.copias.temporal.CorreoTemporal;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApiTemporal;
-import mx.edu.utez.sij.copias.temporal.UsuarioServiceTemporal;
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 /**
- * Arma los services de Copias con los DAO en memoria, igual que Copias.java, pero nuevos para cada prueba.
- * correo.falla = true simula que el servidor de correo no responde.
+ * Arma los services de Copias con los DAO en memoria (sin conectarse a MySQL), nuevos para cada prueba.
+ * {@code correo.falla = true} simula que el servidor de correo no responde.
  */
 class CopiasPrueba {
 
-    static class CorreoDePrueba extends CorreoTemporal {
+    static class CorreoDePrueba implements EnvioCorreo {
         boolean falla;
         int enviados;
+        String ultimoHtml;
 
         @Override
-        public boolean enviar(String destinatario, String asunto, String cuerpo) {
+        public boolean enviar(String destinatario, String asunto, String html) {
             if (falla) {
                 return false;
             }
             enviados++;
+            ultimoHtml = html;
             return true;
         }
     }
 
-    // Id de quien hace las acciones en las pruebas (en la app lo pone el servlet con SesionCopias)
+    // Id de usuario de prueba (en producción corresponde a user_Ofc.id_usuario)
     static final Long USUARIO = 7L;
 
     final SolicitudCopiaDaoMemoria solicitudes = new SolicitudCopiaDaoMemoria();
-    final CorreoEnviadoDaoMemoria correos = new CorreoEnviadoDaoMemoria();
+    final RevisionSolicitudDaoMemoria revisiones = new RevisionSolicitudDaoMemoria(solicitudes);
     final CorreoDePrueba correo = new CorreoDePrueba();
 
     final TarifaService tarifaService = new TarifaService(new TarifaDaoMemoria());
     final FolioService folioService = new FolioService(solicitudes);
-    final HistorialService historialService =
-            new HistorialService(solicitudes, new HistorialSolicitudDaoMemoria());
     final ExpedienteApiTemporal expedienteApi = new ExpedienteApiTemporal();
-    final ArchivoServiceTemporal archivoService = new ArchivoServiceTemporal();
-    final SolicitudCopiaService solicitudService = new SolicitudCopiaService(solicitudes, expedienteApi,
-            archivoService, tarifaService, folioService, historialService);
-    final ValidacionService validacionService = new ValidacionService(solicitudes, solicitudService,
-            historialService, expedienteApi, archivoService);
-    final CorreoCopiasService correoService = new CorreoCopiasService(correo, correos);
-    final EntregaService entregaService = new EntregaService(new EntregaDaoMemoria(), solicitudes,
-            solicitudService, historialService, correoService);
-    final PersonalCopiasService personalService = new PersonalCopiasService(new UsuarioServiceTemporal());
-    final ColoresCopiasService coloresService = new ColoresCopiasService(new ColorAreaDaoMemoria());
+    final SolicitudCopiaService solicitudService = new SolicitudCopiaService(
+            solicitudes, expedienteApi, tarifaService, folioService);
+    final ValidacionService validacionService = new ValidacionService(
+            solicitudes, revisiones, solicitudService, expedienteApi);
+    final CorreoCopiasService correoService = new CorreoCopiasService(correo);
+    final EntregaService entregaService = new EntregaService(solicitudes, solicitudService, correoService);
 
     CopiasPrueba() {
         tarifaService.registrar(new BigDecimal("320.00"), LocalDate.of(2026, 1, 1), 1L);
@@ -76,16 +67,24 @@ class CopiasPrueba {
         return form;
     }
 
-    static ArchivoSubido archivo(String nombre, int bytes) {
-        return new ArchivoSubido(nombre, bytes, new ByteArrayInputStream(new byte[bytes]));
+    static ArchivoSubido archivo(String nombre, byte[] bytes) {
+        return new ArchivoSubido(nombre, bytes.length, new ByteArrayInputStream(bytes));
     }
 
-    static ArchivoSubido ine() {
-        return archivo("ine.png", 3);
+    static ArchivoSubido inePng() {
+        return archivo("ine.png", new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A});
     }
 
-    /** La parte de pagos no está en este módulo todavía: solo se pone el estado que deja el pago. */
+    static ArchivoSubido ineJpg() {
+        return archivo("INE.JPEG", new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0});
+    }
+
+    static ArchivoSubido inePdf() {
+        return archivo("ine.pdf", "%PDF-1.7\nprueba".getBytes(StandardCharsets.US_ASCII));
+    }
+
+    /** La parte de pagos la hace otro compañero: aquí solo se simula el estado PAGADO_EN_PREPARACION. */
     void marcarPagada(SolicitudCopia solicitud) {
-        historialService.cambiarEstado(solicitud, EstadoSolicitud.PAGADO_EN_PREPARACION, "Pago de prueba", USUARIO);
+        solicitudes.actualizarEstado(solicitud.getId(), EstadoSolicitud.PAGADO_EN_PREPARACION);
     }
 }

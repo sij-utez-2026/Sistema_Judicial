@@ -1,159 +1,117 @@
 # Diccionario de datos — Copias Certificadas (Equipo 5)
 
-Versión 1.0 · 06/11/2026 · Basado en las entidades de `mx.edu.utez.sij.copias.model`.
+Versión 2.0 · Esquema real verificado en MySQL (`sistema_judicial`, convención `_Cop`).
+Script de documentación: [`bd/50_copias.sql`](../../bd/50_copias.sql).
 
 **Convenciones**
-- Tablas con prefijo `cop_`. Motor MySQL 8, esquema `sij`. Las tablas se crean con `bd/50_copias.sql`.
-- **FK hacia el núcleo** (`core_*`): sí. **Hacia Oficialía**: no; solo se guarda el id o el número de expediente.
-- Columnas `*_por` y `usuario_id`: id de `core_usuario` (FK cuando exista el núcleo).
-- Fechas en `America/Mexico_City`. Dinero en `DECIMAL(10,2)`.
-- Enums guardados como texto (`@Enumerated(EnumType.STRING)`).
-- **[Propuesta]**: idea del equipo que no viene en el DFR.
+- Motor MySQL 8, esquema **`sistema_judicial`**, cotejamiento `utf8mb4_unicode_ci`.
+- Tablas propias con sufijo **`_Cop`** (`solicitud_copia_Cop`, `revision_solicitud_Cop`, `tarifa_Cop`; y `pago_Cop` reservada para la parte de pagos).
+- Todas las columnas de usuario (`id_usuario_solicitante`, `id_usuario_revisor`, `id_usuario_entrega`, `id_usuario`) son `INT` con FK a **`user_Ofc(id_usuario)`**.
+- Fechas en zona `America/Mexico_City`. Dinero en `DECIMAL(10,2)`.
+- **Tablas retiradas por decisión del equipo:** ya no existen tablas aparte para entrega (`cop_entrega`, ahora columnas en `solicitud_copia_Cop`), historial (`cop_solicitud_historial`), registro de correos (`cop_correo`) ni colores (`cop_color`, paleta fija en `copias.css`).
 
-Resumen:
+## Resumen de tablas del módulo
 
-| Tabla | Entidad | Para qué |
+| Tabla | Clase / DAO JDBC | Uso |
 | :---- | :---- | :---- |
-| `cop_solicitud` | `SolicitudCopia` | Solicitud de copia certificada |
-| `cop_pago` | `Pago` | Pago simulado y folio del comprobante (la agrega la parte de pagos) |
-| `cop_entrega` | `Entrega` | Entrega física de la copia |
-| `cop_correo` | `CorreoEnviado` | Correos enviados al solicitante [Propuesta] |
-| `cop_solicitud_historial` | `HistorialSolicitud` | Cambios de estado |
-| `cop_tarifa` | `Tarifa` | Tarifa vigente |
-| `cop_color` | `ColorArea` | Colores de las pantallas de Copias |
+| `solicitud_copia_Cop` | `SolicitudCopia` · `SolicitudCopiaDaoJdbc` | Solicitudes de copia certificada, INE (`MEDIUMBLOB`) y datos de entrega física |
+| `revision_solicitud_Cop` | `RevisionSolicitud` · `RevisionSolicitudDaoJdbc` | Dictamen de validación (solo solicitudes privadas; aprobar/rechazar en transacción) |
+| `tarifa_Cop` | `Tarifa` · `TarifaDaoJdbc` | Tarifas con fecha de vigencia (`vigente_desde`) |
+| `pago_Cop` | *(Parte de pagos — Sergio)* | Pagos simulados y comprobante (no se modifica aquí) |
 
 ---
 
-## `cop_solicitud` — solicitud de copia certificada
+## `tarifa_Cop` — tarifas vigentes
 
-| Columna | Tipo | Nulo | Clave | Descripción |
+| Columna | Tipo | Nulo | Clave / Restricción | Descripción |
 | :-- | :-- | :-- | :-- | :-- |
-| id | BIGINT AI | No | PK | Identificador |
-| folio | VARCHAR(20) | No | UK | `CC-AAAA-XXXXXX`, con 6 caracteres aleatorios |
-| numero_expediente | VARCHAR(30) | No | | Expediente de Oficialía (sin FK) |
-| tipo | VARCHAR(10) | No | | `PUBLICO` / `PRIVADO`, tomado de `ExpedienteApi` al capturar |
-| juzgado_id | BIGINT | No | | Juzgado (Oficialía, sin FK) |
-| juzgado | VARCHAR(150) | No | | Nombre del juzgado al capturar, para el registro y el comprobante |
-| materia_id | BIGINT | No | | Materia (Oficialía, sin FK) |
-| materia | VARCHAR(80) | No | | Nombre de la materia al capturar |
-| solicitante_nombre | VARCHAR(150) | No | | Nombre completo |
-| solicitante_rfc | VARCHAR(13) | No | | RFC: 12 caracteres (moral) o 13 (física), en mayúsculas |
-| solicitante_correo | VARCHAR(150) | No | | Para el comprobante y el aviso, en minúsculas |
-| ine_archivo_id | BIGINT | Sí | FK `core_archivo` | Solo privadas: PDF, JPG o PNG de hasta 5 MB |
-| estado | VARCHAR(30) | No | | Ver `EstadoSolicitud` |
-| tarifa_id | BIGINT | No | FK `cop_tarifa` | Tarifa aplicada |
-| costo | DECIMAL(10,2) | No | | Costo congelado al crear la solicitud |
-| motivo_rechazo | VARCHAR(500) | Sí | | Obligatorio al rechazar [Propuesta] |
-| capturado_por | BIGINT | No | FK `core_usuario` | Trabajador que capturó |
-| validado_por | BIGINT | Sí | FK `core_usuario` | Quién aprobó o rechazó (solo privadas) |
-| fecha_solicitud | DATETIME | No | | Fecha de captura |
-| fecha_validacion | DATETIME | Sí | | Fecha del visto bueno o rechazo |
-| actualizado_en | DATETIME | Sí | | Último cambio de estado |
+| `id_tarifa` | `INT AI` | No | PK | Identificador de la tarifa |
+| `monto` | `DECIMAL(10,2)` | No | `CHECK (monto > 0)` | Costo unitario de la copia certificada (inicial: `$320.00`) |
+| `vigente_desde` | `DATE` | No | | Fecha a partir de la cual aplica; la vigente es la más reciente `<= hoy` |
+| `id_usuario` | `INT` | Sí | FK `user_Ofc(id_usuario)` | Usuario que registró la tarifa (`NULL` en la tarifa inicial) |
 
-Del expediente solo se guardan los datos esenciales. Las **partes** y los **documentos** no se guardan: se consultan con `ExpedienteApi` al validar.
+---
 
-## `cop_pago` — pago simulado
+## `solicitud_copia_Cop` — solicitud de copia certificada y entrega
 
-| Columna | Tipo | Nulo | Clave | Descripción |
+| Columna | Tipo | Nulo | Clave / Restricción | Descripción |
 | :-- | :-- | :-- | :-- | :-- |
-| id | BIGINT AI | No | PK | |
-| solicitud_id | BIGINT | No | FK `cop_solicitud`, UK | Una solicitud se paga una sola vez |
-| folio_pago | VARCHAR(20) | No | UK | `CP-AAAA-XXXXXX`, folio del comprobante |
-| monto | DECIMAL(10,2) | No | | Igual al `costo` de la solicitud |
-| simulado | BOOLEAN | No | | Siempre `true`: no hay cargo real |
-| registrado_por | BIGINT | No | FK `core_usuario` | |
-| fecha | DATETIME | No | | |
+| `id_solicitud` | `INT AI` | No | PK | Identificador |
+| `folio_solicitud` | `VARCHAR(50)` | No | UK | Folio aleatorio `CC-AAAA-XXXXXX` |
+| `num_expediente` | `VARCHAR(20)` | No | FK `expediente_Ofc(num_expediente)` | Expediente de Oficialía al que pertenece la copia |
+| `id_usuario_solicitante` | `INT` | No | FK `user_Ofc(id_usuario)` | Trabajador que **capturó** la solicitud (no hay portal ciudadano) |
+| `fecha_solicitud` | `DATETIME` | No | `DEFAULT CURRENT_TIMESTAMP` | Fecha y hora de captura |
+| `estado_solicitud` | `ENUM` | No | `'REGISTRADA','EN_REVISION','APROBADA','RECHAZADA','PAGADA','LISTA_PARA_RECOGER','ENTREGADA'` | Estado en BD (ver traductor abajo; `REGISTRADA` no se escribe al crear) |
+| `solicitante_nombre` | `VARCHAR(150)` | No | | Nombre completo del solicitante |
+| `solicitante_rfc` | `VARCHAR(13)` | No | `CHECK (CHAR_LENGTH(solicitante_rfc) IN (12,13))` | RFC normalizado en mayúsculas (12 moral / 13 física) |
+| `solicitante_correo` | `VARCHAR(150)` | No | | Correo en minúsculas para comprobante y aviso de entrega |
+| `solicitante_ine` | `MEDIUMBLOB` | Sí | | Identificación oficial (solo privadas; PDF/JPG/PNG hasta 5 MB) |
+| `id_tarifa` | `INT` | No | FK `tarifa_Cop(id_tarifa)` | Tarifa aplicada al crear |
+| `costo` | `DECIMAL(10,2)` | No | `CHECK (costo > 0)` | Costo congelado al capturar |
+| `id_usuario_entrega` | `INT` | Sí | FK `user_Ofc(id_usuario)` | Trabajador que registró la entrega física (`NOT NULL` si `ENTREGADA`) |
+| `fecha_entrega` | `DATETIME` | Sí | `CHECK` con `estado_solicitud` | Fecha y hora de entrega (`NOT NULL` si `ENTREGADA`) |
 
-## `cop_entrega` — entrega física
+**Restricción de entrega (`ck_solicitud_copia_Cop_entrega`):** si `estado_solicitud = 'ENTREGADA'`, tanto `id_usuario_entrega` como `fecha_entrega` deben ser `NOT NULL`.
 
-| Columna | Tipo | Nulo | Clave | Descripción |
+**Almacenamiento de la INE (`ArchivoIne`):**
+- Se valida extensión (`.pdf`, `.jpg`/`.jpeg`, `.png`), tamaño máximo **5 MB** y firma binaria en los primeros bytes: `%PDF`, `\x89PNG` o `FF D8`.
+- En listados y detalle solo se consulta `(s.solicitante_ine IS NOT NULL) AS tiene_ine` para no transferir el BLOB; los bytes completos se cargan bajo demanda en `/copias/validacion/ine?id=...` con nombre de descarga `INE-<folio>.<ext>`.
+- Solo aplica a expedientes privados y **nunca** se incluye en el comprobante.
+
+---
+
+## `revision_solicitud_Cop` — dictamen de validación (solo privadas)
+
+| Columna | Tipo | Nulo | Clave / Restricción | Descripción |
 | :-- | :-- | :-- | :-- | :-- |
-| id | BIGINT AI | No | PK | |
-| solicitud_id | BIGINT | No | FK `cop_solicitud`, UK | Una entrega por solicitud |
-| entregado_por | BIGINT | No | FK `core_usuario` | |
-| fecha | DATETIME | No | | Después de entregar, el folio queda inhabilitado (RN-03) |
+| `id_revision` | `INT AI` | No | PK | Identificador de la revisión |
+| `id_solicitud` | `INT` | No | FK `solicitud_copia_Cop(id_solicitud)` | Solicitud privada revisada |
+| `id_usuario_revisor` | `INT` | No | FK `user_Ofc(id_usuario)` | Personal que aprobó o rechazó |
+| `fecha_revision` | `DATETIME` | No | | Fecha y hora del dictamen |
+| `resultado` | `ENUM('APROBADA','RECHAZADA')` | No | | Resultado de la revisión |
+| `motivo_rechazo` | `TEXT` | Sí | `CHECK (resultado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL)` | Obligatorio si se rechaza (máx. 500 caracteres en aplicación) |
 
-## `cop_correo` — correos enviados [Propuesta]
+Aprobar o rechazar ejecuta `UPDATE solicitud_copia_Cop` + `INSERT INTO revision_solicitud_Cop` en la **misma transacción** (`RevisionSolicitudDaoJdbc`). Las solicitudes públicas no generan fila en esta tabla.
 
-| Columna | Tipo | Nulo | Clave | Descripción |
+---
+
+## Traductor de estados (`TraductorEstadoSolicitud`)
+
+| `EstadoSolicitud` (Java) | Texto en pantalla | `estado_solicitud` (BD) | `expediente_Ofc.clasificacion` | Notas |
 | :-- | :-- | :-- | :-- | :-- |
-| id | BIGINT AI | No | PK | |
-| solicitud_id | BIGINT | No | FK `cop_solicitud` | |
-| tipo | VARCHAR(20) | No | | `COMPROBANTE` / `LISTA_PARA_RECOGER` |
-| destinatario | VARCHAR(150) | No | | Correo al que se envió |
-| enviado_por | BIGINT | No | FK `core_usuario` | |
-| enviado_en | DATETIME | No | | |
-| exito | BOOLEAN | No | | `false` si falló el envío, para reintentar |
+| `EN_ESPERA_VALIDACION` | En espera de validación | `EN_REVISION` | `PRIVADO` | Privada recién capturada |
+| `APROBADO` | Aprobado | `APROBADA` | `PRIVADO` | Privada con visto bueno en `revision_solicitud_Cop` |
+| `LISTO_PARA_PAGO` | Listo para pago | `APROBADA` | `PUBLICO` | Pública recién capturada (sin fila de revisión) |
+| `CANCELADO` | Cancelado | `RECHAZADA` | `PRIVADO` | Rechazada con motivo obligatorio |
+| `PAGADO_EN_PREPARACION` | Pagado y en preparación | `PAGADA` | Cualquiera | Pagada, pendiente de impresión/entrega |
+| `LISTO_PARA_RECOGER` | Lista para recoger | `LISTA_PARA_RECOGER` | Cualquiera | Se envió aviso por correo al solicitante |
+| `ENTREGADO` | Entregado | `ENTREGADA` | Cualquiera | Folio inhabilitado; `id_usuario_entrega` y `fecha_entrega` informados |
 
-## `cop_solicitud_historial` — cambios de estado
+`REGISTRADA` existe en el `ENUM` de MySQL pero **no se utiliza** al crear solicitudes; si existiera una fila heredada en ese estado, el traductor la lee defensivamente como `EN_ESPERA_VALIDACION` (privada) o `LISTO_PARA_PAGO` (pública).
 
-| Columna | Tipo | Nulo | Clave | Descripción |
-| :-- | :-- | :-- | :-- | :-- |
-| id | BIGINT AI | No | PK | |
-| solicitud_id | BIGINT | No | FK `cop_solicitud` | |
-| estado_anterior | VARCHAR(30) | Sí | | Nulo al crear la solicitud |
-| estado_nuevo | VARCHAR(30) | No | | |
-| usuario_id | BIGINT | No | FK `core_usuario` | Quién hizo el cambio |
-| comentario | VARCHAR(500) | Sí | | Por ejemplo, el motivo del rechazo o el folio del pago |
-| fecha | DATETIME | No | | |
+---
 
-## `cop_tarifa` — tarifas
+## Tablas de Oficialía de Partes consultadas en solo lectura (`ExpedienteApiJdbc` y `SolicitudCopiaDaoJdbc`)
 
-| Columna | Tipo | Nulo | Clave | Descripción |
-| :-- | :-- | :-- | :-- | :-- |
-| id | BIGINT AI | No | PK | |
-| monto | DECIMAL(10,2) | No | | Al inicio, $320.00 |
-| vigente_desde | DATE | No | | La vigente es la más reciente que ya empezó |
-| creada_por | BIGINT | Sí | FK `core_usuario` | Quién la configura: [Confirmar, pendiente 17] |
+Copias **nunca** escribe en tablas `*_Ofc`. Relación verificada en `sistema_judicial`:
 
-## `cop_color` — colores del área
+```sql
+FROM expediente_Ofc e
+JOIN demanda_Ofc d     ON d.folio = e.folio
+JOIN materia_Ofc m     ON m.id_materia = d.id_materia
+JOIN oficialia_Ofc o   ON o.id_oficialia = d.id_oficialia
+JOIN juzgado_Ofc j     ON j.id_juzgado = o.id_juzgado
+LEFT JOIN persona_Ofc dte ON dte.id_persona = d.id_demandante
+LEFT JOIN persona_Ofc ddo ON ddo.id_persona = d.id_demandado
+```
 
-| Columna | Tipo | Nulo | Clave | Descripción |
-| :-- | :-- | :-- | :-- | :-- |
-| id | BIGINT AI | No | PK | |
-| variable | VARCHAR(40) | No | UK | Variable CSS (ver abajo) |
-| valor | VARCHAR(7) | No | | `#RRGGBB` (se valida en el service) |
-| actualizado_por | BIGINT | Sí | FK `core_usuario` | `COPIAS_ADMIN` |
-| actualizado_en | DATETIME | Sí | | |
-
-| variable | Uso | Inicial |
+| Tabla | Columnas leídas por Copias | Para qué |
 | :-- | :-- | :-- |
-| `--sij-primario` | Menú lateral (Bosque) | `#35483B` |
-| `--cop-titulos` | Títulos (Tierra) | `#76513D` |
-| `--cop-boton` | Botones principales (Bugambilia) | `#651747` |
-| `--sij-acento` | Detalles (Dorado) | `#B49A5A` |
-| `--sij-borde` | Bordes (Piedra) | `#B8B0A1` |
-| `--cop-aviso` | Avisos (Caña) | `#D8C39A` |
-
----
-
-## Enum `EstadoSolicitud`
-
-| Valor | Texto en pantalla | Llega desde |
-| :-- | :-- | :-- |
-| `EN_ESPERA_VALIDACION` | En espera de validación | Captura de una privada |
-| `APROBADO` | Aprobado | Visto bueno |
-| `LISTO_PARA_PAGO` | Listo para pago | Captura de una pública |
-| `CANCELADO` | Cancelado | Rechazo en la validación |
-| `PAGADO_EN_PREPARACION` | Pagado y en preparación | Pago |
-| `LISTO_PARA_RECOGER` | Lista para recoger [Propuesta] | Aviso por correo |
-| `ENTREGADO` | Entregado | Entrega |
-
-## Enum `TipoCorreo`
-
-| Valor | Texto |
-| :-- | :-- |
-| `COMPROBANTE` | Comprobante de pago |
-| `LISTA_PARA_RECOGER` | Aviso: copia lista para recoger |
-
----
-
-## Tablas del núcleo que usa Copias (no son nuestras)
-
-| Tabla | Para qué |
-| :-- | :-- |
-| `core_usuario`, `core_usuario_rol` | Trabajadores (`COPIAS_PERSONAL`) y administradores (`COPIAS_ADMIN`) |
-| `core_archivo` | La INE |
-| `core_bitacora` | Registro de cada acción |
-
-**Pendiente 18:** si se decide que cada trabajador atiende solo su juzgado, se agrega `cop_adscripcion (usuario_id FK core_usuario, juzgado_id)`.
+| `expediente_Ofc` | `num_expediente`, `folio`, `clasificacion` (`PUBLICO`/`PRIVADO`), `fecha_creacion` | Validar existencia del expediente y determinar si es público o privado |
+| `demanda_Ofc` | `folio`, `id_materia`, `id_oficialia`, `id_demandante`, `id_demandado` | Enlazar el expediente con su materia, oficialía y partes |
+| `materia_Ofc` | `id_materia`, `nombre` | Mostrar el nombre de la materia |
+| `oficialia_Ofc` | `id_oficialia`, `id_juzgado` | Relacionar la demanda con su juzgado |
+| `juzgado_Ofc` | `id_juzgado`, `nombre` | Mostrar el nombre del juzgado |
+| `persona_Ofc` | `id_persona`, `nombre`, `apellido_paterno`, `apellido_materno`, `rfc` | Mostrar partes y calcular `partesQueCoinciden` en validación (no se guardan en Copias) |
+| `user_Ofc` | `id_usuario`, `nombre`, `apellido_paterno`, `apellido_materno` | FK de captura, revisión, entrega y tarifa; mostrar nombres del personal en detalle |
+| `Rol` | `id_rol`, `rol` | Consultada por el núcleo (`AccesoDao`) para construir `UsuarioSesion` |

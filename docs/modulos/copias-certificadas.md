@@ -3,7 +3,7 @@
 | Dato | Valor |
 | :---- | :---- |
 | Equipo | **Equipo 5** · rama `equipo-5` |
-| Prefijo | Paquete `mx.edu.utez.sij.copias` · URLs `/copias/...` · vistas `src/main/webapp/WEB-INF/jsp/copias/` · tablas `cop_` · roles `COPIAS_*` |
+| Prefijo | Paquete `mx.edu.utez.sij.copias` · URLs `/copias/...` · vistas `src/main/webapp/WEB-INF/jsp/copias/` · tablas con sufijo `_Cop` · roles `COPIAS_*` y de Oficialía |
 | Fuente | DFR SGCC v1.0 (23/10/2026) + decisiones del equipo (06/11/2026) |
 | Líder | Sánchez Muñoz Emilio |
 | Integrantes (DFR) | Corona Hernández Sergio Ethan · Martínez Reyes Rodrigo · Ramírez Jirón Erisbel Sarahí · Soto Valladares Andrés Manuel |
@@ -21,7 +21,8 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 **Decisiones del equipo (06/11/2026):**
 
 - **No hay portal ciudadano.** El solicitante no usa el sistema: le da sus datos al **trabajador de Copias**, que los captura, valida, cobra y entrega.
-- **Dos accesos:** el trabajador (`COPIAS_PERSONAL`) y el administrador del área (`COPIAS_ADMIN`). `COPIAS_JUEZ` se quitó (fue un error).
+- **Quién entra:** el personal de Oficialía de Partes (Copias es una sección de Oficialía) y las cuentas con rol `COPIAS_*`. Todos usan las mismas pantallas. `COPIAS_JUEZ` se quitó (fue un error).
+- **La administración no es de Copias:** dar de alta usuarios y configurar el sistema lo hace otra persona fuera de este módulo. Los colores de Copias quedan fijos con la paleta institucional.
 - **Siempre se registra quién solicitó**, sea el expediente público o privado.
 - **Demanda pública:** se capturan los datos del solicitante y pasa directo al pago.
 - **Demanda privada:** se capturan los datos y la INE; el trabajador valida que el solicitante sea parte del expediente y aprueba o rechaza. Solo con visto bueno se puede pagar (RN-01).
@@ -36,15 +37,14 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 
 | RF | Requerimiento | Implementación |
 | :---- | :---- | :---- |
-| 1.1 – 1.3 | Iniciar sesión, cerrar sesión, recuperar contraseña | **Núcleo**, para `COPIAS_PERSONAL` y `COPIAS_ADMIN` |
+| 1.1 – 1.3 | Iniciar sesión, cerrar sesión, recuperar contraseña | **Núcleo** (login común) |
 | 2.1 | Solicitud de copia de demanda pública | Copias: el trabajador captura (`/copias/solicitudes/nueva`) |
 | 2.2 | Solicitud de copia de demanda privada | Copias: el trabajador captura con la INE |
 | 2.3 | Consultar estado de la solicitud | Copias: registro y detalle (`/copias/solicitudes`) |
-| 3.1 | Validar solicitud privada (visto bueno) | Copias (`COPIAS_PERSONAL`) |
-| 4.1 | Efectuar pago | Copias, pago **simulado**; comprobante imprimible y por correo |
-| 5.1 | Registrar entrega | Copias (`COPIAS_PERSONAL`), con aviso por correo si la copia no está lista |
-| 6.1 | Gestión de usuarios y roles | `COPIAS_ADMIN` da de alta a los trabajadores del área con el `UsuarioService` del núcleo |
-| — | Colores del área [Decisión del grupo] | `COPIAS_ADMIN` cambia los colores de las pantallas de Copias |
+| 3.1 | Validar solicitud privada (visto bueno) | Copias: bandeja de validación (`/copias/validacion`) |
+| 4.1 | Efectuar pago | Copias, pago **simulado**; comprobante imprimible y por correo (parte de pagos [Pendiente]) |
+| 5.1 | Registrar entrega | Copias (`/copias/entregas`), con aviso por correo si la copia no está lista |
+| 6.1 | Gestión de usuarios y roles | **Fuera de Copias:** la administración general da de alta las cuentas en `user_Ofc` con su rol |
 
 ---
 
@@ -53,17 +53,18 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 | Usuario | Cómo entra | Puede |
 | :---- | :---- | :---- |
 | Solicitante (ciudadano, parte, abogado) | **No entra al sistema** | Da sus datos en ventanilla y recibe el comprobante y el aviso por correo |
-| `COPIAS_PERSONAL` (trabajador o juzgado) | Login | Capturar solicitudes, validar privadas (ve la INE), registrar el pago, imprimir o enviar el comprobante, avisar y registrar la entrega |
-| `COPIAS_ADMIN` (administrador del área) | Login | Dar de alta, desactivar y reactivar trabajadores; cambiar los colores de Copias |
-| `usuario_op` (usuario de Oficialía de Partes) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo que `COPIAS_PERSONAL` (entra como **Trabajador**) |
-| `admin_op` (administrador de usuarios de Oficialía) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo que `COPIAS_ADMIN` (entra como **Administrador**) |
-| Superadministrador (general) | — | Sin cambios por ahora [Confirmar] |
+| `OFICIALIA_PERSONAL` (personal de Oficialía de Partes) | Login, desde el botón "Copias certificadas" de Oficialía | Capturar solicitudes, validar privadas (ve la INE), registrar el pago, imprimir o enviar el comprobante, avisar y registrar la entrega. Entra como **Trabajador** |
+| `OFICIALIA_ADMIN` (administrador de Oficialía) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo; entra como **Administrador** (solo cambia el texto del rol) |
+| `COPIAS_PERSONAL` / `COPIAS_ADMIN` | Login | Lo mismo que los de Oficialía |
+| `SISTEMA_ADMIN` (superadministrador) | Login, si su cuenta está en `user_Ofc` | Lo mismo; entra como **Administrador** |
 
 **Copias funciona como una sección más de Oficialía de Partes** (sección 14). La equivalencia de roles está en un solo lugar: `RolesCopias.rolEnCopias(...)`.
 
-**Las vistas están separadas:** cada rol tiene su propio inicio, su menú y sus pantallas, y no puede abrir las del otro (página 403). El administrador no captura ni entrega solicitudes.
+**Todos usan las mismas pantallas.** Copias ya no tiene pantallas de administración (trabajadores y colores se retiraron por decisión del equipo).
 
-**Mientras no exista el inicio de sesión del núcleo (TEMPORAL):** el menú tiene un selector **"Modo de prueba"** para entrar como cualquiera de los usuarios de prueba: el administrador y los trabajadores del Equipo 5, o los usuarios simulados de Oficialía (`admin_op` y `usuario_op`). Sin contraseña. Si no se elige a nadie, entra el primer trabajador activo. Así cada acción queda a nombre de una persona real (`capturado_por`, `validado_por`, `entregado_por`...).
+**Cuentas de `user_Ofc`:** cada acción guarda el id del usuario en sesión (`id_usuario_solicitante`, `id_usuario_revisor`, `id_usuario_entrega`), que son llaves foráneas a `user_Ofc`. Por eso Copias solo acepta cuentas de esa tabla; las de otras tablas reciben 403 con un mensaje claro.
+
+**Modo de prueba (solo pruebas):** si no hay sesión del núcleo, `SesionCopias` usa usuarios simulados (`UsuarioServiceTemporal`). Con el login obligatorio del núcleo no se ve en la aplicación; lo usan las pruebas unitarias.
 
 ---
 
@@ -71,67 +72,58 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 
 Detalle de cada columna en `docs/modulos/copias-diccionario-datos.md`.
 
+Tablas en la base compartida `sistema_judicial` (script `docs/sistema-judicial-desde-cero.sql`, versión 6):
+
 ```mermaid
 erDiagram
-    COP_TARIFA ||--o{ COP_SOLICITUD : "precio congelado"
-    COP_SOLICITUD ||--o| COP_PAGO : "se paga"
-    COP_SOLICITUD ||--o| COP_ENTREGA : "se entrega"
-    COP_SOLICITUD ||--o{ COP_SOLICITUD_HISTORIAL : registra
-    COP_SOLICITUD ||--o{ COP_CORREO : "se avisa"
+    tarifa_Cop ||--o{ solicitud_copia_Cop : "precio congelado"
+    expediente_Ofc ||--o{ solicitud_copia_Cop : "se pide copia"
+    user_Ofc ||--o{ solicitud_copia_Cop : "captura / entrega"
+    solicitud_copia_Cop ||--o{ revision_solicitud_Cop : "visto bueno (privadas)"
+    solicitud_copia_Cop ||--o{ pago_Cop : "se paga (parte de pagos)"
 
-    COP_SOLICITUD {
-        bigint id PK
-        varchar folio UK "CC-AAAA-XXXXXX"
-        varchar numero_expediente "Oficialía, sin FK"
-        varchar tipo "PUBLICO | PRIVADO"
-        bigint juzgado_id
-        varchar juzgado
-        bigint materia_id
-        varchar materia
+    solicitud_copia_Cop {
+        int id_solicitud PK
+        varchar folio_solicitud UK "CC-AAAA-XXXXXX"
+        varchar num_expediente FK
+        int id_usuario_solicitante FK "trabajador que capturó"
+        datetime fecha_solicitud
+        enum estado_solicitud
         varchar solicitante_nombre
         varchar solicitante_rfc
         varchar solicitante_correo
-        bigint ine_archivo_id FK "core_archivo, solo privadas"
-        varchar estado
+        mediumblob solicitante_ine "solo privadas"
+        int id_tarifa FK
         decimal costo "congelado"
+        int id_usuario_entrega FK
+        datetime fecha_entrega
     }
-    COP_PAGO {
-        bigint id PK
-        bigint solicitud_id FK "UK"
-        varchar folio_pago UK "CP-AAAA-XXXXXX"
+    revision_solicitud_Cop {
+        int id_revision PK
+        int id_solicitud FK
+        int id_usuario_revisor FK
+        enum resultado "APROBADA | RECHAZADA"
+        text motivo_rechazo
+    }
+    pago_Cop {
+        int id_pago PK
+        varchar folio_pago UK
+        int id_solicitud FK
         decimal monto
-        boolean simulado
+        enum estado_pago "CONFIRMADO | FALLIDO"
     }
-    COP_ENTREGA {
-        bigint id PK
-        bigint solicitud_id FK "UK"
-        bigint entregado_por FK
-    }
-    COP_SOLICITUD_HISTORIAL {
-        bigint id PK
-        bigint solicitud_id FK
-        varchar estado_anterior
-        varchar estado_nuevo
-    }
-    COP_CORREO {
-        bigint id PK
-        bigint solicitud_id FK
-        varchar tipo "COMPROBANTE | LISTA_PARA_RECOGER"
-        boolean exito
-    }
-    COP_TARIFA {
-        bigint id PK
+    tarifa_Cop {
+        int id_tarifa PK
         decimal monto
         date vigente_desde
     }
 ```
 
-`cop_color` (colores del área) no se relaciona con las demás.
-
 Notas:
-- Del expediente solo se guardan los **datos esenciales**: número, tipo, juzgado y materia. Las partes y los documentos se consultan con `ExpedienteApi` al validar y **no se guardan**.
-- El **tipo** no lo elige nadie: lo dice Oficialía con `ExpedienteApi.buscar(...).tipo()`.
-- Los trabajadores y administradores son cuentas del núcleo (`core_usuario`): Copias no tiene tabla de usuarios.
+- **No se guardan copias del expediente:** número, tipo (`expediente_Ofc.clasificacion`), juzgado, materia y partes se leen de las tablas de Oficialía (`ExpedienteApiJdbc`, solo lectura). Las partes y los documentos **no se guardan**.
+- El **tipo** no lo elige nadie: lo dice Oficialía con `expediente_Ofc.clasificacion` (`PUBLICO` / `PRIVADO`).
+- Los usuarios son cuentas de `user_Ofc`: Copias no tiene tabla de usuarios.
+- Ya **no existen** tablas de entrega, historial, correos ni colores: la entrega son dos columnas de la solicitud.
 
 ---
 
@@ -171,13 +163,13 @@ stateDiagram-v2
 2. Captura los datos del solicitante, **los mismos en público y privado**:
    - nombre completo*, RFC* (12 o 13 caracteres) y correo* (para el comprobante y el aviso);
    - el juzgado y la materia salen del expediente.
-3. **Privado:** además la INE*, con `archivoService.guardar("COPIAS", ine, [PDF, JPG, PNG], 5)`. Si falta: "El expediente es privado: adjunte la identificación oficial (INE) del solicitante". Queda `EN_ESPERA_VALIDACION`.
+3. **Privado:** además la INE* (PDF, JPG o PNG hasta 5 MB), que se guarda en `solicitud_copia_Cop.solicitante_ine`. Si falta: "El expediente es privado: adjunte la identificación oficial (INE) del solicitante". Queda `EN_ESPERA_VALIDACION`.
 4. **Público:** no pide INE. Queda `LISTO_PARA_PAGO` y se abre el pago.
 5. En los dos casos: folio `CC-AAAA-XXXXXX` aleatorio y costo congelado con la tarifa vigente.
 
 ### 6.2 Registro y consulta (2.3)
 - `/copias/solicitudes` muestra todas las solicitudes con su estado, con búsqueda por folio, expediente o nombre y filtro por estado. 10 por página (10, 25 o 50).
-- El detalle muestra los datos, el siguiente paso según el estado, el historial y los correos enviados.
+- El detalle muestra los datos, el estado actual, el siguiente paso según el estado, la revisión (si es privada) y la entrega.
 
 ### 6.3 Visto bueno (3.1) — `ValidacionService`
 - **Bandeja:** privadas `EN_ESPERA_VALIDACION`, las más antiguas primero.
@@ -188,15 +180,15 @@ stateDiagram-v2
 
 > La parte de pagos (pago, comprobante y su correo) la hace otro integrante del equipo en su propio PR. Aquí quedan las reglas acordadas para que se conecte con lo demás:
 > - usar `SolicitudCopia` y `EstadoSolicitud` de este módulo (no crear otras);
-> - `EstadoSolicitud.sePuedePagar()` dice si se puede pagar; al pagar, cambiar el estado con `HistorialService.cambiarEstado(..., PAGADO_EN_PREPARACION, ...)`;
-> - enviar el comprobante con `CorreoCopiasService.enviar(..., TipoCorreo.COMPROBANTE, ...)`;
-> - agregar `cop_pago` a `bd/50_copias.sql` y su botón en `solicitudes/detalle.jsp` (donde dice `TODO pagos`);
-> - **pago simulado** y **sin portal ciudadano**: lo registra el trabajador (`COPIAS_PERSONAL`).
+> - `EstadoSolicitud.sePuedePagar()` dice si se puede pagar; al pagar, cambiar el estado con `SolicitudCopiaDao.actualizarEstado(id, PAGADO_EN_PREPARACION)` (en la base queda `PAGADA` gracias a `TraductorEstadoSolicitud`);
+> - enviar el comprobante en HTML con `CorreoCopiasService.enviar(..., TipoCorreo.COMPROBANTE, ...)`, escapando los datos capturados con `CorreoCopiasService.html(...)`;
+> - guardar el pago en la tabla `pago_Cop` que ya existe en la base, y poner el botón en `solicitudes/detalle.jsp` (donde dice `TODO pagos`);
+> - **pago simulado** y **sin portal ciudadano**: lo registra el trabajador en sesión.
 
 1. Solo `LISTO_PARA_PAGO` o `APROBADO`. Si está en espera: "Debe esperar la aprobación antes de pagar". Si está cancelada: "La solicitud fue cancelada y no se puede pagar".
 2. Resumen con la leyenda "Pago simulado — no se realiza ningún cargo".
-3. Al confirmar se crea `cop_pago` con folio `CP-AAAA-XXXXXX`, el estado pasa a `PAGADO_EN_PREPARACION` y **el comprobante se envía por correo**.
-4. **Sin pagos dobles:** `cop_pago.solicitud_id` es único.
+3. Al confirmar se crea un registro en `pago_Cop` (`estado_pago = 'CONFIRMADO'`, `monto` = `costo` de la solicitud, `folio_pago` del comprobante), el estado pasa a `PAGADO_EN_PREPARACION` y **el comprobante se envía por correo**.
+4. **Sin pagos dobles:** antes de registrar, revisar que la solicitud no tenga ya un pago `CONFIRMADO`.
 
 ### 6.5 Comprobante — parte de pagos [Pendiente]
 - Se imprime (al imprimir solo sale el comprobante) y se puede **reenviar por correo**.
@@ -210,17 +202,17 @@ stateDiagram-v2
 - Antes de entregar se pide "Verifique la identificación del solicitante en ventanilla".
 - Al entregar, el folio queda **inhabilitado** (RN-03): ya no se puede pagar, avisar ni entregar.
 
-### 6.7 Administración del área (`COPIAS_ADMIN`)
-- **Trabajadores** (`PersonalCopiasService`): alta con nombre y correo, desactivar y reactivar. El correo no se puede repetir.
-- **Colores** (`ColoresCopiasService`): seis colores de la paleta institucional (Bosque, Tierra, Bugambilia, Dorado, Piedra y Caña). Solo cambian las pantallas de Copias: `tags/copias/estilos.tag` los escribe encima de las variables del núcleo, sin tocar su `estilos.css`. Solo se aceptan colores `#RRGGBB`. Se pueden restablecer.
+### 6.7 Administración (fuera de Copias)
+- Copias **no administra usuarios**: las cuentas y sus roles los da de alta la administración general en `user_Ofc`.
+- **Colores fijos:** la paleta institucional (Bosque `#35483B`, Tierra `#76513D`, Bugambilia `#651747`, Dorado `#B49A5A`, Piedra `#B8B0A1` y Caña `#D8C39A`) está en `recursos/copias/css/copias.css`. Solo cambia las pantallas de Copias, sin tocar el `estilos.css` del núcleo.
 
 ### 6.8 Seguridad
-- No hay rutas públicas: todo `/copias/**` pide sesión.
-- La INE solo se ve en `/copias/validacion/ine?id=` (`COPIAS_PERSONAL`) y se sirve con su tipo según la extensión ya validada. Tamaño máximo 5 MB (`@MultipartConfig`); si se pasa, `FiltroNucleo` muestra la página 413.
-- Todo dato en las JSP con `<c:out>`; formularios `POST` con `<n:csrf/>` o `<n:confirmar>` (`FiltroNucleo` rechaza con 403 los POST sin token).
-- Cada servlet revisa el rol al inicio de `doGet` y `doPost` y de paso obtiene quién hace la acción: `UsuarioCopias usuario = acceso.exigirRol(...); if (usuario == null) return;`. Los services reciben `usuario.getId()` (no leen la sesión). Con el inicio de sesión del núcleo, el permiso por ruta lo hará `FiltroNucleo`.
-- Quién usa Copias lo decide **solo** `sesion/SesionCopias` (login del núcleo; mientras no existe, el Modo de prueba). Copias nunca escribe ni borra atributos de sesión de otros módulos: los suyos empiezan con `copias.`.
-- TODO núcleo: bitácora en cada cambio de estado (`HistorialService`).
+- No hay rutas públicas: todo `/copias/**` pide sesión (`FiltroNucleo` manda al login).
+- La INE solo se ve en `/copias/validacion/ine?id=` y se sirve con su tipo detectado por los primeros bytes del archivo (`ArchivoIne`). Tamaño máximo 5 MB (`@MultipartConfig`); si se pasa, `FiltroNucleo` muestra la página 413.
+- Todo dato en las JSP con `<c:out>`; formularios `POST` con `<n:csrf/>` o `<n:confirmar>` (`FiltroNucleo` rechaza con 403 los POST sin token). En los correos, los datos capturados se escapan con `CorreoCopiasService.html(...)`.
+- `FiltroNucleo` revisa el permiso por módulo; además cada servlet obtiene al inicio quién hace la acción: `UsuarioCopias usuario = acceso.exigirRol(...); if (usuario == null) return;`. Los services reciben `usuario.getId()` (no leen la sesión).
+- Quién usa Copias lo decide **solo** `sesion/SesionCopias` (lee `usuarioSesion` del núcleo). Copias nunca escribe ni borra atributos de sesión de otros módulos: los suyos empiezan con `copias.`.
+- TODO núcleo: bitácora en cada cambio de estado (`BitacoraService`, cuando exista).
 
 ---
 
@@ -232,12 +224,12 @@ stateDiagram-v2
 
 | De | Contrato | Para qué |
 | :---- | :---- | :---- |
-| Oficialía | `ExpedienteApi` | Existencia, tipo pública/privada, juzgado, materia y partes del expediente |
-| Núcleo | `UsuarioService`, `SesionService` | Trabajadores del área y usuario en sesión |
-| Núcleo | `ArchivoService` | La INE |
-| Núcleo | Correo | Comprobante y aviso al solicitante (no tiene cuenta) |
+| Oficialía | Tablas `expediente_Ofc`, `demanda_Ofc`, `persona_Ofc`, `materia_Ofc`, `oficialia_Ofc`, `juzgado_Ofc` (solo lectura, `ExpedienteApiJdbc`) | Existencia, tipo pública/privada, juzgado, materia y partes del expediente |
+| Núcleo | Sesión `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) | Usuario en sesión ✅ |
+| Núcleo | `ConexionBD` | Conexión a MySQL ✅ |
+| Núcleo | `nucleo.correo.Correo` (con `CorreoNucleo`) | Comprobante y aviso al solicitante, que no tiene cuenta ✅ |
 | Núcleo | `PdfService` | Comprobante en PDF adjunto al correo (después) |
-| Núcleo | `BitacoraService` | Registro de cada acción |
+| Núcleo | `BitacoraService` | Registro de cada acción (cuando exista) |
 
 Ya no se necesita `CatalogoJudicialApi`: el juzgado y la materia vienen del expediente.
 
@@ -247,25 +239,24 @@ Ya no se necesita `CatalogoJudicialApi`: el juzgado y la materia vienen del expe
 
 | Método | URL | Rol | Vista / acción |
 | :---- | :---- | :---- | :---- |
-| GET | `/copias` | PERSONAL (ADMIN → `/copias/admin`) | Inicio del trabajador: por validar, sin pagar, por entregar y últimas solicitudes |
-| GET | `/copias/solicitudes` | PERSONAL | Registro con búsqueda, filtro por estado y paginación |
-| GET | `/copias/solicitudes/nueva?expediente=` | PERSONAL | Buscar expediente y capturar al solicitante |
-| POST | `/copias/solicitudes/nueva` | PERSONAL | Registrar la solicitud (multipart, con INE si es privado) |
-| GET | `/copias/solicitudes/detalle?id=` | PERSONAL | Detalle, siguiente paso, historial y correos |
-| GET | `/copias/validacion` | PERSONAL | Bandeja de privadas en espera |
-| GET | `/copias/validacion/detalle?id=` | PERSONAL | Datos, INE y partes del expediente |
-| GET | `/copias/validacion/ine?id=` | PERSONAL | La INE (inline) |
-| POST | `/copias/validacion/aprobar` · `/copias/validacion/rechazar` | PERSONAL | Visto bueno (`id`; rechazar con `motivo`) |
-| — | Pago y comprobante | PERSONAL | Parte de pagos [Pendiente] |
-| GET | `/copias/entregas` | PERSONAL | Pagadas pendientes de entrega |
-| POST | `/copias/entregas/avisar` | PERSONAL | Correo "lista para recoger" (`id`, `volver`) |
-| POST | `/copias/entregas/entregar` | PERSONAL | Registrar la entrega (`id`, `volver`) |
-| GET | `/copias/admin` | ADMIN | Inicio del administrador: trabajadores y colores |
-| GET / POST | `/copias/admin/personal` | ADMIN | Trabajadores: lista y alta |
-| POST | `/copias/admin/personal/estado` | ADMIN | Desactivar o reactivar (`id`, `activo`) |
-| GET / POST | `/copias/admin/colores` | ADMIN | Colores del área |
-| POST | `/copias/admin/colores/restablecer` | ADMIN | Volver a la paleta institucional |
-| POST | `/copias/modo-prueba` | TEMPORAL | Entrar como otro usuario de prueba (`usuarioId`); se borra con el login del núcleo |
+Todas las rutas son para cualquier usuario que pueda entrar a Copias (sección 3).
+
+| Método | URL | Vista / acción |
+| :---- | :---- | :---- |
+| GET | `/copias` | Inicio: por validar, sin pagar, por entregar y últimas solicitudes |
+| GET | `/copias/solicitudes` | Registro con búsqueda, filtro por estado y paginación |
+| GET | `/copias/solicitudes/nueva?expediente=` | Buscar expediente y capturar al solicitante |
+| POST | `/copias/solicitudes/nueva` | Registrar la solicitud (multipart, con INE si es privado) |
+| GET | `/copias/solicitudes/detalle?id=` | Detalle, estado, siguiente paso, revisión y entrega |
+| GET | `/copias/validacion` | Bandeja de privadas en espera |
+| GET | `/copias/validacion/detalle?id=` | Datos, INE y partes del expediente |
+| GET | `/copias/validacion/ine?id=` | La INE (inline) |
+| POST | `/copias/validacion/aprobar` · `/copias/validacion/rechazar` | Visto bueno (`id`; rechazar con `motivo`) |
+| — | Pago y comprobante | Parte de pagos [Pendiente] |
+| GET | `/copias/entregas` | Pagadas pendientes de entrega |
+| POST | `/copias/entregas/avisar` | Correo "lista para recoger" (`id`, `volver`) |
+| POST | `/copias/entregas/entregar` | Registrar la entrega (`id`, `volver`) |
+| POST | `/copias/modo-prueba` | Solo sin sesión del núcleo (pruebas): entrar como otro usuario simulado (`usuarioId`) |
 
 ---
 
@@ -273,47 +264,46 @@ Ya no se necesita `CatalogoJudicialApi`: el juzgado y la materia vienen del expe
 
 ```text
 src/main/java/mx/edu/utez/sij/copias/
-├── Copias.java          arma los DAO y services (una sola instancia de cada uno)
-├── ArranqueCopias.java  @WebListener: carga DatosInicialesCopias al iniciar
-├── RolesCopias.java     COPIAS_PERSONAL y COPIAS_ADMIN
-├── controller/   TRABAJADOR: un servlet por pantalla o acción (Inicio, Solicitud*, Validacion*, Entrega*)
-│   │             FiltroCopias (@WebFilter: colores y menú por rol en todas las vistas)
-│   └── admin/    ADMINISTRADOR: AdminInicioServlet, TrabajadoresServlet, TrabajadorEstadoServlet,
-│                 ColoresServlet, ColoresRestablecerServlet
-├── service/      SolicitudCopiaService, ValidacionService, EntregaService, CorreoCopiasService, HistorialService,
-│                 FolioService, TarifaService, PersonalCopiasService, ColoresCopiasService
-├── dao/          interfaces ...Dao (con su SQL en comentarios) y ...DaoMemoria (TEMPORAL)
-├── model/        SolicitudCopia, Entrega, HistorialSolicitud, CorreoEnviado, Tarifa, ColorArea,
-│                 EstadoSolicitud, TipoCorreo, Formatos
-├── dto/          SolicitudForm, PersonalForm, ColoresForm, ArchivoSubido
-├── temporal/     TEMPORAL: lo que darán el núcleo y Oficialía (ExpedienteApi, archivos, correo, sesión, usuarios)
-│                 y el "Modo de prueba" (AccesoTemporal, ModoPruebaServlet)
-├── sesion/       SesionCopias (quién usa Copias) y UsuarioCopias (id, nombre, rol, si viene de Oficialía)
-└── DatosInicialesCopias.java
+├── Copias.java          arma los DAO JDBC y los services (una sola instancia de cada uno)
+├── RolesCopias.java     roles que entran a Copias y su equivalencia con Oficialía
+├── controller/   un servlet por pantalla o acción (Inicio, Solicitud*, Validacion*, Entrega*)
+│                 FiltroCopias (@WebFilter: usuario y menú en todas las vistas)
+├── service/      SolicitudCopiaService, ValidacionService, EntregaService, CorreoCopiasService,
+│                 EnvioCorreo + CorreoNucleo (correo del núcleo), FolioService, TarifaService
+├── dao/          interfaces ...Dao, ...DaoJdbc (MySQL), JdbcCopias, ExpedienteApiJdbc (solo lectura de
+│                 Oficialía) y ...DaoMemoria (solo pruebas)
+├── model/        SolicitudCopia, RevisionSolicitud, Tarifa, ArchivoIne, EstadoSolicitud,
+│                 TraductorEstadoSolicitud, TipoCorreo, Formatos
+├── dto/          SolicitudForm, ArchivoSubido
+├── temporal/     ExpedienteApi (contrato), ExpedienteApiTemporal y UsuarioServiceTemporal (solo pruebas),
+│                 AccesoTemporal, ModoPruebaServlet, ReglaNegocioException
+└── sesion/       SesionCopias (quién usa Copias) y UsuarioCopias (id, nombre, rol, si viene de Oficialía)
 
-src/main/webapp/WEB-INF/jsp/copias/   TRABAJADOR: inicio, solicitudes/, validacion/, entregas/
-                                      ADMINISTRADOR: admin/ (inicio, personal, colores)
-                                      menu.jsp (un menú por rol)
-src/main/webapp/WEB-INF/tags/copias/  estilos.tag (CSS de Copias + colores del área)
-src/main/webapp/recursos/copias/      css/copias.css, js/copias.js
-bd/50_copias.sql                      tablas cop_* (cop_pago la agrega la parte de pagos)
-src/test/java/mx/edu/utez/sij/copias/ pruebas de los services y del modo de prueba
+src/main/webapp/WEB-INF/jsp/copias/   inicio, menu.jsp, solicitudes/, validacion/, entregas/
+src/main/webapp/WEB-INF/tags/copias/  estilos.tag (CSS de Copias)
+src/main/webapp/recursos/copias/      css/copias.css (paleta institucional fija), js/copias.js
+bd/50_copias.sql                      documentación del DDL de Copias ya aplicado (no volver a correr)
+src/test/java/mx/edu/utez/sij/copias/ pruebas de services, traductor de estados, INE y sesión (con DAOs en memoria)
 ```
 
 ---
 
-## 10. Listo para la base de datos y el núcleo
+## 10. Estado de integración con la base de datos y el núcleo
 
-Todo lo temporal tiene un comentario `TEMPORAL` o `TODO`. Cuando lleguen:
+Copias Certificadas ya está conectado a la base de datos real **`sistema_judicial`** (MySQL 8 vía `ConexionBD` del núcleo) y lee la sesión real del núcleo:
 
-| Cuando exista | Qué se hace | Qué no cambia |
+| Pieza | Estado actual | Detalle |
 | :---- | :---- | :---- |
-| MySQL (`ConexionBD` del núcleo) | Ejecutar `bd/50_copias.sql`. Crear un `...DaoMySql` por cada `...Dao` con JDBC (`PreparedStatement` y `?`, conexión en `try-with-resources`), usando el SQL de sus comentarios. En `Copias.java` cambiar cada `new ...DaoMemoria()` por `new ...DaoMySql()` y borrar las clases en memoria | Services, servlets y JSP |
-| Transacciones | Las acciones que guardan en varias tablas (crear solicitud + historial, entregar + historial) van en una sola `Connection` con `setAutoCommit(false)` (ARQUITECTURA, sección 11) | Lo demás |
-| `ExpedienteApi` de Oficialía | Cambiar los import a `nucleo.contratos.oficialia`, usar su implementación en `Copias.java` y borrar `temporal/ExpedienteApi*` | Lo demás |
-| Servicios del núcleo | Cambiar `ArchivoServiceTemporal`, `CorreoTemporal`, `UsuarioServiceTemporal` y `ReglaNegocioException` por los del núcleo en `Copias.java` y en los import | Services y servlets (mismos métodos) |
-| Inicio de sesión del núcleo | En `SesionCopias.delNucleo(...)` leer `usuarioSesion` (id, nombre y roles; el código está en el comentario `TODO`). Quitar el "Modo de prueba" (`menu.jsp`, `ModoPruebaServlet`, `usuariosDePrueba` en `FiltroCopias`). Cuando `FiltroNucleo` revise los permisos, cambiar `AccesoTemporal` por su ayudante | Pantallas, services, la equivalencia de roles y la separación por rol |
-| `PdfService` | Plantilla `templates/pdf/copias/comprobante.html` y adjuntarlo al correo | La pantalla del comprobante |
+| MySQL (`ConexionBD`) | **Conectado (JDBC)** | `SolicitudCopiaDaoJdbc` (`solicitud_copia_Cop`), `RevisionSolicitudDaoJdbc` (`revision_solicitud_Cop`) y `TarifaDaoJdbc` (`tarifa_Cop`) cableados en `Copias.java`. Los `*DaoMemoria` se conservan exclusivamente para pruebas unitarias (sin tocar la BD compartida). `bd/50_copias.sql` documenta el DDL ya aplicado. |
+| Traductor de estados | **Implementado** | `TraductorEstadoSolicitud` convierte entre `EstadoSolicitud` y `solicitud_copia_Cop.estado_solicitud` usando `expediente_Ofc.clasificacion` para distinguir `APROBADO` (privada) de `LISTO_PARA_PAGO` (pública). No se escribe `REGISTRADA`. |
+| Transacciones | **Implementado** | `RevisionSolicitudDaoJdbc` ejecuta `UPDATE solicitud_copia_Cop` + `INSERT INTO revision_solicitud_Cop` en una sola `Connection` con `setAutoCommit(false)`. La entrega actualiza `estado_solicitud`, `id_usuario_entrega` y `fecha_entrega` en un único `UPDATE` atómico. |
+| Expedientes (`ExpedienteApi`) | **Conectado (solo lectura)** | `ExpedienteApiJdbc` consulta `expediente_Ofc` + `demanda_Ofc` + `materia_Ofc` + `oficialia_Ofc` + `juzgado_Ofc` + `persona_Ofc` sin escribir en tablas `*_Ofc`. `ExpedienteApiTemporal` queda solo para pruebas unitarias. |
+| INE | **Implementado en BD** | Se guarda en `solicitud_copia_Cop.solicitante_ine` (`MEDIUMBLOB`, solo privadas, PDF/JPG/PNG hasta 5 MB). `ArchivoIne` detecta el tipo por primeros bytes (`%PDF`, `\x89PNG`, `FF D8`) y sirve la descarga como `INE-<folio>.<ext>`. |
+| Sesión del núcleo | **Conectado** | `SesionCopias.delNucleo` lee el atributo de sesión `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) y exige cuentas de `user_Ofc` (FK); si la cuenta proviene de otra tabla responde `403` con mensaje claro. El "Modo de prueba" se oculta y deshabilita cuando existe `usuarioSesion`. |
+| Roles de Oficialía | **Conectado** | `RolesCopias` reconoce `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`, que ya existen en la tabla `Rol`. Falta que `FiltroNucleo` los deje entrar a `/copias` (sección 11, punto 7). |
+| Administración, historial, correos en BD y colores | **Retirados por decisión del equipo** | Se eliminaron `/copias/admin/**`, `ColoresCopiasService`, `PersonalCopiasService`, `HistorialService`, `CorreoEnviado` y `Entrega` como entidad aparte. La paleta institucional queda fija en `recursos/copias/css/copias.css`. |
+| Pagos (`pago_Cop`) | **Pendiente (otro PR)** | Lo implementa otro integrante del equipo; el botón "Ir al pago" permanece deshabilitado con su `TODO pagos`. |
+| Correo y `PdfService` del núcleo | **Correo: conectado. PDF: pendiente del núcleo** | Los avisos se envían en HTML con el correo del núcleo (`CorreoNucleo` → `nucleo.correo.Correo`; con `correo.activo=false` se escriben en la consola), sin guardar registro en BD. El comprobante en PDF espera el `PdfService` del núcleo. |
 
 ---
 
@@ -322,12 +312,12 @@ Todo lo temporal tiene un comentario `TEMPORAL` o `TODO`. Cuando lleguen:
 No son de nuestras carpetas; se piden con un issue `contrato`.
 
 1. Quitar el portal público `/copias/publico/**` de `FiltroNucleo` y de `docs/ARQUITECTURA.md` (secciones 3, 6, 8 y 10).
-2. Cambiar `COPIAS_JUEZ` por `COPIAS_ADMIN` en ARQUITECTURA (7.2 y 7.3): `COPIAS_ADMIN` da de alta a `COPIAS_PERSONAL`.
-3. Que cada área tenga un administrador que cambie los colores de su módulo (aquí se hace sin tocar `estilos.css`).
-4. La paleta institucional acordada es distinta a la de `estilos.css` del núcleo.
-5. Un servicio de correo para destinatarios sin cuenta, con adjunto (el `NotificacionService` es para usuarios).
+2. Quitar `COPIAS_JUEZ` de ARQUITECTURA (7.2 y 7.3): Copias no administra usuarios; las cuentas las da de alta la administración general.
+3. ~~Que cada área tenga un administrador que cambie los colores de su módulo.~~ Retirado: los colores de Copias quedan fijos.
+4. La paleta institucional acordada es distinta a la de `estilos.css` del núcleo (Copias la aplica solo en sus pantallas, con `copias.css`).
+5. ~~Un servicio de correo para destinatarios sin cuenta.~~ Resuelto: `nucleo.correo.Correo`. Falta el adjunto PDF del comprobante (`PdfService`).
 6. El formato de ramas `equipo-N/<tarea>` de `AGENTS.md` no funciona en Git porque ya existe la rama `equipo-N`; se usa `equipo-N-<tarea>`.
-7. **Copias como sección de Oficialía:** cuando `FiltroNucleo` revise el permiso por módulo (ARQUITECTURA, sección 10), dejar entrar a `/copias/**` a los roles `admin_op` y `usuario_op`, no solo a `COPIAS_*`. Agregarlos a la tabla de roles (7.2). Ver la sección 14.
+7. **Copias como sección de Oficialía:** cuando `FiltroNucleo` revise el permiso por módulo (ARQUITECTURA, sección 10), dejar entrar a `/copias/**` a los roles `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`, no solo a `COPIAS_*`. Agregarlos a la tabla de roles (7.2). Ver la sección 14.
 
 ---
 
@@ -336,10 +326,10 @@ No son de nuestras carpetas; se piden con un issue `contrato`.
 | Sección | Hoy dice | Sugerencia |
 | :---- | :---- | :---- |
 | 2.1 Perspectiva | Base de datos de expedientes, pasarela de pagos y base de copias como sistemas externos | Los expedientes vienen del módulo de Oficialía; el pago es **simulado**; la copia física se entrega en ventanilla |
-| 2.2 Inicio de sesión | Para ciudadano, abogado, personal y juez | Solo trabajador de Copias y administrador del área |
+| 2.2 Inicio de sesión | Para ciudadano, abogado, personal y juez | Solo el personal de Oficialía (y cuentas de Copias), con el login común |
 | 2.3 Usuarios | Ciudadano como usuario registrado | "Solicitante: no usa el sistema; el trabajador captura sus datos" |
 | 2.4 Restricción operativa | "Credenciales activas dentro del sistema del solicitante" | "La entrega la registra el trabajador con su cuenta activa" |
-| RF 1.1 – 1.3 | Todos los roles | Solo trabajador y administrador. "Se implementan con el control de acceso común" |
+| RF 1.1 – 1.3 | Todos los roles | Solo el personal que usa Copias. "Se implementan con el control de acceso común" |
 | RF 1.3 | "Correo no fue encontrado" | Mensaje genérico (pendiente 3) |
 | RF 2.1 y 2.2 | El solicitante hace la solicitud | El trabajador la captura con los datos del solicitante (nombre, RFC, correo; INE si es privada) |
 | RF 2.2 | "Tamaño máximo permitido" sin valor | 5 MB; PDF, JPG o PNG |
@@ -347,7 +337,7 @@ No son de nuestras carpetas; se piden con un issue `contrato`.
 | RF 3.1 | Rechazo sin motivo | Motivo obligatorio |
 | RF 4.1 | Pasarela de pago | "Pago simulado: se registra el pago y se genera el comprobante (imprimible y por correo) sin cargo real" |
 | RF 5.1 | Solo registrar la entrega | Agregar: si la copia no está lista, avisar por correo ("Lista para recoger") |
-| RF 6.1 | Administrador asigna roles a ciudadanos y abogados | El administrador del área da de alta a los trabajadores y configura los colores |
+| RF 6.1 | Administrador asigna roles a ciudadanos y abogados | La gestión de usuarios y roles la hace la administración general del sistema, fuera de Copias |
 | 3.1 Interfaces de usuario | "Panel de configuración de tarifas" | Agregar el RF correspondiente o quitarlo (pendiente 17) |
 | 3.3.1 | Paleta "Material Design" | Paleta institucional acordada (Bosque, Tierra, Bugambilia, Dorado, Piedra, Caña) |
 | 3.3.2 | Caché si se cae el módulo de expedientes | No aplica: es la misma aplicación |
@@ -359,10 +349,10 @@ No son de nuestras carpetas; se piden con un issue `contrato`.
 ## 13. Pendientes
 
 - Quién configura la tarifa y si hay un precio por copia o por página (pendiente 17). Hoy: $320 fijos.
-- Si el trabajador atiende solo su juzgado (pendiente 18). Hoy: cualquier juzgado; si se decide que no, se agrega `cop_adscripcion`.
-- El formato del número de expediente (lo define Oficialía). Hoy: expedientes de prueba `EXP-2026-001` a `004`.
-- Que Oficialía capture el tipo de demanda y el RFC de las partes, porque la validación depende de eso (pendiente 5).
-- Si el superadministrador general entra a Copias y con qué rol (por ahora no se toca).
+- Si el trabajador atiende solo su juzgado (pendiente 18). Hoy: cualquier juzgado; si se decide que no, se pide a la base una tabla de adscripción (`adscripcion_Cop`).
+- El formato del número de expediente lo define Oficialía. Hoy: el que tenga `expediente_Ofc.num_expediente`.
+- Que Oficialía capture la clasificación del expediente y el RFC de las partes, porque la validación depende de eso (pendiente 5).
+- Confirmar si el superadministrador (`SISTEMA_ADMIN`) debe operar Copias. Hoy entra como administrador si su cuenta está en `user_Ofc`.
 
 ---
 
@@ -378,28 +368,28 @@ En `src/main/webapp/WEB-INF/jsp/oficialia/menu.jsp`:
 <n:menu-item clave="copias" url="/copias" texto="Copias certificadas" icono="documento"/>
 ```
 
-Es un enlace normal dentro de la misma aplicación (`/sij`), así que **la sesión se conserva**: no abre otra ventana, no cambia de dominio y nadie la invalida. Copias abre el inicio que corresponde al rol (trabajador o administrador).
+Es un enlace normal dentro de la misma aplicación (`/sij`), así que **la sesión se conserva**: no abre otra ventana, no cambia de dominio y nadie la invalida. Copias abre su inicio, el mismo para todos.
 
 ### 14.2 Quién entra y como qué
 
 | Rol en Oficialía | Entra a Copias como | Ve |
 | :---- | :---- | :---- |
-| `usuario_op` | Trabajador (`COPIAS_PERSONAL`) | Nueva solicitud, registro, validación y entregas |
-| `admin_op` | Administrador (`COPIAS_ADMIN`) | Trabajadores y colores del área |
-| Superadministrador | — | Por ahora no entra [Confirmar] |
+| `OFICIALIA_PERSONAL` | Trabajador (`COPIAS_PERSONAL`) | Nueva solicitud, registro, validación y entregas |
+| `OFICIALIA_ADMIN` | Administrador (`COPIAS_ADMIN`) | Lo mismo (Copias no tiene pantallas de administración) |
+| `SISTEMA_ADMIN` | Administrador, si su cuenta está en `user_Ofc` | Lo mismo [Confirmar] |
 
 Quien entra con un rol de Oficialía ve en el menú de Copias **"← Volver a Oficialía"**, que lleva a `/oficialia` (constante `RolesCopias.INICIO_OFICIALIA`; si su inicio está en otra ruta, se cambia ahí).
 
 ### 14.3 La sesión
 
 - Copias reconoce al usuario con el **login del núcleo** (`usuarioSesion`: id, nombre y roles, ARQUITECTURA sección 10). Oficialía no tiene que guardar nada extra para Copias.
-- Mientras no existe el login, Copias tiene su **"Modo de prueba"** con dos usuarios simulados de Oficialía (`admin_op` y `usuario_op`) para probar todo.
+- Cada acción queda a nombre de la cuenta de `user_Ofc` que inició sesión.
 - Copias **no lee ni modifica** el atributo `"usuario"` que hoy usa Oficialía, ni ningún otro atributo de sesión que no empiece con `copias.`.
-- Para que `FiltroNucleo` deje pasar a `admin_op` y `usuario_op` a `/copias/**`, hay que pedirlo a los integradores (sección 11, punto 7).
+- Para que `FiltroNucleo` deje pasar a `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL` a `/copias/**`, hay que pedirlo a los integradores (sección 11, punto 7).
 
 ### 14.4 Cómo probarlo
 
-1. Abrir `http://localhost:8080/sij/copias`.
-2. En el menú, **Modo de prueba → "Usuario de OP (prueba)"**: entra como trabajador y aparece "← Volver a Oficialía".
-3. **Modo de prueba → "Admin de usuarios de OP (prueba)"**: entra como administrador del área.
-4. Las acciones (capturar, validar, entregar) quedan a nombre del usuario elegido.
+1. Tener en `user_Ofc` una cuenta con rol `OFICIALIA_PERSONAL` (o `COPIAS_PERSONAL`) y al menos un expediente en `expediente_Ofc`.
+2. Abrir `http://localhost:8080/sij/login` e iniciar sesión con esa cuenta.
+3. Ir a `http://localhost:8080/sij/copias`: con un rol de Oficialía aparece "← Volver a Oficialía". Si sale 403, falta el cambio de `FiltroNucleo` (sección 11, punto 7); mientras tanto se prueba con una cuenta `COPIAS_PERSONAL`.
+4. Las acciones (capturar, validar, entregar) quedan a nombre de esa cuenta.

@@ -8,12 +8,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 import mx.edu.utez.sij.copias.Copias;
-import mx.edu.utez.sij.copias.RolesCopias;
-import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import mx.edu.utez.sij.copias.dto.ArchivoSubido;
 import mx.edu.utez.sij.copias.dto.SolicitudForm;
 import mx.edu.utez.sij.copias.model.SolicitudCopia;
 import mx.edu.utez.sij.copias.service.SolicitudCopiaService;
+import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import mx.edu.utez.sij.copias.temporal.AccesoTemporal;
 import mx.edu.utez.sij.copias.temporal.ExpedienteApi.ExpedienteDto;
 import mx.edu.utez.sij.copias.temporal.ReglaNegocioException;
@@ -26,7 +25,7 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * RF 2.1 y 2.2: el trabajador captura la solicitud con los datos que le da el solicitante (COPIAS_PERSONAL).
+ * RF 2.1 y 2.2: el trabajador captura la solicitud con los datos que le da el solicitante.
  * URL: GET  /copias/solicitudes/nueva                  paso 1: buscar el expediente
  *      GET  /copias/solicitudes/nueva?expediente=...   paso 2: datos del solicitante (y la INE si es privado)
  *      POST /copias/solicitudes/nueva                  guardar (multipart, por la INE)
@@ -41,7 +40,7 @@ public class SolicitudNuevaServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        UsuarioCopias usuario = acceso.exigirRol(request, response, RolesCopias.PERSONAL);
+        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
         if (usuario == null) {
             return;
         }
@@ -61,7 +60,7 @@ public class SolicitudNuevaServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        UsuarioCopias usuario = acceso.exigirRol(request, response, RolesCopias.PERSONAL);
+        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
         if (usuario == null) {
             return;
         }
@@ -95,6 +94,7 @@ public class SolicitudNuevaServlet extends HttpServlet {
                     ? " · Debe esperar la aprobación antes de pagar."
                     : " · Expediente público: lista para el pago."));
             Vistas.redirigir(request, response, "/copias/solicitudes/detalle?id=" + solicitud.getId());
+            return;
         } catch (ReglaNegocioException e) {
             request.setAttribute("error", e.getMessage());
             mostrar(request, response);

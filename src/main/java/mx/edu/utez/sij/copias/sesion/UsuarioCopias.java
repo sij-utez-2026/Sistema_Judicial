@@ -11,7 +11,7 @@ public class UsuarioCopias {
     private final Long id;
     private final String nombre;
     private final String rol;              // COPIAS_PERSONAL o COPIAS_ADMIN
-    private final boolean deOficialia;     // entra con un rol de Oficialía (admin_op / usuario_op)
+    private final boolean deOficialia;     // entra con un rol de Oficialía (OFICIALIA_ADMIN / OFICIALIA_PERSONAL)
 
     public UsuarioCopias(Long id, String nombre, String rol, boolean deOficialia) {
         this.id = id;
