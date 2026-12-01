@@ -13,14 +13,15 @@
 <t:layout titulo="Peritaje ${peritaje.folio}" modulo="peritajes" seccion="mis-casos">
     <jsp:attribute name="estilos">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
-        <script src="<c:url value='/recursos/peritajes/js/dictamen.js'/>"></script>
+        <script src="<c:url value='/recursos/peritajes/js/dictamen.js?v=2'/>"></script>
     </jsp:attribute>
     <jsp:body>
         <n:migas><a href="<c:url value='/peritajes/mis-casos'/>">Mis peritajes</a> / Peritaje <c:out value="${peritaje.folio}"/></n:migas>
+        <n:regresar url="/peritajes/mis-casos" texto="Regresar a mis peritajes"/>
 
         <c:choose>
             <c:when test="${soloLectura}">
@@ -211,16 +212,18 @@
                                         </c:forEach>
                                     </dd>
                                 </dl>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="confirmoEntrega" required>
-                                    <label class="form-check-label" for="confirmoEntrega">
-                                        Confirmo que revisé el dictamen y entiendo que la entrega es definitiva.
-                                    </label>
-                                </div>
+                                <%-- Toda la tarjeta es la etiqueta: se puede tocar en cualquier parte (estilo en peritajes.css) --%>
+                                <label class="per-confirmacion" for="confirmoEntrega">
+                                    <input class="form-check-input" type="checkbox" id="confirmoEntrega" required data-confirmo-entrega>
+                                    <span>
+                                        <span class="per-confirmacion-texto d-block">Confirmo que revisé el dictamen y entiendo que la entrega es definitiva.</span>
+                                        <span class="sij-texto-chico">Marque la casilla para habilitar la entrega.</span>
+                                    </span>
+                                </label>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-sij-secundario" data-bs-dismiss="modal">Volver al borrador</button>
-                                <button type="submit" class="btn btn-primary">Confirmar entrega</button>
+                                <button type="submit" class="btn btn-primary" data-boton-entrega>Confirmar entrega</button>
                             </div>
                         </form>
                     </div>

@@ -8,10 +8,11 @@
 --%>
 <t:layout titulo="Solicitudes y peritajes" modulo="peritajes" seccion="casos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
     </jsp:attribute>
     <jsp:body>
         <n:migas>Solicitudes y peritajes</n:migas>
+        <n:regresar url="/peritajes" texto="Regresar al inicio"/>
 
         <n:encabezado titulo="Peritajes" descripcion="Consulte el expediente, la asignación y el estado de cada solicitud.">
             <span class="sij-contador">&bull; <c:out value="${total}"/> peritajes registrados</span>
