@@ -5,7 +5,7 @@
 <%-- RF 3.2 Catálogo de peritos (bocetos docs/modulos/peritajes-figma-catalogo.png y -ver.png) --%>
 <t:layout titulo="Catálogo de peritos" modulo="peritajes" seccion="peritos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="<c:url value='/recursos/peritajes/js/peritos.js'/>"></script>

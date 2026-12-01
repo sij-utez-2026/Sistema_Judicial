@@ -8,7 +8,7 @@
 --%>
 <t:layout titulo="Bitácora de auditoría" modulo="peritajes" seccion="bitacora">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=2'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:body>
         <n:migas>Bitácora de auditoría</n:migas>
