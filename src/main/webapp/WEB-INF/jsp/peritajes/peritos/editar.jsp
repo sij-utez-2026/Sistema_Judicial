@@ -5,13 +5,14 @@
 <%-- RF 3.3 Edición y RF 3.4 Baja/reactivación de perito (boceto docs/modulos/peritajes-figma-editar.png) --%>
 <t:layout titulo="Editar perito" modulo="peritajes" seccion="peritos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="<c:url value='/recursos/peritajes/js/peritos.js'/>"></script>
     </jsp:attribute>
     <jsp:body>
         <n:migas><a href="<c:url value='/peritajes/peritos'/>">Catálogo de peritos</a> / Editar perito</n:migas>
+        <n:regresar url="/peritajes/peritos" texto="Regresar al catálogo"/>
         <n:encabezado titulo="Editar perito"
                       descripcion="${perito.nombreCompleto} · Registro ${perito.numeroRegistro}">
             <n:estado valor="${perito.activo ? 'Activo' : 'Inactivo'}"/>

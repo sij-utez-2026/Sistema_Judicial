@@ -57,6 +57,10 @@ public class Peritaje {
         return FormatoFecha.fechaHoraSegundos(fechaEntrega);
     }
 
+    public String getFechaCancelacionTexto() {
+        return FormatoFecha.fechaHora(fechaCancelacion);
+    }
+
     public String getPeritoNombreTexto() {
         return peritoNombre == null ? "Sin asignar" : peritoNombre;
     }

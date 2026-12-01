@@ -5,13 +5,14 @@
 <%-- RF 3.2 Catálogo de peritos (bocetos docs/modulos/peritajes-figma-catalogo.png y -ver.png) --%>
 <t:layout titulo="Catálogo de peritos" modulo="peritajes" seccion="peritos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="<c:url value='/recursos/peritajes/js/peritos.js'/>"></script>
     </jsp:attribute>
     <jsp:body>
         <n:migas>Catálogo de peritos</n:migas>
+        <n:regresar url="/peritajes" texto="Regresar al inicio"/>
 
         <n:encabezado titulo="Catálogo de peritos"
                       descripcion="Padrón institucional, especialidades y disponibilidad para asignación.">

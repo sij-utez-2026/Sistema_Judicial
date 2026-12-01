@@ -5,6 +5,7 @@
 <%-- Cambiar contraseña con la sesión iniciada (CuentaPasswordServlet). Cualquier usuario. INTEGRADORES. --%>
 <t:layout titulo="Cambiar contraseña" seccion="cuenta">
     <n:migas>Cambiar contraseña</n:migas>
+    <n:regresar url="/" texto="Regresar"/>
     <n:encabezado titulo="Cambiar contraseña"
                   descripcion="Al menos 8 caracteres, con una mayúscula, una minúscula y un número; distinta de la actual."/>
 
