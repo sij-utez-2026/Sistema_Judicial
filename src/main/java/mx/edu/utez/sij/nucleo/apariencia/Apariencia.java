@@ -22,7 +22,7 @@ public final class Apariencia {
 
     public static final String PRIMARIO_POR_OMISION = "#1f3a2c";     // verde institucional
     public static final String SECUNDARIO_POR_OMISION = "#c9a54a";   // dorado
-    public static final String IMAGEN_POR_OMISION = "/recursos/nucleo/img/emblema.svg";
+    public static final String IMAGEN_POR_OMISION = "/recursos/nucleo/img/emblema.png";
 
     private static final Pattern COLOR = Pattern.compile("^#[0-9a-fA-F]{6}$");
 
