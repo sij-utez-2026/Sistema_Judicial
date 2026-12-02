@@ -347,7 +347,7 @@ Los cinco DFR describen su propio login con reglas parecidas pero no iguales. Co
 | Quién entra | Solo usuarios registrados y **activos** | Todos |
 | Mensajes | "Credenciales incorrectas" · "Cuenta inactiva" · "Cuenta bloqueada temporalmente" | Audiencias 1.1 |
 | Intentos fallidos | **3 intentos → bloqueo de 15 minutos** | Audiencias, Segunda, Copias |
-| Recuperar contraseña | Enlace por correo, **vigente 15 minutos y de un solo uso** | Audiencias 1.2, Copias 1.3, Segunda 1.2 |
+| Recuperar contraseña | Enlace por correo, **vigente 15 minutos y de un solo uso**; a lo más **un enlace por cuenta cada minuto** (si se pide otro antes, no se envía y el anterior sigue sirviendo) | Audiencias 1.2, Copias 1.3, Segunda 1.2 |
 | Mensaje si el correo no existe | **Mismo mensaje en ambos casos:** "Si el correo está registrado, recibirás las instrucciones" [Propuesta] | Segunda 1.2 lo pide así por seguridad; Audiencias y Copias piden decir que no existe (ver sección 15) |
 | Nueva contraseña | Mínimo **8 caracteres**, una mayúscula, una minúscula y un número; **distinta a la actual**; confirmación igual | Audiencias 1.3, Copias 1.3 |
 | Cerrar sesión | Invalida la sesión. El botón "Atrás" no muestra páginas privadas | Audiencias 1.4, Copias 1.2 |
@@ -356,6 +356,8 @@ Los cinco DFR describen su propio login con reglas parecidas pero no iguales. Co
 | Ciudadanos | **No tienen cuenta**: usan el portal público de Copias | Decisión del grupo |
 
 En desarrollo el correo está apagado: el enlace de recuperación y la contraseña temporal **se imprimen en la consola** para poder probar.
+
+**Correo real.** El sistema envía desde `sij.notificaciones@gmail.com`. Para que se envíe de verdad, la computadora que corre el sistema necesita `src/main/resources/correo.properties` (copia de `correo.example.properties`) con `correo.activo=true` y, en `correo.password`, la **contraseña de aplicación** de esa cuenta (no la contraseña normal). Ese archivo **no se sube a GitHub**: se pasa en privado a quien lo necesite. Sin él, el sistema funciona igual y los correos salen en la consola.
 
 ### 7.2 Roles
 

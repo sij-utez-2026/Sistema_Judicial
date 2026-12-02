@@ -18,7 +18,8 @@ import java.util.Properties;
 
 /**
  * Envío de correos HTML por SMTP (INTEGRADORES). docs/ARQUITECTURA.md: "Correo: Jakarta Mail, solo dentro
- * del núcleo; apagado en desarrollo". Por ahora lo usa la recuperación de contraseña (RecuperarServlet).
+ * del núcleo; apagado en desarrollo". Lo usan la recuperación de contraseña (RecuperarServlet) y los avisos
+ * de Copias Certificadas (comprobante de pago y "lista para recoger"). Cuenta del sistema: sij.notificaciones@gmail.com.
  *
  * Toda la configuración está en src/main/resources/correo.properties (cada quien el suyo; NO se sube a
  * GitHub). Copiar correo.example.properties:
