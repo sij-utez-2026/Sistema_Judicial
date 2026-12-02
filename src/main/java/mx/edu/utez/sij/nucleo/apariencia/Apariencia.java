@@ -4,8 +4,8 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Apariencia del sistema (INTEGRADORES): color primario, color secundario e imágenes del menú lateral y del
- * inicio de sesión. La cambia el administrador general en /admin/apariencia y se guarda en archivos del
+ * Apariencia del sistema (INTEGRADORES): color primario, color secundario e imágenes del menú lateral, del
+ * inicio de sesión y de la pestaña del navegador (favicon). La cambia el administrador general en /admin/apariencia y se guarda en archivos del
  * servidor (AparienciaArchivos). Es inmutable: al guardar se crea una nueva.
  *
  * Los layouts la leen del atributo "apariencia" (lo pone FiltroNucleo) y escriben getCssVariables() en un
@@ -23,6 +23,8 @@ public final class Apariencia {
     public static final String PRIMARIO_POR_OMISION = "#1f3a2c";     // verde institucional
     public static final String SECUNDARIO_POR_OMISION = "#c9a54a";   // dorado
     public static final String IMAGEN_POR_OMISION = "/recursos/nucleo/img/emblema.png";
+    // El mismo emblema en versión cuadrada: el navegador muestra el favicon en un cuadro
+    public static final String ICONO_POR_OMISION = "/recursos/nucleo/img/favicon.png";
 
     private static final Pattern COLOR = Pattern.compile("^#[0-9a-fA-F]{6}$");
 
@@ -30,18 +32,21 @@ public final class Apariencia {
     private final String colorSecundario;
     private final String imagenMenu;     // nombre del archivo subido (menu.png...) o null = la de por omisión
     private final String imagenLogin;
+    private final String imagenFavicon;  // ícono de la pestaña del navegador
     private final long version;          // cambia en cada guardado: evita que el navegador use imágenes viejas
 
-    public Apariencia(String colorPrimario, String colorSecundario, String imagenMenu, String imagenLogin, long version) {
+    public Apariencia(String colorPrimario, String colorSecundario, String imagenMenu, String imagenLogin,
+                      String imagenFavicon, long version) {
         this.colorPrimario = esColorValido(colorPrimario) ? colorPrimario.toLowerCase(Locale.ROOT) : PRIMARIO_POR_OMISION;
         this.colorSecundario = esColorValido(colorSecundario) ? colorSecundario.toLowerCase(Locale.ROOT) : SECUNDARIO_POR_OMISION;
         this.imagenMenu = vacioANull(imagenMenu);
         this.imagenLogin = vacioANull(imagenLogin);
+        this.imagenFavicon = vacioANull(imagenFavicon);
         this.version = version;
     }
 
     public static Apariencia porOmision() {
-        return new Apariencia(PRIMARIO_POR_OMISION, SECUNDARIO_POR_OMISION, null, null, 0);
+        return new Apariencia(PRIMARIO_POR_OMISION, SECUNDARIO_POR_OMISION, null, null, null, 0);
     }
 
     /** #RRGGBB (como lo entrega &lt;input type="color"&gt;). */
@@ -83,6 +88,11 @@ public final class Apariencia {
     /** Ruta (sin el contexto) de la imagen del inicio de sesión: la subida o la de por omisión. */
     public String getUrlImagenLogin() {
         return imagenLogin == null ? IMAGEN_POR_OMISION : "/apariencia/imagen?tipo=login&v=" + version;
+    }
+
+    /** Ruta (sin el contexto) del favicon (ícono de la pestaña): el subido o el de por omisión. */
+    public String getUrlImagenFavicon() {
+        return imagenFavicon == null ? ICONO_POR_OMISION : "/apariencia/imagen?tipo=favicon&v=" + version;
     }
 
     // ===================== Colores =====================
@@ -145,6 +155,10 @@ public final class Apariencia {
         return imagenLogin;
     }
 
+    public String getImagenFavicon() {
+        return imagenFavicon;
+    }
+
     public long getVersion() {
         return version;
     }
@@ -155,5 +169,9 @@ public final class Apariencia {
 
     public boolean isImagenLoginPropia() {
         return imagenLogin != null;
+    }
+
+    public boolean isImagenFaviconPropia() {
+        return imagenFavicon != null;
     }
 }

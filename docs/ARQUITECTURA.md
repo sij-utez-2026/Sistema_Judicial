@@ -911,6 +911,7 @@ Lo que la plantilla ya trae, para que ningún módulo lo repita:
 - Encabezado con el nombre del módulo y la fecha.
 - `<n:mensajes/>` (avisos de éxito y error) y la ventana de confirmación común.
 - Las etiquetas `<meta name="_csrf">` para `fetch` (el token lo pone `FiltroNucleo`).
+- El favicon (ícono de la pestaña) con `<n:favicon/>`, también en `layout-publico.tag` y `layout-acceso.tag`. Por omisión es el emblema del menú y del login (`recursos/nucleo/img/favicon.png`, versión cuadrada); el administrador general lo cambia en **Apariencia del sistema** (`/admin/apariencia`), igual que las imágenes del menú y del inicio de sesión.
 
 Los datos que necesita (módulos, fecha, usuario y token CSRF) los pone `nucleo/web/FiltroNucleo` en todas las peticiones. Los nombres de los módulos están en `nucleo/web/ModuloSistema`.
 

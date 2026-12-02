@@ -333,7 +333,7 @@ src/main/java/mx/edu/utez/sij/nucleo/correo/   Correo (Jakarta Mail; configuraci
 src/main/java/mx/edu/utez/sij/nucleo/admin/    Usuarios del sistema para el administrador general (/admin/usuarios):
                                         RolSistema, UsuarioSistema, UsuarioSistemaDao y sus servlets
 src/main/java/mx/edu/utez/sij/nucleo/apariencia/  Apariencia del sistema (/admin/apariencia): colores e imágenes
-                                        del menú y del login, guardados en <Tomcat>/sij-apariencia
+                                        del menú, del login y del favicon, guardados en <Tomcat>/sij-apariencia
 src/main/java/mx/edu/utez/sij/nucleo/web/      FiltroNucleo (sesión y permiso por módulo), InicioServlet (/ por rol)
 src/main/webapp/WEB-INF/jsp/nucleo/       login.jsp  recuperar.jsp  restablecer.jsp  password.jsp  inicio.jsp
 src/main/webapp/WEB-INF/tags/             layout-acceso.tag (nuevo)  layout.tag (cerrar sesión y cambiar contraseña)

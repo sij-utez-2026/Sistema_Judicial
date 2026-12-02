@@ -15,14 +15,14 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Configuración visual del sistema (INTEGRADORES): color primario, color secundario e imágenes del menú lateral
- * y del inicio de sesión. Se aplica a todo el sistema y a todos los usuarios.
+ * Configuración visual del sistema (INTEGRADORES): color primario, color secundario e imágenes del menú lateral,
+ * del inicio de sesión y del favicon (ícono de la pestaña). Se aplica a todo el sistema y a todos los usuarios.
  * URL: GET /admin/apariencia (formulario) · POST /admin/apariencia (guardar). Solo el administrador general
  * (lo revisa FiltroNucleo para todo /admin/**).
  * Vista: WEB-INF/jsp/nucleo/admin/apariencia.jsp
  */
 @WebServlet("/admin/apariencia")
-@MultipartConfig(maxFileSize = AparienciaArchivos.MAXIMO_BYTES, maxRequestSize = 3 * AparienciaArchivos.MAXIMO_BYTES)
+@MultipartConfig(maxFileSize = AparienciaArchivos.MAXIMO_BYTES, maxRequestSize = 4 * AparienciaArchivos.MAXIMO_BYTES)
 public class AparienciaServlet extends HttpServlet {
 
     @Override
@@ -36,7 +36,7 @@ public class AparienciaServlet extends HttpServlet {
         // "Restaurar todo": colores e imágenes por omisión
         if (Parametros.booleano(request, "restaurar")) {
             AparienciaArchivos.guardar(Apariencia.PRIMARIO_POR_OMISION, Apariencia.SECUNDARIO_POR_OMISION,
-                    null, true, null, true);
+                    null, true, null, true, null, true);
             FlashMessage.exito(request, "Apariencia restaurada", "Se usan otra vez los colores y el emblema originales.");
             Vistas.redirigir(request, response, "/admin/apariencia");
             return;
@@ -51,10 +51,12 @@ public class AparienciaServlet extends HttpServlet {
 
         AparienciaArchivos.ImagenSubida menu = null;
         AparienciaArchivos.ImagenSubida login = null;
+        AparienciaArchivos.ImagenSubida favicon = null;
         if (error == null) {
             try {
                 menu = leerImagen(request.getPart("imagenMenu"));
                 login = leerImagen(request.getPart("imagenLogin"));
+                favicon = leerImagen(request.getPart("imagenFavicon"));
             } catch (IllegalArgumentException e) {
                 error = e.getMessage();
             }
@@ -67,7 +69,8 @@ public class AparienciaServlet extends HttpServlet {
 
         AparienciaArchivos.guardar(primario, secundario,
                 menu, Parametros.booleano(request, "quitarMenu"),
-                login, Parametros.booleano(request, "quitarLogin"));
+                login, Parametros.booleano(request, "quitarLogin"),
+                favicon, Parametros.booleano(request, "quitarFavicon"));
         FlashMessage.exito(request, "Apariencia guardada", "Los cambios ya se ven en todo el sistema.");
         Vistas.redirigir(request, response, "/admin/apariencia");
     }

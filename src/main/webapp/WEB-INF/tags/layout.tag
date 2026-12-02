@@ -41,8 +41,10 @@
         <meta name="_csrf_header" content="<c:out value='${_csrf.headerName}'/>">
     </c:if>
     <title><c:out value="${titulo}"/> · <c:out value="${empty moduloActual ? 'Sistema Judicial Integral' : moduloActual.sigla}"/></title>
+    <%-- Ícono de la pestaña (WEB-INF/tags/nucleo/favicon.tag): lo cambia el administrador general en Apariencia --%>
+    <n:favicon/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=7'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=8'/>">
     <%-- Colores elegidos por el administrador general (/admin/apariencia): pisan los de estilos.css --%>
     <c:if test="${not empty apariencia}"><style>${apariencia.cssVariables}</style></c:if>
     <jsp:invoke fragment="estilos"/>
