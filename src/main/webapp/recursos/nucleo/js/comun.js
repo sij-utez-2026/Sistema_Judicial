@@ -8,6 +8,8 @@
  *   <form data-confirmar="¿...?">  pide confirmación antes de enviar (lo usa <n:confirmar>)
  *   <select data-autoenvio>        envía su formulario al cambiar (filtros)
  *   <input type="file" data-max-mb="5">  avisa si el archivo pasa del tamaño (lo usa <n:archivo>)
+ *   <button data-ver-contrasena="id">    muestra u oculta la contraseña (lo usa <n:contrasena>)
+ *   <a data-regresar href="...">          regresa conservando los filtros si se viene de esa pantalla (<n:regresar>)
  */
 window.SIJ = (function () {
 
@@ -68,10 +70,50 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // ---------- Botón Regresar (<n:regresar>) ----------
+    // Si la página anterior del navegador es la misma pantalla del botón (por ejemplo la lista con filtros
+    // o en la página 3), se regresa con el historial para conservarlos. Si no, se abre la url del botón.
+    document.querySelectorAll('a[data-regresar]').forEach(function (enlace) {
+        enlace.addEventListener('click', function (evento) {
+            if (!document.referrer || window.history.length < 2) {
+                return;
+            }
+            var anterior = new URL(document.referrer);
+            var destino = new URL(enlace.href);
+            if (anterior.origin === destino.origin && anterior.pathname === destino.pathname) {
+                evento.preventDefault();
+                window.history.back();
+            }
+        });
+    });
+
     // ---------- Al corregir un campo con error, se quita la marca roja ----------
     document.addEventListener('input', function (evento) {
         if (evento.target.classList) {
             evento.target.classList.remove('is-invalid');
+        }
+    });
+
+    // ---------- Contraseñas: el ojo muestra u oculta lo escrito (<n:contrasena>) ----------
+    document.querySelectorAll('[data-ver-contrasena]').forEach(function (boton) {
+        var campo = document.getElementById(boton.dataset.verContrasena);
+        if (!campo) {
+            return;
+        }
+        boton.addEventListener('click', function () {
+            var mostrar = campo.type === 'password';
+            campo.type = mostrar ? 'text' : 'password';
+            boton.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+            boton.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            boton.querySelector('[data-icono-mostrar]').hidden = mostrar;
+            boton.querySelector('[data-icono-ocultar]').hidden = !mostrar;
+            campo.focus();
+        });
+        // Al enviar se vuelve a ocultar, para que el navegador no la guarde como texto en el historial del formulario
+        if (campo.form) {
+            campo.form.addEventListener('submit', function () {
+                campo.type = 'password';
+            });
         }
     });
 

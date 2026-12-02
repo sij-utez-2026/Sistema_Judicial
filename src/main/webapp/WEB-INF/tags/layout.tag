@@ -41,7 +41,9 @@
     </c:if>
     <title><c:out value="${titulo}"/> · <c:out value="${empty moduloActual ? 'Sistema Judicial Integral' : moduloActual.sigla}"/></title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=7'/>">
+    <%-- Colores elegidos por el administrador general (/admin/apariencia): pisan los de estilos.css --%>
+    <c:if test="${not empty apariencia}"><style>${apariencia.cssVariables}</style></c:if>
     <jsp:invoke fragment="estilos"/>
 </head>
 <body class="sij-body">
@@ -52,7 +54,8 @@
     <aside class="sij-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sijMenu" aria-label="Menú principal">
         <div class="offcanvas-body">
             <div class="d-flex justify-content-between align-items-start">
-                <a class="sij-emblema flex-grow-1" href="<c:url value='/'/>">Reservado para<br>emblema oficial</a>
+                <%-- Emblema del menú (WEB-INF/tags/nucleo/emblema.tag): lo cambia el administrador general en Apariencia --%>
+                <a class="sij-emblema flex-grow-1" href="<c:url value='/'/>" aria-label="Ir al inicio"><n:emblema donde="menu"/></a>
                 <button type="button" class="btn-close btn-close-white ms-2 d-lg-none" data-bs-dismiss="offcanvas"
                         data-bs-target="#sijMenu" aria-label="Cerrar menú"></button>
             </div>
@@ -72,12 +75,18 @@
 
             <div class="sij-etiqueta-menu">Sistema</div>
             <nav class="nav flex-column sij-menu" aria-label="Menú del sistema">
-                <n:menu-item clave="inicio-sistema" url="/" texto="Inicio del sistema" icono="inicio"/>
-                <%-- TODO núcleo: /notificaciones y /cuenta/password --%>
+                <%-- Solo el administrador general tiene la página con los cinco módulos; los demás van directo al suyo --%>
+                <c:if test="${usuarioSesion.administradorGeneral}">
+                    <n:menu-item clave="inicio-sistema" url="/" texto="Inicio del sistema" icono="inicio"/>
+                    <n:menu-item clave="usuarios" url="/admin/usuarios" texto="Usuarios del sistema" icono="personas"/>
+                    <n:menu-item clave="apariencia" url="/admin/apariencia" texto="Apariencia del sistema" icono="editar"/>
+                </c:if>
+                <%-- TODO núcleo: /notificaciones --%>
                 <n:menu-item clave="notificaciones" texto="Notificaciones" icono="campana"/>
+                <n:menu-item clave="cuenta" url="/cuenta/password" texto="Cambiar contraseña" icono="persona"/>
             </nav>
 
-            <%-- TODO núcleo: nombre y rol del usuario en sesión (SesionService) --%>
+            <%-- Usuario en sesión (FiltroNucleo deja usuarioActual; un módulo puede poner un rol más preciso) --%>
             <div class="sij-usuario">
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <div class="sij-avatar" aria-hidden="true"><c:out value="${usuarioActual.iniciales}"/></div>
@@ -86,8 +95,10 @@
                         <div class="sij-subtitulo-dorado"><c:out value="${usuarioActual.rol}"/></div>
                     </div>
                 </div>
-                <%-- TODO núcleo: con el login, formulario POST /logout con <n:csrf/> --%>
-                <button type="button" class="btn sij-btn-salir w-100 text-start" disabled>&#8614; Cerrar sesión</button>
+                <form method="post" action="<c:url value='/logout'/>">
+                    <n:csrf/>
+                    <button type="submit" class="btn sij-btn-salir w-100 text-start">&#8614; Cerrar sesión</button>
+                </form>
             </div>
         </div>
     </aside>
@@ -132,7 +143,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=3'/>"></script>
 <jsp:invoke fragment="scripts"/>
 </body>
 </html>

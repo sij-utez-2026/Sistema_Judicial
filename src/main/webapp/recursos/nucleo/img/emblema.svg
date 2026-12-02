@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  EMBLEMA PROVISIONAL del Sistema Judicial Integral (no es el emblema oficial).
+  Para poner el original: reemplazar ESTE archivo por el emblema con el mismo nombre (emblema.svg).
+  Si el original es PNG o JPG, cambiar la ruta en WEB-INF/tags/nucleo/emblema.tag (un solo lugar).
+  Se usa en el menú lateral (layout.tag) y en el inicio de sesión (layout-acceso.tag).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Emblema provisional">
+  <circle cx="60" cy="60" r="56" fill="#f7f3e6" stroke="#c9a54a" stroke-width="4"/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="#c9a54a" stroke-width="1.5" stroke-dasharray="2 3"/>
+  <g fill="none" stroke="#1f3a2c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Columna y base -->
+    <path d="M60 30 V86"/>
+    <path d="M46 88 H74"/>
+    <path d="M50 93 H70"/>
+    <!-- Brazo de la balanza -->
+    <path d="M34 40 H86"/>
+    <circle cx="60" cy="30" r="3.5" fill="#1f3a2c"/>
+    <!-- Platillo izquierdo -->
+    <path d="M34 40 L25 62"/>
+    <path d="M34 40 L43 62"/>
+    <path d="M22 62 Q34 74 46 62 Z" fill="#c9a54a"/>
+    <!-- Platillo derecho -->
+    <path d="M86 40 L77 62"/>
+    <path d="M86 40 L95 62"/>
+    <path d="M74 62 Q86 74 98 62 Z" fill="#c9a54a"/>
+  </g>
+</svg>

@@ -11,7 +11,14 @@
     --sij-primario: #1f3a2c;          /* menú lateral y botones principales */
     --sij-primario-hover: #2b4d3b;
     --sij-primario-claro: #e8efe9;
-    --sij-acento: #c9a54a;            /* dorado: detalles */
+    --sij-acento: #c9a54a;            /* dorado: detalles (color secundario) */
+    --sij-primario-rgb: 31, 58, 44;   /* el primario en números, para sombras transparentes */
+    --sij-sobre-primario: #fff;       /* texto encima del primario (botones) */
+    --sij-texto-menu: #e9eee9;        /* texto del menú lateral */
+    --sij-texto-menu-suave: #a9b7ad;
+    --sij-primario-legible: #1f3a2c; /* el primario para texto sobre fondo claro */
+    /* Los colores se pueden cambiar en /admin/apariencia: los layouts escriben estas variables en un <style>
+       (Apariencia.getCssVariables) que pisa estos valores. */
     --sij-fondo: #f5f3ec;             /* fondo crema */
     --sij-borde: #e3e0d6;
     --sij-texto: #1d1d1b;
@@ -20,7 +27,7 @@
 
     /* Bootstrap toma estos colores para enlaces y foco */
     --bs-link-color: var(--sij-primario);
-    --bs-link-color-rgb: 31, 58, 44;
+    --bs-link-color-rgb: var(--sij-primario-rgb);
     --bs-link-hover-color: var(--sij-primario-hover);
     --bs-link-hover-color-rgb: 43, 77, 59;
 }
@@ -40,7 +47,7 @@ body.sij-body {
 .sij-sidebar {
     /* !important: en pantallas grandes Bootstrap deja el offcanvas transparente */
     background: var(--sij-primario) !important;
-    color: #e9eee9;
+    color: var(--sij-texto-menu);
     width: var(--sij-ancho-menu);
     flex-shrink: 0;
 }
@@ -61,20 +68,28 @@ body.sij-body {
     height: 100%;
 }
 
+/* Emblema del menú (<n:emblema donde="menu">). Sin fondo ni marco: se ve tal cual la imagen subida. */
 .sij-emblema {
-    display: block;
-    background: #f7f3e6;
-    color: #3b3b35;
-    border-radius: .5rem;
-    font-size: .75rem;
-    font-weight: 600;
-    text-align: center;
-    padding: .9rem .5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: .25rem 0;
     text-decoration: none;
 }
 
-.sij-emblema:hover {
-    color: #3b3b35;
+.sij-emblema:focus-visible {
+    outline: 2px solid var(--sij-acento);
+    outline-offset: 2px;
+    border-radius: .35rem;
+}
+
+/* La imagen se ajusta sin deformarse: sirve cualquier proporción del emblema original */
+.sij-emblema-img {
+    display: block;
+    width: auto;
+    height: 84px;
+    max-width: 100%;
+    object-fit: contain;
 }
 
 .sij-linea-dorada {
@@ -98,12 +113,12 @@ body.sij-body {
     font-size: .68rem;
     letter-spacing: .05em;
     text-transform: uppercase;
-    color: #a9b7ad;
+    color: var(--sij-texto-menu-suave);
     margin: 1.5rem 0 .5rem;
 }
 
 .sij-menu .nav-link {
-    color: #e9eee9;
+    color: var(--sij-texto-menu);
     border-radius: .4rem;
     padding: .55rem .75rem;
     display: flex;
@@ -114,7 +129,7 @@ body.sij-body {
 .sij-menu .nav-link:hover,
 .sij-menu .nav-link:focus-visible {
     background: var(--sij-primario-hover);
-    color: #fff;
+    color: var(--sij-texto-menu);
 }
 
 .sij-menu .nav-link.active {
@@ -123,7 +138,8 @@ body.sij-body {
 }
 
 .sij-menu .nav-link.disabled {
-    color: #9fb0a5;
+    color: var(--sij-texto-menu-suave);
+    opacity: .75;
 }
 
 .sij-usuario {
@@ -137,7 +153,7 @@ body.sij-body {
     height: 2.25rem;
     border-radius: 50%;
     background: #f7f3e6;
-    color: var(--sij-primario);
+    color: var(--sij-primario-legible);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -147,7 +163,7 @@ body.sij-body {
 
 .sij-btn-salir {
     border: 1px solid var(--sij-acento);
-    color: #e9eee9;
+    color: var(--sij-texto-menu);
 }
 
 .sij-contenido {
@@ -179,7 +195,7 @@ body.sij-body {
 /* Layout público (portal de Copias y páginas de error): sin menú lateral */
 .sij-topbar-publico {
     background: var(--sij-primario);
-    color: #fff;
+    color: var(--sij-sobre-primario, #fff);
     padding: .9rem 1.5rem;
     border-bottom: 3px solid var(--sij-acento);
 }
@@ -228,7 +244,11 @@ body.sij-body {
     --bs-btn-active-border-color: var(--sij-primario-hover);
     --bs-btn-disabled-bg: var(--sij-primario);
     --bs-btn-disabled-border-color: var(--sij-primario);
-    --bs-btn-focus-shadow-rgb: 31, 58, 44;
+    --bs-btn-focus-shadow-rgb: var(--sij-primario-rgb);
+    --bs-btn-color: var(--sij-sobre-primario);
+    --bs-btn-hover-color: var(--sij-sobre-primario);
+    --bs-btn-active-color: var(--sij-sobre-primario);
+    --bs-btn-disabled-color: var(--sij-sobre-primario);
 }
 
 /* Botón secundario sobre fondo crema */
@@ -265,7 +285,7 @@ a.sij-tarjeta {
 a.sij-tarjeta:hover,
 a.sij-tarjeta:focus-visible {
     border-color: var(--sij-acento);
-    box-shadow: 0 .25rem .75rem rgba(31, 58, 44, .08);
+    box-shadow: 0 .25rem .75rem rgba(var(--sij-primario-rgb), .08);
 }
 
 .sij-tabla thead th {
@@ -342,7 +362,7 @@ a.sij-tarjeta:focus-visible {
 .form-select:focus,
 .form-check-input:focus {
     border-color: #7f9a88;
-    box-shadow: 0 0 0 .2rem rgba(31, 58, 44, .15);
+    box-shadow: 0 0 0 .2rem rgba(var(--sij-primario-rgb), .15);
 }
 
 .form-check-input:checked {
@@ -359,5 +379,124 @@ a.sij-tarjeta:focus-visible {
     --bs-pagination-hover-color: var(--sij-primario);
     --bs-pagination-active-bg: var(--sij-primario);
     --bs-pagination-active-border-color: var(--sij-primario);
-    --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(31, 58, 44, .15);
+    --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(var(--sij-primario-rgb), .15);
+}
+
+/* ===================== Campo de contraseña con ojo (<n:contrasena>) ===================== */
+.sij-campo-contrasena {
+    position: relative;
+}
+
+.sij-campo-contrasena .form-control {
+    padding-right: 2.75rem;
+}
+
+.sij-ver-contrasena {
+    position: absolute;
+    top: 50%;
+    right: .35rem;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 0;
+    border-radius: .375rem;
+    background: transparent;
+    color: var(--sij-texto-suave);
+}
+
+.sij-ver-contrasena:hover,
+.sij-ver-contrasena[aria-pressed="true"] {
+    color: var(--sij-primario-legible, var(--sij-primario));
+}
+
+.sij-ver-contrasena:focus-visible {
+    outline: 2px solid var(--sij-acento);
+    outline-offset: 1px;
+}
+
+/* Edge pone su propio ojo en los campos de contraseña: se quita para que no salgan dos */
+.sij-campo-contrasena input::-ms-reveal,
+.sij-campo-contrasena input::-ms-clear {
+    display: none;
+}
+
+/* ===================== Apariencia del sistema (/admin/apariencia) ===================== */
+/* Vista previa: usa las mismas variables, que apariencia.js cambia al mover los colores */
+.sij-vista-previa-menu {
+    background: var(--sij-primario);
+    color: var(--sij-texto-menu);
+    border-radius: .6rem;
+    padding: 1.25rem;
+    min-height: 230px;
+}
+
+.sij-vista-previa-emblema {
+    display: block;
+    height: 72px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    margin-bottom: .75rem;
+}
+
+.sij-vista-previa-linea {
+    width: 2rem;
+    height: 3px;
+    background: var(--sij-acento);
+    margin-bottom: .5rem;
+}
+
+.sij-vista-previa-opcion {
+    margin-top: .75rem;
+    padding: .45rem .7rem;
+    border-radius: .35rem;
+    border-left: 3px solid var(--sij-acento);
+    background: var(--sij-primario-hover);
+    font-size: .85rem;
+}
+
+.sij-vista-previa-enlace {
+    color: var(--sij-primario-legible);
+    font-weight: 500;
+}
+
+/* Imagen actual: fondo de cuadros para que se note si la imagen tiene fondo transparente */
+.sij-imagen-actual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+    border: 1px solid var(--sij-borde);
+    border-radius: .5rem;
+    background-color: #fff;
+    background-image: linear-gradient(45deg, #f0eee8 25%, transparent 25%), linear-gradient(-45deg, #f0eee8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f0eee8 75%), linear-gradient(-45deg, transparent 75%, #f0eee8 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* La del inicio de sesión se ve sobre el color primario, como en la pantalla real */
+.sij-imagen-actual-login {
+    background: var(--sij-primario);
+}
+
+.sij-imagen-actual img {
+    max-height: 120px;
+    max-width: 90%;
+    object-fit: contain;
+}
+
+/* Opción dentro de una tarjeta que ya es enlace completo (Copias Certificadas en la tarjeta de Oficialía) */
+.sij-subopcion {
+    z-index: 2;
+}
+
+/* Tarjeta con stretched-link: mismo efecto al pasar el mouse que a.sij-tarjeta */
+.sij-tarjeta:has(.stretched-link):hover,
+.sij-tarjeta:has(.stretched-link:focus-visible) {
+    border-color: var(--sij-acento);
 }
