@@ -22,6 +22,6 @@
         <n:menu-item clave="casos" url="/peritajes/casos" texto="Solicitudes y peritajes" icono="carpeta"/>
         <n:menu-item clave="peritos" url="/peritajes/peritos" texto="Catálogo de peritos" icono="personas"/>
         <n:menu-item clave="bitacora" url="/peritajes/bitacora" texto="Bitácora de auditoría" icono="bitacora"/>
-        <n:menu-item clave="panel" texto="Panel de carga de trabajo" icono="grafica"/>
+        <n:menu-item clave="panel" url="/peritajes/panel" texto="Panel de carga de trabajo" icono="grafica"/>
     </c:if>
 </c:if>

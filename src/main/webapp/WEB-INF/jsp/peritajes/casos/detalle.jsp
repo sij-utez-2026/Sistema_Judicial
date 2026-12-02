@@ -10,13 +10,14 @@
 --%>
 <t:layout titulo="Peritaje ${peritaje.folio}" modulo="peritajes" seccion="casos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="<c:url value='/recursos/peritajes/js/casos.js'/>"></script>
     </jsp:attribute>
     <jsp:body>
         <n:migas><a href="<c:url value='/peritajes/casos'/>">Peritajes</a> / Peritaje <c:out value="${peritaje.folio}"/></n:migas>
+        <n:regresar url="/peritajes/casos" texto="Regresar a peritajes"/>
 
         <n:encabezado titulo="Peritaje ${peritaje.folio}" descripcion="Detalle del peritaje · ${peritaje.referenciaDemanda}">
             <c:if test="${puedeReasignar}">
@@ -55,29 +56,81 @@
                     </div>
                 </c:if>
 
-                <%-- Asignación automática y reasignaciones (asignacion_Per), de la más antigua a la más reciente --%>
-                <c:if test="${not empty historial}">
-                    <n:tarjeta titulo="Historial de asignación">
-                        <ul class="list-unstyled mb-0">
-                            <c:forEach var="mov" items="${historial}">
-                                <li class="per-movimiento">
-                                    <c:choose>
-                                        <c:when test="${mov.automatica}">
-                                            <div class="fw-semibold">Asignación automática → <c:out value="${mov.peritoNuevoNombre}"/></div>
-                                            <div class="sij-texto-chico"><c:out value="${mov.fechaTexto}"/> · por el sistema</div>
-                                            <div>Perito activo con la materia y la menor carga activa (Asignado + En Proceso); si hay empate, el sistema elige al azar.</div>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <div class="fw-semibold"><c:out value="${mov.peritoAnteriorNombre}"/> &rarr; <c:out value="${mov.peritoNuevoNombre}"/></div>
-                                            <div class="sij-texto-chico"><c:out value="${mov.fechaTexto}"/> · reasignación manual por <c:out value="${mov.realizadoPor}"/></div>
-                                            <div>Motivo: <c:out value="${mov.motivo}"/></div>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </li>
-                            </c:forEach>
-                        </ul>
-                    </n:tarjeta>
-                </c:if>
+                <%--
+                  Historial de asignación (asignacion_Per), de la más antigua a la más reciente, como línea de tiempo.
+                  Se intercalan los momentos del peritaje (peritaje_Per): la apertura del expediente va en su lugar
+                  según la fecha (puede haber reasignaciones después de abrirlo), y la entrega o la cancelación al final.
+                  La última asignación es la vigente mientras el peritaje esté Asignado o En Proceso.
+                --%>
+                <n:tarjeta titulo="Historial de asignación">
+                    <c:choose>
+                        <c:when test="${empty historial}">
+                            <p class="sij-descripcion mb-0">Todavía no se asigna ningún perito a este peritaje.</p>
+                        </c:when>
+                        <c:otherwise>
+                            <c:set var="aperturaMostrada" value="${empty peritaje.fechaApertura}"/>
+                            <ol class="per-linea-tiempo">
+                                <c:forEach var="mov" items="${historial}" varStatus="vuelta">
+                                    <%-- Apertura del expediente antes de esta asignación si ocurrió antes --%>
+                                    <c:if test="${not aperturaMostrada and peritaje.fechaApertura.isBefore(mov.fecha)}">
+                                        <li class="per-movimiento">
+                                            <div class="per-movimiento-titulo">Expediente abierto por el perito</div>
+                                            <div class="sij-texto-chico"><c:out value="${peritaje.fechaAperturaTexto}"/> · Asignado → En Proceso</div>
+                                        </li>
+                                        <c:set var="aperturaMostrada" value="${true}"/>
+                                    </c:if>
+
+                                    <c:set var="vigente" value="${vuelta.last and peritaje.estado.activo}"/>
+                                    <li class="per-movimiento${vigente ? ' per-movimiento-vigente' : ''}">
+                                        <c:choose>
+                                            <c:when test="${mov.automatica}">
+                                                <div class="per-movimiento-titulo">
+                                                    Asignación automática a <c:out value="${mov.peritoNuevoNombre}"/>
+                                                    <c:if test="${vigente}"><n:estado valor="Vigente" color="verde"/></c:if>
+                                                </div>
+                                                <div class="sij-texto-chico"><c:out value="${mov.fechaTexto}"/> · por el sistema</div>
+                                                <div class="sij-texto-chico">Perito activo con la materia y la menor carga de trabajo; si hay empate, se elige al azar.</div>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <div class="per-movimiento-titulo">
+                                                    Reasignación: <c:out value="${mov.peritoAnteriorNombre}"/> &rarr; <c:out value="${mov.peritoNuevoNombre}"/>
+                                                    <c:if test="${vigente}"><n:estado valor="Vigente" color="verde"/></c:if>
+                                                </div>
+                                                <div class="sij-texto-chico"><c:out value="${mov.fechaTexto}"/> · manual, por <c:out value="${mov.realizadoPor}"/></div>
+                                                <div class="per-movimiento-motivo"><strong>Motivo:</strong> <c:out value="${mov.motivo}"/></div>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </li>
+                                </c:forEach>
+
+                                <%-- Apertura después de la última asignación (el caso normal) --%>
+                                <c:if test="${not aperturaMostrada}">
+                                    <li class="per-movimiento">
+                                        <div class="per-movimiento-titulo">Expediente abierto por el perito</div>
+                                        <div class="sij-texto-chico"><c:out value="${peritaje.fechaAperturaTexto}"/> · Asignado → En Proceso</div>
+                                    </li>
+                                </c:if>
+
+                                <c:if test="${not empty peritaje.fechaEntrega}">
+                                    <li class="per-movimiento per-movimiento-entrega">
+                                        <div class="per-movimiento-titulo">
+                                            Dictamen entregado por <c:out value="${peritaje.peritoNombreTexto}"/>
+                                            <n:estado valor="Entrega definitiva" color="ambar"/>
+                                        </div>
+                                        <div class="sij-texto-chico"><c:out value="${peritaje.fechaEntregaTexto}"/> · En Proceso → Dictamen Entregado</div>
+                                    </li>
+                                </c:if>
+
+                                <c:if test="${peritaje.estado eq 'CANCELADO'}">
+                                    <li class="per-movimiento per-movimiento-cancelado">
+                                        <div class="per-movimiento-titulo">Peritaje cancelado</div>
+                                        <div class="sij-texto-chico"><c:out value="${empty peritaje.fechaCancelacion ? 'Sin fecha registrada' : peritaje.fechaCancelacionTexto}"/></div>
+                                    </li>
+                                </c:if>
+                            </ol>
+                        </c:otherwise>
+                    </c:choose>
+                </n:tarjeta>
             </div>
 
             <div class="col-lg-4">
@@ -126,23 +179,25 @@
                                     </div>
                                 </c:when>
                                 <c:otherwise>
-                                    <fieldset>
-                                        <legend class="visually-hidden">Perito elegible</legend>
-                                        <div class="table-responsive">
-                                            <table class="table sij-tabla table-bordered align-middle">
-                                                <thead><tr><th>Perito elegible</th><th>Materias</th><th>Carga</th><th>Selección</th></tr></thead>
-                                                <tbody>
-                                                <c:forEach var="cand" items="${candidatos}">
-                                                    <tr>
-                                                        <td class="fw-semibold"><label for="perito${cand.peritoId}"><c:out value="${cand.nombre}"/></label></td>
-                                                        <td><c:out value="${cand.materias}"/></td>
-                                                        <td><c:out value="${cand.carga}"/></td>
-                                                        <td><input class="form-check-input" type="radio" name="peritoId" required
-                                                                   id="perito${cand.peritoId}" value="<c:out value='${cand.peritoId}'/>"></td>
-                                                    </tr>
-                                                </c:forEach>
-                                                </tbody>
-                                            </table>
+                                    <%-- Cada candidato es una tarjeta: se puede tocar completa (estilo en peritajes.css).
+                                         Van de menor a mayor carga (PeritajeDao.candidatos). --%>
+                                    <fieldset class="mb-3">
+                                        <legend class="form-label fs-6 mb-2">Seleccione el perito nuevo *</legend>
+                                        <div class="per-candidatos">
+                                            <c:forEach var="cand" items="${candidatos}">
+                                                <label class="per-candidato" for="perito${cand.peritoId}">
+                                                    <input class="form-check-input" type="radio" name="peritoId" required
+                                                           id="perito${cand.peritoId}" value="<c:out value='${cand.peritoId}'/>">
+                                                    <span class="per-candidato-datos">
+                                                        <span class="per-candidato-nombre d-block"><c:out value="${cand.nombre}"/></span>
+                                                        <span class="sij-texto-chico"><c:out value="${empty cand.materias ? 'Sin materias' : cand.materias}"/></span>
+                                                    </span>
+                                                    <span class="per-carga">
+                                                        <strong><c:out value="${cand.carga}"/></strong>
+                                                        <span>${cand.carga eq 1 ? 'peritaje' : 'peritajes'}</span>
+                                                    </span>
+                                                </label>
+                                            </c:forEach>
                                         </div>
                                     </fieldset>
                                     <p class="sij-texto-chico">La carga de trabajo no es una restricción para la asignación manual. El estado del peritaje no cambia<c:if test="${peritaje.estado eq 'EN_PROCESO'}"> y el perito nuevo continúa el borrador del dictamen</c:if>.</p>

@@ -292,6 +292,32 @@ public class PeritoDao {
         }
     }
 
+    // RF 5.3 Panel de carga de trabajo: peritos ACTIVOS (los únicos que reciben peritajes) con su carga activa
+    // (Asignado + En Proceso, peritajes.md 6.1), de mayor a menor carga. materiaId null = todas las materias.
+    public List<Perito> cargaDeTrabajo(Long materiaId) {
+        StringBuilder sql = new StringBuilder(SELECT).append(" AND u.Status = TRUE");
+        List<Object> parametros = new ArrayList<>();
+        if (materiaId != null) {
+            sql.append(" AND EXISTS (SELECT 1 FROM perito_materia_Per pm2"
+                    + " WHERE pm2.id_usuario = u.id_usuario AND pm2.clave_materia = ?)");
+            parametros.add(materiaId);
+        }
+        sql.append(" ORDER BY (asignados + en_proceso) DESC, u.nombre, u.apellido_paterno");
+        List<Perito> peritos = new ArrayList<>();
+        try (Connection con = ConexionBD.obtener();
+             PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            Jdbc.asignar(ps, parametros);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    peritos.add(leer(rs));
+                }
+            }
+            return peritos;
+        } catch (SQLException e) {
+            throw new BaseDatosException("No se pudo consultar la carga de trabajo de los peritos", e);
+        }
+    }
+
     // Todos los peritos (activos e inactivos), para el filtro de perito de la lista de casos
     public List<Perito> listarTodos() {
         List<Perito> peritos = new ArrayList<>();

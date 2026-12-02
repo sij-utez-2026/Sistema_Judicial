@@ -9,6 +9,7 @@
  *   <select data-autoenvio>        envía su formulario al cambiar (filtros)
  *   <input type="file" data-max-mb="5">  avisa si el archivo pasa del tamaño (lo usa <n:archivo>)
  *   <button data-ver-contrasena="id">    muestra u oculta la contraseña (lo usa <n:contrasena>)
+ *   <a data-regresar href="...">          regresa conservando los filtros si se viene de esa pantalla (<n:regresar>)
  */
 window.SIJ = (function () {
 
@@ -66,6 +67,23 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-autoenvio]').forEach(function (lista) {
         lista.addEventListener('change', function () {
             lista.form.submit();
+        });
+    });
+
+    // ---------- Botón Regresar (<n:regresar>) ----------
+    // Si la página anterior del navegador es la misma pantalla del botón (por ejemplo la lista con filtros
+    // o en la página 3), se regresa con el historial para conservarlos. Si no, se abre la url del botón.
+    document.querySelectorAll('a[data-regresar]').forEach(function (enlace) {
+        enlace.addEventListener('click', function (evento) {
+            if (!document.referrer || window.history.length < 2) {
+                return;
+            }
+            var anterior = new URL(document.referrer);
+            var destino = new URL(enlace.href);
+            if (anterior.origin === destino.origin && anterior.pathname === destino.pathname) {
+                evento.preventDefault();
+                window.history.back();
+            }
         });
     });
 

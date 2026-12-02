@@ -22,15 +22,18 @@
     <title><c:out value="${titulo}"/> · Sistema Judicial Integral</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <%-- ?v= : se sube al cambiar el archivo para que el navegador no use el viejo guardado en caché --%>
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=2'/>">
-    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/acceso.css?v=1'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/estilos.css?v=7'/>">
+    <link rel="stylesheet" href="<c:url value='/recursos/nucleo/css/acceso.css?v=4'/>">
+    <%-- Colores elegidos por el administrador general (/admin/apariencia): pisan los de estilos.css --%>
+    <c:if test="${not empty apariencia}"><style>${apariencia.cssVariables}</style></c:if>
 </head>
 <body class="sij-body">
 <div class="sij-acceso">
     <%-- Panel institucional --%>
     <aside class="sij-acceso-panel">
         <div class="sij-acceso-centro">
-            <div class="sij-acceso-emblema">Reservado para<br>emblema oficial</div>
+            <%-- Emblema del inicio de sesión (WEB-INF/tags/nucleo/emblema.tag): lo cambia el administrador general en Apariencia --%>
+            <div class="sij-acceso-emblema"><n:emblema donde="login"/></div>
             <div class="sij-acceso-siglas">PJEM</div>
             <div class="sij-acceso-linea"></div>
             <div class="sij-acceso-institucion">Poder Judicial del Estado de Morelos</div>
@@ -50,6 +53,6 @@
     </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<c:url value='/recursos/nucleo/js/comun.js?v=2'/>"></script>
+<script src="<c:url value='/recursos/nucleo/js/comun.js?v=3'/>"></script>
 </body>
 </html>
