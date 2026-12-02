@@ -9,7 +9,7 @@ import mx.edu.utez.sij.copias.sesion.UsuarioCopias;
 import java.io.IOException;
 
 /**
- * Revisa el permiso dentro del módulo de Copias Certificadas y valida que la cuenta en sesión
+ * Revisa el permiso dentro de Copias Certificadas (sección de Oficialía de Partes) y valida que la cuenta en sesión
  * pertenezca a {@code user_Ofc} (FK requerida por las tablas {@code *_Cop}).
  *
  * Si el usuario pertenece a otra tabla ({@code user_Per}, {@code user_Aud}, {@code user_Seg}) o no tiene
@@ -18,9 +18,9 @@ import java.io.IOException;
 public class AccesoTemporal {
 
     public static final String MENSAJE_TABLA_NO_PERMITIDA =
-            "Solo usuarios registrados en Oficialía de Partes (user_Ofc) pueden operar el módulo de Copias Certificadas.";
+            "Solo usuarios registrados en Oficialía de Partes (user_Ofc) pueden operar Copias Certificadas.";
     public static final String MENSAJE_SIN_PERMISO =
-            "Su cuenta no tiene un rol autorizado para operar el módulo de Copias Certificadas.";
+            "Su cuenta no tiene un rol autorizado para operar Copias Certificadas.";
 
     private final SesionCopias sesion;
 
@@ -29,8 +29,8 @@ public class AccesoTemporal {
     }
 
     /**
-     * Exige que el usuario pueda operar Copias Certificadas ({@code COPIAS_PERSONAL}/{@code OFICIALIA_PERSONAL}
-     * o {@code COPIAS_ADMIN}/{@code OFICIALIA_ADMIN}/{@code SISTEMA_ADMIN} perteneciente a {@code user_Ofc}).
+     * Exige que el usuario pueda operar Copias Certificadas ({@code OFICIALIA_PERSONAL},
+     * {@code OFICIALIA_ADMIN} o {@code SISTEMA_ADMIN}, con su cuenta en {@code user_Ofc}).
      */
     public UsuarioCopias exigirAcceso(HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (sesion.esTablaNoPermitida(request)) {

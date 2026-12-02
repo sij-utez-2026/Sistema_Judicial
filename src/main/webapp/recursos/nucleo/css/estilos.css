@@ -192,7 +192,7 @@ body.sij-body {
     padding: 0 1.5rem 1.25rem;
 }
 
-/* Layout público (portal de Copias y páginas de error): sin menú lateral */
+/* Layout público (páginas de error): sin menú lateral */
 .sij-topbar-publico {
     background: var(--sij-primario);
     color: var(--sij-sobre-primario, #fff);
@@ -488,15 +488,4 @@ a.sij-tarjeta:focus-visible {
     max-height: 120px;
     max-width: 90%;
     object-fit: contain;
-}
-
-/* Opción dentro de una tarjeta que ya es enlace completo (Copias Certificadas en la tarjeta de Oficialía) */
-.sij-subopcion {
-    z-index: 2;
-}
-
-/* Tarjeta con stretched-link: mismo efecto al pasar el mouse que a.sij-tarjeta */
-.sij-tarjeta:has(.stretched-link):hover,
-.sij-tarjeta:has(.stretched-link:focus-visible) {
-    border-color: var(--sij-acento);
 }

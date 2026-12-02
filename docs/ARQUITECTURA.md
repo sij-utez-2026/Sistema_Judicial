@@ -37,13 +37,15 @@ Versión 6.0 · 11/11/2026 · Basada en los DFR de los cinco módulos
 
 ## 1. Qué es este proyecto
 
-Un solo sistema judicial con **5 módulos**, uno por equipo, dentro de **un solo proyecto web Jakarta EE (Servlets + JSP) y un solo repositorio de GitHub**. Todos los módulos comparten:
+Un solo sistema judicial con **4 módulos** (Oficialía de Partes, Audiencias, Peritajes y Segunda Instancia) dentro de **un solo proyecto web Jakarta EE (Servlets + JSP) y un solo repositorio de GitHub**. Todos los módulos comparten:
 
 - el mismo inicio de sesión,
 - la misma base de datos,
 - el mismo diseño de pantallas.
 
 Se comunican entre sí por **contratos** (interfaces de Java). Así, al final no hay que "unir" nada.
+
+**Copias Certificadas no es un módulo aparte:** es una sección de Oficialía de Partes. La usa el personal de Oficialía con el menú de Oficialía; su código sigue en su propia carpeta (`copias/`, URLs `/copias/...`) y lo mantiene el Equipo 5.
 
 | Documento | Para qué |
 | :---- | :---- |
@@ -66,10 +68,10 @@ Se comunican entre sí por **contratos** (interfaces de Java). Así, al final no
 | Equipo 2 | Audiencias | SGCA – Sistema de Gestión y Control de Audiencias | Hernández Bautista Jimena | `audiencias` / `aud_` |
 | Equipo 3 | Peritajes | SGPJ – Sistema para Gestión de Peritajes Judiciales | Contreras Carbajal Marco Antonio | `peritajes` / `per_` |
 | Equipo 4 | Segunda Instancia | SSI – Sistema de Gestión de Tocas de Segunda Instancia | Modesto Cruz Bastián Azael | `segunda` / `sin_` |
-| Equipo 5 | Copias Certificadas | SGCC – Sistema de Gestión de Copias Certificadas | Sánchez Muñoz Emilio | `copias` / `cop_` |
+| Equipo 5 | Copias Certificadas (**sección de Oficialía de Partes**, no es módulo) | SGCC – Sistema de Gestión de Copias Certificadas | Sánchez Muñoz Emilio | `copias` / `cop_` |
 | Integradores | Núcleo común | — | Un representante por equipo + líder general: **Contreras Carbajal Marco Antonio** | `nucleo` / `core_` |
 
-Cliente de los cinco módulos: **Narváez Figueroa José Christian**.
+Cliente de todo el sistema: **Narváez Figueroa José Christian**.
 
 El **prefijo** se usa siempre igual:
 
@@ -86,7 +88,7 @@ El **prefijo** se usa siempre igual:
 
 ## 3. Recorrido de una demanda por el sistema
 
-Así se conectan los cinco DFR. Cada paso dice qué módulo lo hace y con qué requerimiento (RF).
+Así se conectan los cinco DFR (los cuatro módulos y Copias, que es parte de Oficialía). Cada paso dice qué módulo lo hace y con qué requerimiento (RF).
 
 ```mermaid
 flowchart LR
@@ -109,7 +111,7 @@ flowchart LR
         S1["Recibir toca<br/>(RF 5.1)"]
         S2["Ponencias, consulta del<br/>expediente y resolución<br/>(RF 5.2, 6.1, 7.1)"]
     end
-    subgraph COP["5 · Copias Certificadas"]
+    subgraph COP["Oficialía · Copias Certificadas"]
         C1["Solicitud pública o privada,<br/>validación, pago simulado<br/>y entrega (RF 2.1–5.1)"]
     end
 
@@ -138,11 +140,11 @@ flowchart LR
 
 **En cualquier momento**
 
-8. Cualquier persona puede pedir **copias certificadas** en un portal público, sin cuenta:
+8. Cualquier persona puede pedir **copias certificadas** en la ventanilla de **Oficialía de Partes**. No hay portal ciudadano: el personal de Oficialía captura los datos del solicitante en la sección Copias Certificadas:
    - si la demanda es **pública**, pasa directo al pago (simulado);
-   - si es **privada**, el personal del juzgado valida que el solicitante sea parte de la demanda.
+   - si es **privada**, el personal valida con la INE que el solicitante sea parte de la demanda.
 
-   Después el juez o el personal del juzgado registra la entrega física.
+   Después el personal de Oficialía registra la entrega física.
 
 ---
 
@@ -282,11 +284,10 @@ public class PeritoRegistrarServlet extends HttpServlet {
 
 ```mermaid
 flowchart TB
-    PUB["Ciudadanos<br/>(sin cuenta)"]
     U["Personal con cuenta<br/>oficialía, juzgado, abogados,<br/>peritos, magistrados, admins"]
 
     subgraph APP["Aplicación web · Tomcat 11"]
-        SEC["FiltroNucleo<br/>sesión · roles · CSRF · rutas públicas /copias/publico/**"]
+        SEC["FiltroNucleo<br/>sesión · roles · CSRF"]
         subgraph NUC["NÚCLEO (integradores)"]
             N1["usuarios, roles, login,<br/>recuperación y bloqueo"]
             N2["notificaciones + correo"]
@@ -294,19 +295,17 @@ flowchart TB
             N4["archivos"]
             N5["PDF · layout · errores"]
         end
-        M1["oficialia<br/>(catálogos judiciales, expediente)"]
+        M1["oficialia<br/>(catálogos judiciales, expediente,<br/>sección copias/)"]
         M2["audiencias"]
         M3["peritajes"]
         M4["segunda"]
-        M5["copias"]
     end
 
     BD[("MySQL · un esquema<br/>core_ ofi_ aud_ per_ sin_ cop_")]
 
-    PUB -- HTTPS --> SEC
     U -- HTTPS --> SEC
-    SEC --> M1 & M2 & M3 & M4 & M5
-    M1 & M2 & M3 & M4 & M5 --> NUC
+    SEC --> M1 & M2 & M3 & M4
+    M1 & M2 & M3 & M4 --> NUC
     M1 -. "MesaConsultaApi · RecepcionDemandaApi" .-> M2
     M1 -. "SalaConsultaApi · RecepcionTocaApi" .-> M4
     M2 -. "SolicitudPeritajeApi · DictamenConsultaApi" .-> M3
@@ -353,7 +352,7 @@ Los cinco DFR describen su propio login con reglas parecidas pero no iguales. Co
 | Cerrar sesión | Invalida la sesión. El botón "Atrás" no muestra páginas privadas | Audiencias 1.4, Copias 1.2 |
 | Sesión inactiva | **30 minutos** por defecto; **configurable por rol** (`SEGUNDA_MAGISTRADO` = 8 horas) [Propuesta] | Audiencias 1.4; Segunda pide sesión extendida por las ponencias |
 | Primer inicio de sesión | Si la cuenta se creó con contraseña temporal, obliga a cambiarla | Peritajes, Segunda 4.1 |
-| Ciudadanos | **No tienen cuenta**: usan el portal público de Copias | Decisión del grupo |
+| Ciudadanos | **No tienen cuenta ni portal**: piden sus copias en la ventanilla de Oficialía | Decisión del grupo |
 
 En desarrollo el correo está apagado: el enlace de recuperación y la contraseña temporal **se imprimen en la consola** para poder probar.
 
@@ -361,10 +360,13 @@ En desarrollo el correo está apagado: el enlace de recuperación y la contrase�
 
 Un usuario puede tener roles de varios módulos. En el menú solo ve los módulos de sus roles.
 
+Copias Certificadas **no tiene roles propios** (ya no existen `COPIAS_PERSONAL` ni `COPIAS_JUEZ`): la usan `OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL` y el administrador general. `OFICIALIA_REVISOR` no entra a Copias.
+
 | Rol | Módulo | Quién es (según su DFR) |
 | :---- | :---- | :---- |
 | `SISTEMA_ADMIN` | Núcleo / Oficialía | **Administrador Mayor** de Oficialía: configura materias, distritos, juzgados y oficialías, y da de alta a los administradores de cada módulo [Propuesta] |
-| `OFICIALIA_PERSONAL` | Oficialía | Personal de Oficialía de Partes |
+| `OFICIALIA_ADMIN` | Oficialía | Administrador de una oficialía: da de alta a su personal. También opera Copias Certificadas |
+| `OFICIALIA_PERSONAL` | Oficialía | Personal de Oficialía de Partes. También opera Copias Certificadas (captura, valida, cobra y entrega) |
 | `OFICIALIA_REVISOR` | Oficialía | Personal del juzgado / revisor de procedencia |
 | `AUDIENCIAS_ADMIN` | Audiencias | Administrador de audiencias |
 | `AUDIENCIAS_ABOGADO` | Audiencias | Abogado de audiencia (equivalente al juez) |
@@ -373,14 +375,12 @@ Un usuario puede tener roles de varios módulos. En el menú solo ve los módulo
 | `PERITAJES_PERITO` | Peritajes | Perito |
 | `SEGUNDA_ADMIN` | Segunda Instancia | Administrador de salas y magistrados |
 | `SEGUNDA_MAGISTRADO` | Segunda Instancia | Magistrado |
-| `COPIAS_PERSONAL` | Copias | Personal administrativo del juzgado (visto bueno) |
-| `COPIAS_JUEZ` | Copias | Juez / autoridad (registra la entrega) |
 
 ### 7.3 Quién da de alta a quién
 
 | Quién | Crea usuarios con rol | Dónde (según su DFR) |
 | :---- | :---- | :---- |
-| `SISTEMA_ADMIN` | Administradores de cada módulo, `COPIAS_PERSONAL`, `COPIAS_JUEZ` y el primer `OFICIALIA_PERSONAL` de cada oficialía | `/admin/usuarios` (núcleo) |
+| `SISTEMA_ADMIN` | Administradores de cada módulo (incluido `OFICIALIA_ADMIN`) y el primer `OFICIALIA_PERSONAL` de cada oficialía | `/admin/usuarios` (núcleo) |
 | `OFICIALIA_PERSONAL` | `OFICIALIA_PERSONAL` y `OFICIALIA_REVISOR` **solo de su propia oficialía** | Oficialía RF 2.3 |
 | `AUDIENCIAS_ADMIN` | `AUDIENCIAS_ABOGADO` | Audiencias RF 3.1 |
 | `PERITAJES_ADMIN` / `PERITAJES_PERITO_ADMIN` | `PERITAJES_PERITO` | Peritajes RF 3.1 |
@@ -423,7 +423,7 @@ Cada módulo define sus propios límites:
 | Audiencias | Acta firmada | PDF o imagen | 5 MB |
 | Peritajes | Documentos del dictamen | PDF, Word, PNG, JPEG | 25 MB |
 | Segunda Instancia | Apelación y resolución | PDF | [Confirmar] (propuesta: 10 MB) |
-| Copias | Identificación oficial (INE) | JPG, PNG, PDF | [Confirmar] (propuesta: 5 MB) |
+| Oficialía · Copias | Identificación oficial (INE) | JPG, PNG, PDF | 5 MB |
 
 **Para descargar** se usa siempre una ruta del módulo que muestra el archivo. Esa ruta revisa el permiso y luego llama a `archivoService.descargar(id)`. No existe una ruta pública de archivos.
 
@@ -517,7 +517,7 @@ Las **materias, distritos, municipios y juzgados** no están en el núcleo. Son 
 ## 8. Reglas para que los módulos convivan
 
 1. **Paquete:** todo tu código Java va en `mx.edu.utez.sij.<prefijo>`.
-2. **URLs:** todas tus rutas (`@WebServlet`) empiezan con `/<prefijo>/`. Solo Copias tiene rutas públicas, en `/copias/publico/**`. El id va como parámetro (`?id=5`).
+2. **URLs:** todas tus rutas (`@WebServlet`) empiezan con `/<prefijo>/`. No hay rutas públicas de módulos. El id va como parámetro (`?id=5`). Copias usa `/copias/...`, que `FiltroNucleo` trata como rutas de Oficialía.
 3. **Vistas** en `src/main/webapp/WEB-INF/jsp/<prefijo>/` y CSS, JS e imágenes en `src/main/webapp/recursos/<prefijo>/` (sección 16).
 4. **Tablas:** `<pre>_<nombre>`, creadas en tu script `bd/NN_<prefijo>.sql` (sección 11).
 5. **Nunca** uses un DAO, service o clase de `model` de otro módulo. Solo el núcleo y los contratos (`docs/CONTRATOS.md`).
@@ -543,7 +543,7 @@ Un **contrato** es una interfaz de Java en `nucleo/contratos/<modulo>/`. El mód
 | Contrato | Lo implementa | Lo usa | Para qué (RF) |
 | :---- | :---- | :---- | :---- |
 | `CatalogoJudicialApi` | Oficialía | Todos | Materias, distritos y juzgados (Oficialía 2.1, 2.2; Segunda 2.1) |
-| `ExpedienteApi` | Oficialía | Audiencias, Peritajes, Segunda, Copias | Datos de la demanda, partes, tipo público/privado, documentos y cambio de estado |
+| `ExpedienteApi` | Oficialía | Audiencias, Peritajes, Segunda, Copias (sección de Oficialía) | Datos de la demanda, partes, tipo público/privado, documentos y cambio de estado |
 | `MesaConsultaApi` | Audiencias | Oficialía | Mesas activas de una materia con sus abogados (Audiencias 3.3) |
 | `RecepcionDemandaApi` | Audiencias | Oficialía | Enviar la demanda al abogado elegido (Audiencias 4.1; Oficialía 5.1) |
 | `AudienciaConsultaApi` | Audiencias | Segunda | Audiencias, actas y resolución de primera instancia (Segunda 6.1) |
@@ -552,7 +552,7 @@ Un **contrato** es una interfaz de Java en `nucleo/contratos/<modulo>/`. El mód
 | `SalaConsultaApi` | Segunda | Oficialía | Salas activas con su magistrado (Oficialía 5.2) |
 | `RecepcionTocaApi` | Segunda | Oficialía | Crear la toca (Segunda 5.1; Oficialía 4.1, 5.2) |
 
-Copias no ofrece contratos: solo usa los de Oficialía.
+Copias no ofrece contratos: es parte de Oficialía y solo lee sus expedientes.
 
 ---
 
@@ -563,20 +563,19 @@ Todo pasa por **`nucleo/web/FiltroNucleo`** (`@WebFilter("/*")`), que mantienen 
 | Tema | Cómo se hace |
 | :---- | :---- |
 | Inicio de sesión | Servlet `/login` del núcleo. Al entrar se **invalida la sesión anterior y se crea una nueva** (evita que alguien fije la sesión) y se guarda el usuario en la sesión (`usuarioSesion`: id, nombre y roles) [Pendiente del núcleo] |
-| Rutas | En `FiltroNucleo`: públicas solo `/login`, `/recuperar`, `/recursos/**` y `/copias/publico/**`. Sin sesión, todo lo demás redirige a `/login` |
-| Permiso por módulo | En `FiltroNucleo`: a `/<prefijo>/**` solo entra quien tiene un rol de ese módulo (por ejemplo, `/peritajes/**` exige un rol `PERITAJES_*`); si no, 403 [Pendiente del núcleo] |
+| Rutas | En `FiltroNucleo`: públicas solo `/login`, `/recuperar`, `/recuperar/restablecer`, `/apariencia/imagen` y `/recursos/**`. Sin sesión, todo lo demás redirige a `/login` |
+| Permiso por módulo | En `FiltroNucleo`: a `/<prefijo>/**` solo entra el administrador general o quien tiene un rol de ese módulo (por ejemplo, `/peritajes/**` exige un rol `PERITAJES_*`); si no, 403. `/copias/**` cuenta como Oficialía: entran los roles `OFICIALIA_*` (`ModuloSistema.esRutaDelModulo`) |
 | Permiso por pantalla | Al inicio de cada servlet, el núcleo dará un ayudante tipo `if (!Acceso.exigir(request, response, "PERITAJES_ADMIN")) return;` que responde 403 [Propuesta] |
 | Contraseñas | **PBKDF2** con `PBKDF2WithHmacSHA256` de Java, 600 000 iteraciones y *salt* aleatorio de 16 bytes; se guarda como `pbkdf2$iteraciones$salt$hash` en `password_hash`. Se compara con `MessageDigest.isEqual`. Nunca en texto plano, ni SHA-256 simple, ni en logs |
 | Bloqueo | 3 intentos fallidos → 15 minutos (`intentos_fallidos`, `bloqueado_hasta`) |
 | Recuperación | Token aleatorio (`SecureRandom`) guardado como hash, 15 minutos, un solo uso |
-| CSRF | **Ya funciona.** `FiltroNucleo` crea un token por sesión y responde **403** a todo `POST` sin él. Todo `<form method="post">` lleva `<n:csrf/>` (también en el portal público); los `fetch` con `POST` mandan `SIJ.encabezadosCsrf()` |
+| CSRF | **Ya funciona.** `FiltroNucleo` crea un token por sesión y responde **403** a todo `POST` sin él. Todo `<form method="post">` lleva `<n:csrf/>`; los `fetch` con `POST` mandan `SIJ.encabezadosCsrf()` |
 | Encabezados | `FiltroNucleo` ya agrega `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` y `Cache-Control: no-store` (el botón "Atrás" no muestra páginas privadas después de cerrar sesión) |
 | Cookie de sesión | `http-only`, solo por cookie (nunca `;jsessionid=` en la URL) y 30 minutos (`web.xml`). Para `SEGUNDA_MAGISTRADO`, el login usa `session.setMaxInactiveInterval(8 * 60 * 60)` [Propuesta] |
 | Menú por rol | En las JSP con `<c:if>` sobre los roles del usuario en sesión [Pendiente del núcleo]. Ocultar una opción **no** es el permiso: el permiso real está en el filtro y en el servlet |
 | Datos propios | El service filtra por el usuario en sesión: el abogado ve sus expedientes, el perito sus casos, el magistrado sus tocas y Oficialía su adscripción. Si alguien pide algo ajeno (cambiando el `?id=`), ve el mensaje del DFR o la página 404 |
 | Usuario desactivado | No inicia sesión; el núcleo invalida sus sesiones abiertas |
-| Portal público (Copias) | Solo `/copias/publico/**`. Sin datos de otros: con un folio se ve solo el estado del trámite. Los folios llevan una parte aleatoria para que no se puedan adivinar |
-| Datos privados | La INE y el RFC de los solicitantes solo los ve `COPIAS_PERSONAL`. Los expedientes privados nunca se muestran en el portal |
+| Datos privados | La INE y el RFC de los solicitantes de copias solo los ve el personal de Oficialía que opera Copias. El comprobante nunca lleva la INE |
 | XSS | En JSP, `${...}` **no escapa**: todo dato se muestra con `<c:out value="${...}"/>`. Sin escapar solo el HTML ya limpiado con Jsoup (dictamen) |
 | Inyección SQL | **Siempre `PreparedStatement` con `?`**. Nunca concatenar texto del usuario en el SQL. Para ordenar por una columna elegida, usar una lista fija de columnas permitidas |
 | Archivos | `@MultipartConfig(maxFileSize = ...)` en el servlet (si se pasa, `FiltroNucleo` muestra la página 413), validación de tipo y tamaño, nombre aleatorio, guardados fuera de `src/main/webapp/`, descarga solo con permiso |
@@ -611,7 +610,7 @@ Todo pasa por **`nucleo/web/FiltroNucleo`** (`@WebFilter("/*")`), que mantienen 
   | `bd/20_audiencias.sql` | Equipo 2 |
   | `bd/30_peritajes.sql` | Equipo 3 |
   | `bd/40_segunda.sql` | Equipo 4 |
-  | `bd/50_copias.sql` | Equipo 5 |
+  | `bd/50_copias.sql` | Equipo 5 (Copias, sección de Oficialía) |
 
   Cada archivo tiene sus `CREATE TABLE` y al final sus **datos de prueba** (`INSERT`). Así el orden es fijo: primero usuarios del núcleo, luego los catálogos de Oficialía y después los demás módulos.
 - **Cambios a una tabla:** se escribe el `ALTER TABLE` al final del script del módulo con la fecha en un comentario, y se avisa en el PR para que todos lo ejecuten.
@@ -675,7 +674,7 @@ sistema-judicial/
 │   ├── audiencias/            # EQUIPO 2
 │   ├── peritajes/             # EQUIPO 3
 │   ├── segunda/               # EQUIPO 4
-│   └── copias/                # EQUIPO 5
+│   └── copias/                # EQUIPO 5 · Copias Certificadas (sección de Oficialía)
 │       # cada módulo: controller/ service/ dao/ model/ dto/
 │       #              <Modulo>.java (arma sus objetos) · Arranque<Modulo>.java (@WebListener, opcional)
 │
@@ -696,10 +695,10 @@ sistema-judicial/
 │   │   │   ├── audiencias/    # EQUIPO 2
 │   │   │   ├── peritajes/     # EQUIPO 3
 │   │   │   ├── segunda/       # EQUIPO 4
-│   │   │   └── copias/        # EQUIPO 5
+│   │   │   └── copias/        # EQUIPO 5 · usa el menú de Oficialía (modulo="oficialia")
 │   │   └── tags/
 │   │       ├── layout.tag             # INTEGRADORES: plantilla con menú
-│   │       ├── layout-publico.tag     # INTEGRADORES: plantilla del portal de Copias y errores
+│   │       ├── layout-publico.tag     # INTEGRADORES: plantilla sin menú (páginas de error)
 │   │       ├── nucleo/                # INTEGRADORES: mensajes, error, paginación, estado, confirmar, archivo...
 │   │       └── <prefijo>/             # (opcional) componentes propios de cada equipo
 │   └── recursos/
@@ -750,14 +749,14 @@ Resumen del modelo de ramas:
 
 ```text
 main  ←  develop  ←  equipo-N  ←  equipo-N/<tarea>
-(entrega)  (los 5 módulos)  (cada equipo)  (cada integrante)
+(entrega)  (los 4 módulos)  (cada equipo)  (cada integrante)
 ```
 
 ---
 
 ## 14. Sprint 0 (integradores)
 
-1. Proyecto Maven `war` con las dependencias de la sección 4 y los paquetes de los 5 módulos.
+1. Proyecto Maven `war` con las dependencias de la sección 4 y los paquetes de los 4 módulos (más `copias/`, sección de Oficialía).
 2. Núcleo funcionando:
    - login con PBKDF2,
    - recuperación y cambio de contraseña,
@@ -815,7 +814,7 @@ Son puntos donde dos o más DFR no coinciden o les falta algo para conectarse. C
 | 14 | Reasignar tocas | Segunda 4.5: hay que reasignar tocas antes de desactivar a un magistrado. Segunda RN 7: la asignación es exclusiva de Oficialía | Segunda permite reasignar la sala de una toca solo para ese caso, o Oficialía la reasigna. Lo decide el Equipo 4 | 1, 4 |
 | 15 | Estado de la demanda | Oficialía usa "En Trámite", "Programada para Audiencia", "Resuelta" y "En Segunda Instancia", pero esos cambios ocurren en otros módulos | Audiencias avisa con `ExpedienteApi.cambiarEstado(...)`: En Trámite al recibirla, Resuelta al registrar la resolución. Confirmar si se necesita "Programada para Audiencia" y qué estado queda tras la resolución de segunda instancia | 1, 2, 4 |
 | 16 | Avisos a las partes | Segunda 7.1: "se envía notificación por correo a las partes". Las partes no tienen cuenta ni correo capturado | Quitarlo de 7.1 (las notificaciones a las partes están pospuestas en Audiencias y en Segunda 2.6), o capturar el correo de las partes en Oficialía | 1, 4 |
-| 17 | Tarifa de copias | Copias habla de "tarifa vigente" y de un panel de tarifas, pero no hay RF | Agregar un RF "Configurar tarifa" (`COPIAS_PERSONAL` o `SISTEMA_ADMIN`) o fijar un precio único inicial | 5 |
+| 17 | Tarifa de copias | Copias habla de "tarifa vigente" y de un panel de tarifas, pero no hay RF | Agregar un RF "Configurar tarifa" (`OFICIALIA_ADMIN` o `SISTEMA_ADMIN`) o fijar un precio único inicial | 5 |
 | 18 | ¿El personal de Copias es de un juzgado? | Copias no dice si el personal valida solicitudes de cualquier juzgado o solo del suyo | Confirmar con el cliente. Si es por juzgado, Copias guarda la adscripción como Oficialía | 5 |
 
 ---
@@ -873,7 +872,7 @@ public class PeritoListarServlet extends HttpServlet {
 
 ### 16.4 La plantilla común (`WEB-INF/tags/layout.tag`)
 
-Toda pantalla con sesión usa esta plantilla, **ya hecha** en el repositorio. Da a los cinco módulos el mismo diseño:
+Toda pantalla con sesión usa esta plantilla, **ya hecha** en el repositorio. Da a los cuatro módulos (y a Copias, dentro de Oficialía) el mismo diseño:
 
 ```text
 ┌──────────────────┬───────────────────────────────────────────────────────┐
@@ -901,7 +900,7 @@ En pantallas chicas el menú lateral se oculta y se abre con el botón ☰.
 | Atributo | Obligatorio | Para qué |
 | :---- | :---- | :---- |
 | `titulo` | Sí | Texto de la pestaña del navegador |
-| `modulo` | En las pantallas de un módulo | Prefijo (`oficialia`, `audiencias`, `peritajes`, `segunda`, `copias`). Muestra el nombre del módulo y su menú |
+| `modulo` | En las pantallas de un módulo | Prefijo (`oficialia`, `audiencias`, `peritajes`, `segunda`). Muestra el nombre del módulo y su menú. Las pantallas de Copias usan `oficialia` |
 | `seccion` | No | Opción del menú que se marca como activa (la `clave` de `<n:menu-item>`) |
 | `estilos` | No | `<link>` al CSS propio de la pantalla |
 | `scripts` | No | `<script>` propios de la pantalla (se cargan después de Bootstrap y `comun.js`) |
@@ -915,7 +914,7 @@ Lo que la plantilla ya trae, para que ningún módulo lo repita:
 
 Los datos que necesita (módulos, fecha, usuario y token CSRF) los pone `nucleo/web/FiltroNucleo` en todas las peticiones. Los nombres de los módulos están en `nucleo/web/ModuloSistema`.
 
-`layout-publico.tag` es igual pero sin menú ni usuario. Lo usan el portal de Copias (`/copias/publico/**`) y las páginas de error.
+`layout-publico.tag` es igual pero sin menú ni usuario. Lo usan las páginas de error.
 
 **Menú del módulo (`WEB-INF/jsp/<prefijo>/menu.jsp`).** Cada equipo mantiene el suyo. La plantilla lo incluye cuando la pantalla usa `modulo="<prefijo>"`:
 

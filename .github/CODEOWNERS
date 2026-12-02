@@ -58,6 +58,7 @@
 /bd/40_segunda.sql                                   @sij-utez-2026/equipo-4
 /docs/modulos/segunda*                               @sij-utez-2026/equipo-4
 
+# Copias Certificadas: sección de Oficialía de Partes (no es módulo), la mantiene el Equipo 5
 /src/main/java/mx/edu/utez/sij/copias/               @sij-utez-2026/equipo-5
 /src/main/webapp/WEB-INF/jsp/copias/                 @sij-utez-2026/equipo-5
 /src/main/webapp/recursos/copias/                    @sij-utez-2026/equipo-5

@@ -7,8 +7,9 @@
     </t:layout>
 
   titulo  : texto de la pestaña del navegador (obligatorio).
-  modulo  : prefijo del módulo (oficialia, audiencias, peritajes, segunda, copias). Muestra su menú,
+  modulo  : prefijo del módulo (oficialia, audiencias, peritajes, segunda). Muestra su menú,
             que está en src/main/webapp/WEB-INF/jsp/<modulo>/menu.jsp. Vacío = páginas del núcleo.
+            Las pantallas de Copias Certificadas usan modulo="oficialia" (es una sección de Oficialía).
   seccion : opción del menú del módulo que se marca como activa (la "clave" de <n:menu-item>).
   estilos / scripts : CSS y JS propios de la pantalla. Si se usan, el contenido va dentro de <jsp:body>.
 --%>
@@ -75,7 +76,7 @@
 
             <div class="sij-etiqueta-menu">Sistema</div>
             <nav class="nav flex-column sij-menu" aria-label="Menú del sistema">
-                <%-- Solo el administrador general tiene la página con los cinco módulos; los demás van directo al suyo --%>
+                <%-- Solo el administrador general tiene la página con los cuatro módulos; los demás van directo al suyo --%>
                 <c:if test="${usuarioSesion.administradorGeneral}">
                     <n:menu-item clave="inicio-sistema" url="/" texto="Inicio del sistema" icono="inicio"/>
                     <n:menu-item clave="usuarios" url="/admin/usuarios" texto="Usuarios del sistema" icono="personas"/>

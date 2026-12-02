@@ -54,7 +54,7 @@ El dictamen lo consultan Audiencias (RF 6.3) y Segunda Instancia (RF 6.1); se re
 | `PERITAJES_PERITO` | Solo sus propios casos y dictámenes |
 | `SISTEMA_ADMIN` (administrador general, del núcleo) | Lo mismo que `PERITAJES_ADMIN`, **menos ver dictámenes** (no entra a "Mis peritajes" ni al expediente). Entra también a los otros cuatro módulos |
 
-Todos entran por el **inicio de sesión único del núcleo** (`/login`). El administrador general ve la página con los cinco módulos; los demás van directo a su módulo y no ven los otros.
+Todos entran por el **inicio de sesión único del núcleo** (`/login`). El administrador general ve la página con los cuatro módulos; los demás van directo a su módulo y no ven los otros.
 
 Los peritos no pertenecen a ningún juzgado (lo confirma Audiencias 2.4 y 6.1).
 
@@ -229,7 +229,7 @@ Los hace el **núcleo** para todo el sistema (propuesta del Equipo 3 a los integ
 
 - `/login`: correo y contraseña contra la tabla `Login`; luego busca al usuario en `user_Ofc`, `user_Aud`, `user_Per` y `user_Seg` para saber su rol y si está activo. Mensajes de `ARQUITECTURA.md` 7.1: "Credenciales incorrectas", "Cuenta inactiva" y "Cuenta bloqueada temporalmente".
 - 3 intentos fallidos bloquean la cuenta 15 minutos (`Login.intentos_fallidos`, `Login.bloqueado_hasta`).
-- Al entrar: el administrador general va a `/` (los cinco módulos); los demás, directo a su módulo según el inicio de su rol (`PERITAJES_*` → `/peritajes`).
+- Al entrar: el administrador general va a `/` (los cuatro módulos); los demás, directo a su módulo según el inicio de su rol (`PERITAJES_*` → `/peritajes`).
 - `FiltroNucleo`: sin sesión manda a `/login`; a `/<modulo>/**` solo entran el administrador general y los roles de ese módulo (403 si no). En cada petición vuelve a leer al usuario: si lo dieron de baja, pierde la sesión.
 - `/cuenta/password`: cambio de contraseña con la sesión iniciada (actual, nueva y confirmación). Se cambia en la tabla `user_*` del usuario y el trigger la copia a `Login`.
 - `/recuperar`: pantalla "Recupere su acceso". Siempre muestra el mismo aviso "Solicitud recibida", exista o no la cuenta.
@@ -381,7 +381,7 @@ src/main/java/mx/edu/utez/sij/nucleo/bd/       ConexionBD (quita espacios al fin
 - Que los integradores y los otros equipos acepten los cambios al script (`peritajes-bd-script-corregido.sql`, versión 3).
 - Inicio de sesión único (propuesta al núcleo). Para que funcione en todos los módulos:
   - cada equipo guarda las contraseñas con `Contrasena.cifrar(...)` del núcleo;
-  - los roles de la tabla `Rol` empiezan con el nombre de su módulo (`OFICIALIA_`, `AUDIENCIAS_`, `PERITAJES_`, `SEGUNDA_`, `COPIAS_`);
+  - los roles de la tabla `Rol` empiezan con el nombre de su módulo (`OFICIALIA_`, `AUDIENCIAS_`, `PERITAJES_`, `SEGUNDA_`; Copias usa los de Oficialía);
   - el administrador general (`SISTEMA_ADMIN`) vive en `user_Ofc`;
   - con este cambio, las pantallas de **todos** los módulos piden iniciar sesión.
 - Recuperación de contraseña por correo: hecha (propuesta al núcleo, 6.8). Falta que los integradores la acepten, junto con la dependencia de Jakarta Mail en el `pom.xml`.

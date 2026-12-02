@@ -16,15 +16,18 @@ class RolSistemaTest {
     @Test
     void cadaRolVaEnLaTablaDeSuModulo() {
         assertEquals("user_Ofc", RolSistema.SISTEMA_ADMIN.getTabla());
-        assertEquals("user_Ofc", RolSistema.COPIAS_JUEZ.getTabla());       // Copias vive en Oficialía
+        assertEquals("user_Ofc", RolSistema.OFICIALIA_ADMIN.getTabla());
         assertEquals("user_Aud", RolSistema.AUDIENCIAS_ABOGADO.getTabla());
         assertEquals("user_Per", RolSistema.PERITAJES_PERITO.getTabla());
         assertEquals("user_Seg", RolSistema.SEGUNDA_MAGISTRADO.getTabla());
     }
 
     @Test
-    void copiasApareceDentroDeOficialia() {
-        assertTrue(RolSistema.COPIAS_PERSONAL.getGrupo().startsWith("Oficialía de Partes"));
+    void copiasNoTieneRolesPropios() {
+        // Copias Certificadas es una sección de Oficialía: la usan OFICIALIA_ADMIN y OFICIALIA_PERSONAL
+        assertNull(RolSistema.deTexto("COPIAS_PERSONAL"));
+        assertNull(RolSistema.deTexto("COPIAS_JUEZ"));
+        assertEquals(3, RolSistema.agrupados("user_Ofc").get("Oficialía de Partes").size());
     }
 
     @Test
@@ -32,7 +35,7 @@ class RolSistemaTest {
         Map<String, List<RolSistema>> peritajes = RolSistema.agrupados("user_Per");
         assertEquals(1, peritajes.size());
         assertEquals(3, peritajes.get("Peritajes").size());
-        assertEquals(12, RolSistema.agrupados(null).values().stream().mapToInt(List::size).sum());
+        assertEquals(11, RolSistema.agrupados(null).values().stream().mapToInt(List::size).sum());
     }
 
     @Test

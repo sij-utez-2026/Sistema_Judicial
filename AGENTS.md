@@ -1,6 +1,6 @@
 # Instrucciones para asistentes de IA — Sistema Judicial Integral
 
-Este repositorio es **un solo proyecto web Jakarta EE 11 con Servlets y JSP (MVC, sin Spring)** que corre en **Tomcat 11**, con las pantallas en `src/main/webapp/` y 5 módulos, cada uno de un equipo:
+Este repositorio es **un solo proyecto web Jakarta EE 11 con Servlets y JSP (MVC, sin Spring)** que corre en **Tomcat 11**, con las pantallas en `src/main/webapp/` y 4 módulos. Cada equipo mantiene sus carpetas:
 
 | Equipo | Módulo | Carpeta |
 | :---- | :---- | :---- |
@@ -8,7 +8,7 @@ Este repositorio es **un solo proyecto web Jakarta EE 11 con Servlets y JSP (MVC
 | 2 | Audiencias | `audiencias/` |
 | 3 | Peritajes | `peritajes/` |
 | 4 | Segunda Instancia | `segunda/` |
-| 5 | Copias Certificadas | `copias/` |
+| 5 | Copias Certificadas: **sección de Oficialía de Partes**, no es módulo (usa el menú de Oficialía, `modulo="oficialia"`, y los roles `OFICIALIA_*`) | `copias/` |
 
 Además hay un **núcleo común** que mantienen los integradores:
 - en Java, `nucleo/`: `FiltroNucleo` (seguridad y CSRF), herramientas para servlets, conexión a la base, login, usuarios, notificaciones, bitácora, archivos, PDF y contratos;

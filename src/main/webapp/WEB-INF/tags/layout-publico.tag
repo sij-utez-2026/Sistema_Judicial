@@ -1,9 +1,9 @@
 <%@ tag description="Plantilla pública sin menú (INTEGRADORES)" pageEncoding="UTF-8" %>
 <%--
-  Para páginas sin sesión: portal público de Copias (/copias/publico/**) y páginas de error.
+  Para páginas sin menú lateral: las páginas de error (WEB-INF/jsp/error/).
   Igual que layout.tag pero sin menú lateral ni usuario.
 
-    <t:layout-publico titulo="Consultar folio" subtitulo="Copias Certificadas">
+    <t:layout-publico titulo="Página no encontrada">
         ... contenido ...
     </t:layout-publico>
 --%>

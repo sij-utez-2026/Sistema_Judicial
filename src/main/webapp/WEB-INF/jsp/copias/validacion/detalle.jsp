@@ -8,10 +8,10 @@
   RF 3.1 Visto bueno. Junto a los datos del solicitante se muestran las partes del expediente (ExpedienteApi)
   para compararlas. Las partes no se guardan en Copias. La INE solo se ve aquí.
 --%>
-<t:layout titulo="Validar ${solicitud.folio}" modulo="copias" seccion="validacion">
+<t:layout titulo="Validar ${solicitud.folio}" modulo="oficialia" seccion="copias-validacion">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas><a href="<c:url value='/copias/validacion'/>">Validación de privadas</a> / <c:out value="${solicitud.folio}"/></n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / <a href="<c:url value='/copias/validacion'/>">Validación de privadas</a> / <c:out value="${solicitud.folio}"/></n:migas>
         <n:encabezado titulo="Validar solicitud ${solicitud.folio}"
                       descripcion="Expediente privado ${solicitud.numeroExpediente} · ${solicitud.juzgado}">
             <n:estado valor="${solicitud.estado.texto}" color="${solicitud.estado.color}"/>

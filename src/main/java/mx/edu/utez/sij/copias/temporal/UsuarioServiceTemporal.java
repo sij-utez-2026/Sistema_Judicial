@@ -13,9 +13,8 @@ import java.util.Set;
 /**
  * TEMPORAL: imita UsuarioService del núcleo (core_usuario y core_usuario_rol) en memoria.
  * Copias lo usa para:
- * - que COPIAS_ADMIN dé de alta, desactive y reactive a sus trabajadores;
- * - el "Modo de prueba" (SesionCopias), que deja entrar como cualquiera de estos usuarios,
- *   incluidos los de prueba de Oficialía (OFICIALIA_ADMIN y OFICIALIA_PERSONAL).
+ * - el "Modo de prueba" (SesionCopias), que deja entrar como cualquiera de estos usuarios
+ *   (roles de Oficialía: OFICIALIA_ADMIN y OFICIALIA_PERSONAL). Lo usan las pruebas unitarias.
  * Cuando exista el núcleo se cambian los import y se borra esta clase.
  */
 public class UsuarioServiceTemporal {

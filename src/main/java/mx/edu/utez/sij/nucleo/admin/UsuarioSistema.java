@@ -45,13 +45,13 @@ public class UsuarioSistema {
         return completo.trim();
     }
 
-    // "Perito" en lugar de PERITAJES_PERITO; si el rol no es de los doce, el texto tal cual
+    // "Perito" en lugar de PERITAJES_PERITO; si el rol no es de los once, el texto tal cual
     public String getRolTexto() {
         RolSistema r = RolSistema.deTexto(rol);
         return r == null ? rol : r.getTexto();
     }
 
-    // "Peritajes", "Oficialía de Partes · Copias Certificadas"...
+    // "Peritajes", "Oficialía de Partes"...
     public String getModuloTexto() {
         RolSistema r = RolSistema.deTexto(rol);
         return r == null ? "" : r.getGrupo();
