@@ -142,6 +142,64 @@ public class MisAudienciasService {
         }
     }
 
+    public void iniciarAudiencia(
+            int idAudiencia,
+            int idAbogado)
+            throws SQLException {
+
+        validarAbogado(idAbogado);
+
+        if (idAudiencia <= 0) {
+            throw new IllegalArgumentException(
+                    "La audiencia no es válida."
+            );
+        }
+
+        try (Connection con = ConexionBD.obtener()) {
+
+            con.setAutoCommit(false);
+
+            try {
+                if (!misAudienciasDAO.bloquearAbogado(con, idAbogado)) {
+                    throw new IllegalArgumentException(
+                            "El abogado no existe o no está activo."
+                    );
+                }
+
+                if (misAudienciasDAO.tieneAudienciaEnProceso(con, idAbogado)) {
+                    throw new IllegalArgumentException(
+                            "Ya tienes una audiencia en proceso."
+                    );
+                }
+
+                LocalDateTime ahora = LocalDateTime.now(
+                        ZoneId.of("America/Mexico_City")
+                );
+
+                if (!misAudienciasDAO.iniciarAudiencia(
+                        con, idAudiencia, idAbogado, ahora)) {
+                    throw new IllegalArgumentException(
+                            "La audiencia no está disponible para iniciar o aún no llega su horario."
+                    );
+                }
+
+                bitacoraService.registrar(
+                        con,
+                        idAbogado,
+                        "Inicio de audiencia",
+                        "EDICION",
+                        "Audiencia #" + idAudiencia
+                );
+
+                con.commit();
+
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            }
+        }
+    }
+
     public long contarTotal(
             List<AudienciaRecibida> audiencias) {
 
@@ -180,6 +238,124 @@ public class MisAudienciasService {
             throw new IllegalArgumentException(
                     "La fecha y hora deben ser posteriores a las actuales."
             );
+        }
+    }
+
+    public int reprogramarAudiencia(
+            int idAudiencia,
+            int idAbogado,
+            LocalDateTime nuevaFechaHora)
+            throws SQLException {
+
+        validarAbogado(idAbogado);
+
+        if (idAudiencia <= 0) {
+
+            throw new IllegalArgumentException(
+                    "La audiencia no es válida."
+            );
+        }
+
+        if (nuevaFechaHora == null) {
+
+            throw new IllegalArgumentException(
+                    "La nueva fecha y hora son obligatorias."
+            );
+        }
+
+        validarFechaHora(nuevaFechaHora);
+
+        try (Connection con = ConexionBD.obtener()) {
+
+            con.setAutoCommit(false);
+
+            try {
+
+                if (!misAudienciasDAO.bloquearAbogado(
+                        con,
+                        idAbogado)) {
+
+                    throw new IllegalArgumentException(
+                            "El abogado no existe o no está activo."
+                    );
+                }
+
+                String folio =
+                        misAudienciasDAO.obtenerFolioReprogramable(
+                                con,
+                                idAudiencia,
+                                idAbogado
+                        );
+
+                if (folio == null) {
+
+                    throw new IllegalArgumentException(
+                            "La audiencia no está disponible para reprogramar."
+                    );
+                }
+
+                if (misAudienciasDAO.existeEmpalme(
+                        con,
+                        idAbogado,
+                        nuevaFechaHora,
+                        idAudiencia)) {
+
+                    throw new IllegalArgumentException(
+                            "Ya tienes una audiencia en ese horario."
+                    );
+                }
+
+                validarFechaHora(nuevaFechaHora);
+
+                boolean actualizada =
+                        misAudienciasDAO.marcarComoReprogramada(
+                                con,
+                                idAudiencia,
+                                idAbogado
+                        );
+
+                if (!actualizada) {
+
+                    throw new IllegalArgumentException(
+                            "No fue posible actualizar la audiencia anterior."
+                    );
+                }
+
+                int idNuevaAudiencia =
+                        misAudienciasDAO.reprogramarAudiencia(
+                                con,
+                                folio,
+                                nuevaFechaHora,
+                                idAbogado,
+                                idAudiencia
+                        );
+
+                bitacoraService.registrar(
+                        con,
+                        idAbogado,
+                        "Reprogramación de audiencia",
+                        "EDICION",
+                        "Audiencia #" + idAudiencia
+                );
+
+                bitacoraService.registrar(
+                        con,
+                        idAbogado,
+                        "Registro de audiencia reprogramada",
+                        "CREACION",
+                        "Audiencia #" + idNuevaAudiencia
+                );
+
+                con.commit();
+
+                return idNuevaAudiencia;
+
+            } catch (SQLException | RuntimeException e) {
+
+                con.rollback();
+
+                throw e;
+            }
         }
     }
 }

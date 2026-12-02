@@ -124,6 +124,20 @@ public class MisAudienciasServlet extends HttpServlet {
 
         String accion = request.getParameter("accion");
 
+        if ("iniciar".equals(accion)) {
+
+            iniciarAudiencia(request, response, idAbogado);
+
+            return;
+        }
+
+        if ("reprogramar".equals(accion)) {
+
+            reprogramarAudiencia(request, response, idAbogado);
+
+            return;
+        }
+
         if (!"programar".equals(accion)) {
 
             response.sendError(
@@ -202,6 +216,67 @@ public class MisAudienciasServlet extends HttpServlet {
 
             throw new ServletException(
                     "Error al programar la audiencia.",
+                    e
+            );
+        }
+    }
+
+    private void iniciarAudiencia(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            int idAbogado)
+            throws ServletException, IOException {
+
+        try {
+
+            String valor =
+                    request.getParameter("idAudiencia");
+
+            int idAudiencia =
+                    Integer.parseInt(valor);
+
+            misAudienciasService.iniciarAudiencia(
+                    idAudiencia,
+                    idAbogado
+            );
+
+            response.sendRedirect(
+                    request.getContextPath()
+                            + "/audiencias/desarrollo?idAudiencia="
+                            + idAudiencia
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            request.setAttribute(
+                    "mensajeErrorInicio",
+                    e instanceof NumberFormatException
+                            ? "La audiencia no es válida."
+                            : e.getMessage()
+            );
+
+            try {
+
+                cargarDatos(request, idAbogado);
+
+                Vistas.mostrar(
+                        request,
+                        response,
+                        "audiencias/misAudiencias"
+                );
+
+            } catch (SQLException ex) {
+
+                throw new ServletException(
+                        "Error al consultar las audiencias.",
+                        ex
+                );
+            }
+
+        } catch (SQLException e) {
+
+            throw new ServletException(
+                    "Error al iniciar la audiencia.",
                     e
             );
         }
@@ -302,5 +377,111 @@ public class MisAudienciasServlet extends HttpServlet {
                         "SUSPENDIDA_POR_INASISTENCIA"
                 )
         );
+    }
+
+    private void reprogramarAudiencia(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            int idAbogado)
+            throws ServletException, IOException {
+
+        try {
+
+            String valorId =
+                    request.getParameter("idAudiencia");
+
+            String fecha =
+                    request.getParameter("fecha");
+
+            String hora =
+                    request.getParameter("hora");
+
+            if (valorId == null || valorId.isBlank()) {
+
+                throw new IllegalArgumentException(
+                        "La audiencia es obligatoria."
+                );
+            }
+
+            int idAudiencia =
+                    Integer.parseInt(valorId);
+
+            if (idAudiencia <= 0) {
+
+                throw new IllegalArgumentException(
+                        "La audiencia no es válida."
+                );
+            }
+
+            if (fecha == null || fecha.isBlank() ||
+                    hora == null || hora.isBlank()) {
+
+                throw new IllegalArgumentException(
+                        "La nueva fecha y hora son obligatorias."
+                );
+            }
+
+            LocalDate fechaAudiencia =
+                    LocalDate.parse(fecha);
+
+            LocalTime horaAudiencia =
+                    LocalTime.parse(hora);
+
+            LocalDateTime nuevaFechaHora =
+                    LocalDateTime.of(
+                            fechaAudiencia,
+                            horaAudiencia
+                    );
+
+            misAudienciasService.reprogramarAudiencia(
+                    idAudiencia,
+                    idAbogado,
+                    nuevaFechaHora
+            );
+
+            request.getSession().setAttribute(
+                    "mensajeProgramacion",
+                    "La audiencia se reprogramó correctamente."
+            );
+
+            response.sendRedirect(
+                    request.getContextPath()
+                            + "/audiencias/mis-audiencias"
+            );
+
+        } catch (NumberFormatException e) {
+
+            mostrarError(
+                    request,
+                    response,
+                    idAbogado,
+                    "La audiencia no es válida."
+            );
+
+        } catch (DateTimeParseException e) {
+
+            mostrarError(
+                    request,
+                    response,
+                    idAbogado,
+                    "La fecha o la hora no tienen un formato válido."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            mostrarError(
+                    request,
+                    response,
+                    idAbogado,
+                    e.getMessage()
+            );
+
+        } catch (SQLException e) {
+
+            throw new ServletException(
+                    "Error al reprogramar la audiencia.",
+                    e
+            );
+        }
     }
 }

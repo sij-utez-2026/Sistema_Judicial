@@ -1,3 +1,4 @@
+
 package mx.edu.utez.sij.audiencias.dao;
 
 import mx.edu.utez.sij.audiencias.model.AudienciaRecibida;
@@ -16,7 +17,11 @@ public class MisAudienciasDAO {
 
     private static final String CONSULTA = """
             SELECT
-                a.id_audiencia,
+                CASE
+                    WHEN a.estado_audiencia = 'CELEBRADA'
+                        THEN NULL
+                    ELSE a.id_audiencia
+                END AS id_audiencia,
                 d.folio,
                 e.num_expediente,
                 ma.nombre AS materia,
@@ -40,11 +45,17 @@ public class MisAudienciasDAO {
                 ) AS demandado,
                 d.descripcion,
                 d.fecha_recepcion,
-                a.fecha_hora_inicio,
-                COALESCE(
-                    a.estado_audiencia,
-                    'PENDIENTE'
-                ) AS estado
+                CASE
+                    WHEN a.estado_audiencia = 'CELEBRADA'
+                        THEN NULL
+                    ELSE a.fecha_hora_inicio
+                END AS fecha_hora_inicio,
+                CASE
+                    WHEN a.id_audiencia IS NULL
+                        OR a.estado_audiencia = 'CELEBRADA'
+                        THEN 'PENDIENTE'
+                    ELSE a.estado_audiencia
+                END AS estado
 
             FROM expediente_Ofc e
 
@@ -83,8 +94,11 @@ public class MisAudienciasDAO {
 
                 AND e.estado = 'ACTIVA'
 
+                AND m.estado = 'ACTIVO'
+
                 AND (
                     a.id_audiencia IS NULL
+                    OR a.estado_audiencia = 'CELEBRADA'
                     OR (
                         a.id_abogado_audiencia = ?
                         AND a.estado_audiencia IN (
@@ -212,6 +226,14 @@ public class MisAudienciasDAO {
                         SELECT 1
                         FROM audiencia_Aud a
                         WHERE a.folio = e.folio
+
+                            AND a.id_audiencia = (
+                                SELECT MAX(a2.id_audiencia)
+                                FROM audiencia_Aud a2
+                                WHERE a2.folio = e.folio
+                            )
+
+                            AND a.estado_audiencia <> 'CELEBRADA'
                     )
 
                 FOR UPDATE
@@ -241,27 +263,44 @@ public class MisAudienciasDAO {
             LocalDateTime fechaHoraInicio)
             throws SQLException {
 
+        return existeEmpalme(
+                con,
+                idAbogado,
+                fechaHoraInicio,
+                0
+        );
+    }
+
+    public boolean existeEmpalme(
+            Connection con,
+            int idAbogado,
+            LocalDateTime fechaHoraInicio,
+            int idAudienciaExcluir)
+            throws SQLException {
+
         String sql = """
-                SELECT 1
-                FROM audiencia_Aud
+            SELECT 1
+            FROM audiencia_Aud
 
-                WHERE id_abogado_audiencia = ?
+            WHERE id_abogado_audiencia = ?
 
-                    AND estado_audiencia IN (
-                        'PROGRAMADA',
-                        'EN_PROCESO'
-                    )
+                AND id_audiencia <> ?
 
-                    AND fecha_hora_inicio < ?
+                AND estado_audiencia IN (
+                    'PROGRAMADA',
+                    'EN_PROCESO'
+                )
 
-                    AND DATE_ADD(
-                        fecha_hora_inicio,
-                        INTERVAL 1 HOUR
-                    ) > ?
+                AND fecha_hora_inicio < ?
 
-                LIMIT 1
-                FOR UPDATE
-                """;
+                AND DATE_ADD(
+                    fecha_hora_inicio,
+                    INTERVAL 1 HOUR
+                ) > ?
+
+            LIMIT 1
+            FOR UPDATE
+            """;
 
         LocalDateTime fechaHoraFin =
                 fechaHoraInicio.plusHours(1);
@@ -270,8 +309,9 @@ public class MisAudienciasDAO {
                      con.prepareStatement(sql)) {
 
             ps.setInt(1, idAbogado);
-            ps.setObject(2, fechaHoraFin);
-            ps.setObject(3, fechaHoraInicio);
+            ps.setInt(2, idAudienciaExcluir);
+            ps.setObject(3, fechaHoraFin);
+            ps.setObject(4, fechaHoraInicio);
 
             try (ResultSet rs = ps.executeQuery()) {
 
@@ -327,6 +367,211 @@ public class MisAudienciasDAO {
 
         throw new SQLException(
                 "No se obtuvo el identificador de la audiencia."
+        );
+    }
+
+    public boolean iniciarAudiencia(
+            Connection con,
+            int idAudiencia,
+            int idAbogado,
+            LocalDateTime fechaHoraInicioReal)
+            throws SQLException {
+
+        String sql = """
+                UPDATE audiencia_Aud a
+
+                INNER JOIN expediente_Ofc e
+                    ON a.folio = e.folio
+
+                INNER JOIN mesa_audiencia_Aud m
+                    ON e.id_mesa = m.id_mesa
+
+                SET a.estado_audiencia = 'EN_PROCESO',
+                    a.fecha_hora_inicio_real = ?
+
+                WHERE a.id_audiencia = ?
+                    AND a.id_abogado_audiencia = ?
+                    AND m.id_abogado_asignado = ?
+                    AND a.estado_audiencia = 'PROGRAMADA'
+                    AND e.estado = 'ACTIVA'
+                    AND m.estado = 'ACTIVO'
+                    AND a.fecha_hora_inicio <= ?
+                """;
+
+        try (PreparedStatement ps =
+                     con.prepareStatement(sql)) {
+
+            ps.setObject(1, fechaHoraInicioReal);
+            ps.setInt(2, idAudiencia);
+            ps.setInt(3, idAbogado);
+            ps.setInt(4, idAbogado);
+            ps.setObject(5, fechaHoraInicioReal);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean tieneAudienciaEnProceso(
+            Connection con,
+            int idAbogado)
+            throws SQLException {
+
+        String sql = """
+                SELECT 1
+                FROM audiencia_Aud
+
+                WHERE id_abogado_audiencia = ?
+                    AND estado_audiencia = 'EN_PROCESO'
+
+                LIMIT 1
+                FOR UPDATE
+                """;
+
+        try (PreparedStatement ps =
+                     con.prepareStatement(sql)) {
+
+            ps.setInt(1, idAbogado);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                return rs.next();
+            }
+        }
+    }
+
+    public String obtenerFolioReprogramable(
+            Connection con,
+            int idAudiencia,
+            int idAbogado)
+            throws SQLException {
+
+        String sql = """
+            SELECT a.folio
+            FROM audiencia_Aud a
+
+            INNER JOIN expediente_Ofc e
+                ON a.folio = e.folio
+
+            INNER JOIN mesa_audiencia_Aud m
+                ON e.id_mesa = m.id_mesa
+
+            WHERE a.id_audiencia = ?
+                AND a.id_abogado_audiencia = ?
+                AND m.id_abogado_asignado = ?
+                AND a.estado_audiencia IN (
+                    'PROGRAMADA',
+                    'SUSPENDIDA_POR_INASISTENCIA'
+                )
+                AND e.estado = 'ACTIVA'
+                AND m.estado = 'ACTIVO'
+
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM audiencia_Aud a2
+                    WHERE a2.folio = a.folio
+                        AND a2.id_audiencia >
+                            a.id_audiencia
+                )
+
+            FOR UPDATE
+            """;
+
+        try (PreparedStatement ps =
+                     con.prepareStatement(sql)) {
+
+            ps.setInt(1, idAudiencia);
+            ps.setInt(2, idAbogado);
+            ps.setInt(3, idAbogado);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    return rs.getString("folio");
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public boolean marcarComoReprogramada(
+            Connection con,
+            int idAudiencia,
+            int idAbogado)
+            throws SQLException {
+
+        String sql = """
+            UPDATE audiencia_Aud
+
+            SET estado_audiencia = 'REPROGRAMADA'
+
+            WHERE id_audiencia = ?
+                AND id_abogado_audiencia = ?
+                AND estado_audiencia IN (
+                    'PROGRAMADA',
+                    'SUSPENDIDA_POR_INASISTENCIA'
+                )
+            """;
+
+        try (PreparedStatement ps =
+                     con.prepareStatement(sql)) {
+
+            ps.setInt(1, idAudiencia);
+            ps.setInt(2, idAbogado);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public int reprogramarAudiencia(
+            Connection con,
+            String folio,
+            LocalDateTime nuevaFechaHora,
+            int idAbogado,
+            int idAudienciaAnterior)
+            throws SQLException {
+
+        String sql = """
+                INSERT INTO audiencia_Aud (
+                    folio,
+                    fecha_hora_inicio,
+                    estado_audiencia,
+                    id_abogado_audiencia,
+                    id_audiencia_anterior
+                )
+                VALUES (?, ?, 'PROGRAMADA', ?, ?)
+                """;
+
+        try (PreparedStatement ps =
+                     con.prepareStatement(
+                             sql,
+                             Statement.RETURN_GENERATED_KEYS
+                     )) {
+
+            ps.setString(1, folio);
+            ps.setObject(2, nuevaFechaHora);
+            ps.setInt(3, idAbogado);
+            ps.setInt(4, idAudienciaAnterior);
+
+            if (ps.executeUpdate() == 0) {
+
+                throw new SQLException(
+                        "No fue posible reprogramar la audiencia."
+                );
+            }
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+
+                if (rs.next()) {
+
+                    return rs.getInt(1);
+                }
+            }
+        }
+
+        throw new SQLException(
+                "No se obtuvo el identificador de la nueva audiencia."
         );
     }
 

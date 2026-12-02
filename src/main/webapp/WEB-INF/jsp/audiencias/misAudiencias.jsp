@@ -50,6 +50,13 @@
       </div>
     </c:if>
 
+    <c:if test="${not empty mensajeErrorInicio}">
+      <div class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <c:out value="${mensajeErrorInicio}"/>
+      </div>
+    </c:if>
+
     <div class="row g-3 mb-4">
 
       <div class="col-md-6 col-xl-3">
@@ -385,18 +392,24 @@
 
                       <c:when test="${audiencia.estado eq 'PROGRAMADA'}">
 
+                        <form method="post"
+                              class="d-inline formIniciarAudiencia"
+                              action="${pageContext.request.contextPath}/audiencias/mis-audiencias">
+                          <n:csrf/>
+                          <input type="hidden" name="accion" value="iniciar">
+                          <input type="hidden" name="idAudiencia"
+                                 value="<c:out value='${audiencia.idAudiencia}'/>">
+                          <button type="submit"
+                                  class="btn btn-sm aud-btn-verde btnIniciar">
+                            <i class="bi bi-play-circle"></i>
+                            Iniciar
+                          </button>
+                        </form>
+
                         <button type="button"
-                                class="btn btn-sm aud-btn-verde btnIniciar"
-                                disabled>
-
-                          <i class="bi bi-play-circle"></i>
-                          Iniciar
-
-                        </button>
-
-                        <button type="button"
-                                class="btn btn-sm btn-outline-secondary btnReprogramar"
-                                disabled>
+                                class="btn btn-sm aud-btn-verde btnReprogramar"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalProgramar">
 
                           <i class="bi bi-calendar-event"></i>
                           Reprogramar
@@ -407,22 +420,21 @@
 
                       <c:when test="${audiencia.estado eq 'EN_PROCESO'}">
 
-                        <button type="button"
-                                class="btn btn-sm aud-btn-verde btnContinuar"
-                                disabled>
+                        <a href="${pageContext.request.contextPath}/audiencias/desarrollo?idAudiencia=${audiencia.idAudiencia}"
+                           class="btn btn-sm aud-btn-verde btnContinuar">
 
                           <i class="bi bi-arrow-right-circle"></i>
                           Continuar
 
-                        </button>
+                        </a>
 
                       </c:when>
-
                       <c:when test="${audiencia.estado eq 'SUSPENDIDA_POR_INASISTENCIA'}">
 
                         <button type="button"
                                 class="btn btn-sm aud-btn-verde btnReprogramar"
-                                disabled>
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalProgramar">
 
                           <i class="bi bi-calendar-event"></i>
                           Reprogramar
@@ -704,8 +716,20 @@
           <form id="formProgramar" method="post"
                 action="${pageContext.request.contextPath}/audiencias/mis-audiencias">
             <n:csrf/>
-            <input type="hidden" name="accion" value="programar">
-            <input type="hidden" name="numExpediente" id="numExpedienteProgramacion"
+
+            <input type="hidden"
+                   name="accion"
+                   id="accionProgramacion"
+                   value="${param.accion eq 'reprogramar' ? 'reprogramar' : 'programar'}">
+
+            <input type="hidden"
+                   name="idAudiencia"
+                   id="idAudienciaProgramacion"
+                   value="<c:out value='${param.idAudiencia}'/>">
+
+            <input type="hidden"
+                   name="numExpediente"
+                   id="numExpedienteProgramacion"
                    value="<c:out value='${expedienteProgramacion}'/>">
 
             <div class="modal-header">
@@ -748,7 +772,20 @@
                 </div>
               </div>
               <hr>
-              <h6 class="mb-3">Programación de audiencia</h6>
+              <h6 class="mb-3" id="subtituloProgramacion">
+                Programación de audiencia
+              </h6>
+
+              <div class="alert alert-warning d-none"
+                   id="avisoReprogramacion">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                La audiencia anterior se conservará en el historial
+                y se registrará una nueva audiencia con la fecha
+                y hora seleccionadas.
+
+              </div>
               <p class="small text-muted"><span class="text-danger">*</span> Campos obligatorios</p>
               <div class="row g-3">
                 <div class="col-md-6">

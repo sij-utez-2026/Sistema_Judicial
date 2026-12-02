@@ -1,35 +1,71 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const tabla = document.getElementById("tablaMisAudiencias");
     const buscador = document.getElementById("buscador");
     const filtroEstado = document.getElementById("filtroEstado");
     const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
 
-    const filaSinResultados = document.getElementById("filaSinResultados");
-    const totalRegistros = document.getElementById("totalRegistros");
-    const paginacion = document.getElementById("paginacion");
-
-    const modalProgramar = document.getElementById("modalProgramar");
-    const formProgramar = document.getElementById("formProgramar");
-    const numExpedienteProgramacion = document.getElementById("numExpedienteProgramacion");
-    const fechaProgramacion = document.getElementById("fechaProgramacion");
-    const horaProgramacion = document.getElementById("horaProgramacion");
-    const btnGuardarProgramacion = document.getElementById("btnGuardarProgramacion");
-    const mensajeErrorProgramacion = document.getElementById("mensajeErrorProgramacion");
-    const errorProgramacionServidor = document.getElementById("errorProgramacionServidor");
-
-    if (!tabla) {
-        return;
-    }
-
     const filas = Array.from(
-        tabla.querySelectorAll(".aud-fila-audiencia")
+        document.querySelectorAll(".aud-fila-audiencia")
     );
 
-    const registrosPorPagina = 5;
+    const filaSinResultados =
+        document.getElementById("filaSinResultados");
+
+    const totalRegistros =
+        document.getElementById("totalRegistros");
+
+    const paginacion =
+        document.getElementById("paginacion");
+
+    const modalDetalles =
+        document.getElementById("modalDetalles");
+
+    const modalProgramar =
+        document.getElementById("modalProgramar");
+
+    const formProgramar =
+        document.getElementById("formProgramar");
+
+    const tituloProgramar =
+        document.getElementById("tituloProgramar");
+
+    const subtituloProgramacion =
+        document.getElementById("subtituloProgramacion");
+
+    const avisoReprogramacion =
+        document.getElementById("avisoReprogramacion");
+
+    const accionProgramacion =
+        document.getElementById("accionProgramacion");
+
+    const idAudienciaProgramacion =
+        document.getElementById("idAudienciaProgramacion");
+
+    const numExpedienteProgramacion =
+        document.getElementById("numExpedienteProgramacion");
+
+    const fechaProgramacion =
+        document.getElementById("fechaProgramacion");
+
+    const horaProgramacion =
+        document.getElementById("horaProgramacion");
+
+    const btnGuardarProgramacion =
+        document.getElementById("btnGuardarProgramacion");
+
+    const mensajeErrorProgramacion =
+        document.getElementById("mensajeErrorProgramacion");
+
+    const errorProgramacionServidor =
+        document.getElementById("errorProgramacionServidor");
+
+    const registrosPorPagina = 10;
 
     let paginaActual = 1;
+
     let filasFiltradas = [...filas];
+
+    let filaSeleccionada = null;
 
     function normalizarTexto(texto) {
 
@@ -40,7 +76,49 @@ document.addEventListener("DOMContentLoaded", function () {
             .trim();
     }
 
-    function obtenerEstadoTexto(estado) {
+    function colocarTexto(id, valor) {
+
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+
+            elemento.textContent =
+                valor && valor.trim()
+                    ? valor
+                    : "Sin información";
+        }
+    }
+
+    function formatearFecha(fecha) {
+
+        if (!fecha) {
+
+            return "Sin programar";
+        }
+
+        const partes = fecha.split("T");
+
+        const fechaPartes = partes[0].split("-");
+
+        if (fechaPartes.length !== 3) {
+
+            return fecha;
+        }
+
+        let resultado =
+            fechaPartes[2] + "/" +
+            fechaPartes[1] + "/" +
+            fechaPartes[0];
+
+        if (partes.length > 1) {
+
+            resultado += " " + partes[1].substring(0, 5);
+        }
+
+        return resultado;
+    }
+
+    function formatearEstado(estado) {
 
         switch (estado) {
 
@@ -56,70 +134,38 @@ document.addEventListener("DOMContentLoaded", function () {
             case "SUSPENDIDA_POR_INASISTENCIA":
                 return "Suspendida por inasistencia";
 
-            case "REPROGRAMADA":
-                return "Reprogramada";
-
             case "CELEBRADA":
                 return "Celebrada";
+
+            case "REPROGRAMADA":
+                return "Reprogramada";
 
             default:
                 return estado || "Sin información";
         }
     }
 
-    function formatearFecha(fecha) {
-
-        if (!fecha) {
-            return "Sin información";
-        }
-
-        const partes = fecha.split("T");
-        const fechaPartes = partes[0].split("-");
-
-        if (fechaPartes.length !== 3) {
-            return fecha;
-        }
-
-        const anio = fechaPartes[0];
-        const mes = fechaPartes[1];
-        const dia = fechaPartes[2];
-
-        let resultado = dia + "/" + mes + "/" + anio;
-
-        if (partes.length > 1) {
-
-            resultado += " " + partes[1].substring(0, 5);
-        }
-
-        return resultado;
-    }
-
     function aplicarFiltros() {
 
         const texto = normalizarTexto(buscador.value);
+
         const estado = filtroEstado.value;
 
         filasFiltradas = filas.filter(function (fila) {
 
             const contenido = normalizarTexto(
-                [
-                    fila.dataset.expediente,
-                    fila.dataset.folio,
-                    fila.dataset.materia,
-                    fila.dataset.mesa,
-                    fila.dataset.distrito,
-                    fila.dataset.juzgado,
-                    fila.dataset.demandante,
-                    fila.dataset.demandado
-                ].join(" ")
+                fila.textContent + " " +
+                (fila.dataset.expediente || "") + " " +
+                (fila.dataset.folio || "") + " " +
+                (fila.dataset.demandante || "") + " " +
+                (fila.dataset.demandado || "")
             );
 
             const coincideTexto =
                 contenido.includes(texto);
 
             const coincideEstado =
-                estado === "" ||
-                fila.dataset.estado === estado;
+                !estado || fila.dataset.estado === estado;
 
             return coincideTexto && coincideEstado;
         });
@@ -136,55 +182,78 @@ document.addEventListener("DOMContentLoaded", function () {
             fila.classList.add("d-none");
         });
 
-        const total = filasFiltradas.length;
-
         const inicio =
             (paginaActual - 1) * registrosPorPagina;
 
         const fin =
             inicio + registrosPorPagina;
 
-        const filasPagina =
-            filasFiltradas.slice(inicio, fin);
+        filasFiltradas
+            .slice(inicio, fin)
+            .forEach(function (fila) {
 
-        filasPagina.forEach(function (fila) {
+                fila.classList.remove("d-none");
+            });
 
-            fila.classList.remove("d-none");
-        });
+        filaSinResultados.classList.toggle(
+            "d-none",
+            filasFiltradas.length !== 0
+        );
 
-        if (total === 0) {
-
-            filaSinResultados.classList.remove("d-none");
-
-            totalRegistros.textContent =
-                "Mostrando 0 de 0 registros";
-
-        } else {
-
-            filaSinResultados.classList.add("d-none");
-
-            totalRegistros.textContent =
-                "Mostrando " +
-                (inicio + 1) +
-                " a " +
-                Math.min(fin, total) +
-                " de " +
-                total +
-                " registros";
-        }
+        totalRegistros.textContent =
+            "Total de registros: " + filasFiltradas.length;
 
         generarPaginacion();
     }
 
+    function crearBotonPagina(texto, pagina, deshabilitado, activo) {
+
+        const li = document.createElement("li");
+
+        li.className = "page-item";
+
+        if (deshabilitado) {
+
+            li.classList.add("disabled");
+        }
+
+        if (activo) {
+
+            li.classList.add("active");
+        }
+
+        const boton = document.createElement("button");
+
+        boton.type = "button";
+
+        boton.className = "page-link";
+
+        boton.textContent = texto;
+
+        boton.disabled = deshabilitado;
+
+        boton.addEventListener("click", function () {
+
+            paginaActual = pagina;
+
+            mostrarPagina();
+        });
+
+        li.appendChild(boton);
+
+        paginacion.appendChild(li);
+    }
+
     function generarPaginacion() {
 
-        paginacion.innerHTML = "";
+        paginacion.textContent = "";
 
         const totalPaginas = Math.ceil(
             filasFiltradas.length / registrosPorPagina
         );
 
         if (totalPaginas <= 1) {
+
             return;
         }
 
@@ -198,10 +267,10 @@ document.addEventListener("DOMContentLoaded", function () {
         for (let i = 1; i <= totalPaginas; i++) {
 
             crearBotonPagina(
-                i,
+                String(i),
                 i,
                 false,
-                i === paginaActual
+                paginaActual === i
             );
         }
 
@@ -213,173 +282,110 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
-    function crearBotonPagina(
-        texto,
-        pagina,
-        deshabilitado,
-        activo
-    ) {
+    buscador.addEventListener("input", aplicarFiltros);
 
-        const li = document.createElement("li");
-        const boton = document.createElement("button");
+    filtroEstado.addEventListener("change", aplicarFiltros);
 
-        li.classList.add("page-item");
-
-        boton.type = "button";
-        boton.classList.add("page-link");
-        boton.textContent = texto;
-
-        if (deshabilitado) {
-
-            li.classList.add("disabled");
-            boton.disabled = true;
-        }
-
-        if (activo) {
-
-            li.classList.add("active");
-            boton.classList.add("aud-pagina-activa");
-            boton.setAttribute("aria-current", "page");
-        }
-
-        boton.addEventListener("click", function () {
-
-            if (!deshabilitado) {
-
-                paginaActual = pagina;
-
-                mostrarPagina();
-            }
-        });
-
-        li.appendChild(boton);
-        paginacion.appendChild(li);
-    }
-
-    function limpiarFiltros() {
+    btnLimpiarFiltros.addEventListener("click", function () {
 
         buscador.value = "";
+
         filtroEstado.value = "";
 
         aplicarFiltros();
-    }
+    });
 
-    function colocarDetalle(id, valor) {
+    function cargarDetalles(fila) {
 
-        const elemento = document.getElementById(id);
-
-        if (elemento) {
-
-            elemento.textContent =
-                valor && valor.trim()
-                    ? valor
-                    : "Sin información";
-        }
-    }
-
-    function mostrarDetalles(fila) {
-
-        colocarDetalle(
+        colocarTexto(
             "detalleExpediente",
             fila.dataset.expediente
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleFolio",
             fila.dataset.folio
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleMateria",
             fila.dataset.materia
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleMesa",
             fila.dataset.mesa
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleDistrito",
             fila.dataset.distrito
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleJuzgado",
             fila.dataset.juzgado
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleAbogado",
             fila.dataset.abogado
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleDemandante",
             fila.dataset.demandante
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleDemandado",
             fila.dataset.demandado
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleDescripcion",
             fila.dataset.descripcion
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleFechaRecepcion",
-            formatearFecha(fila.dataset.fechaRecepcion)
+            fila.dataset.fechaRecepcion
+                ? formatearFecha(fila.dataset.fechaRecepcion)
+                : "Sin información"
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleFechaHora",
-            fila.dataset.fechaHora
-                ? formatearFecha(fila.dataset.fechaHora)
-                : "Sin programar"
+            formatearFecha(fila.dataset.fechaHora)
         );
 
-        colocarDetalle(
+        colocarTexto(
             "detalleEstado",
-            obtenerEstadoTexto(fila.dataset.estado)
+            formatearEstado(fila.dataset.estado)
         );
     }
 
-    function obtenerFechaHoraActual() {
+    modalDetalles.addEventListener(
+        "show.bs.modal",
+        function (evento) {
 
-        const formato = new Intl.DateTimeFormat("sv-SE", {
-            timeZone: "America/Mexico_City",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23"
-        });
+            const boton = evento.relatedTarget;
 
-        const partes = formato.formatToParts(new Date());
+            if (!boton) {
 
-        const valores = {};
+                return;
+            }
 
-        partes.forEach(function (parte) {
+            const fila = boton.closest(
+                ".aud-fila-audiencia"
+            );
 
-            valores[parte.type] = parte.value;
-        });
+            if (fila) {
 
-        return valores.year + "-" +
-            valores.month + "-" +
-            valores.day + "T" +
-            valores.hour + ":" +
-            valores.minute;
-    }
-
-    function establecerFechaMinima() {
-
-        fechaProgramacion.min =
-            obtenerFechaHoraActual().substring(0, 10);
-    }
+                cargarDetalles(fila);
+            }
+        }
+    );
 
     function mostrarErrorProgramacion(mensaje) {
 
@@ -393,84 +399,251 @@ document.addEventListener("DOMContentLoaded", function () {
         mensajeErrorProgramacion.textContent = "";
 
         mensajeErrorProgramacion.classList.add("d-none");
+    }
 
-        if (errorProgramacionServidor) {
+    function obtenerFechaHoraActual() {
 
-            errorProgramacionServidor.classList.add("d-none");
+        const formato = new Intl.DateTimeFormat("en-CA", {
+
+            timeZone: "America/Mexico_City",
+
+            year: "numeric",
+
+            month: "2-digit",
+
+            day: "2-digit",
+
+            hour: "2-digit",
+
+            minute: "2-digit",
+
+            hourCycle: "h23"
+        });
+
+        const partes = formato.formatToParts(new Date());
+
+        const valores = {};
+
+        partes.forEach(function (parte) {
+
+            valores[parte.type] = parte.value;
+        });
+
+        return {
+
+            fecha:
+                valores.year + "-" +
+                valores.month + "-" +
+                valores.day,
+
+            hora:
+                valores.hour + ":" +
+                valores.minute
+        };
+    }
+
+    function establecerFechaMinima() {
+
+        const ahora = obtenerFechaHoraActual();
+
+        fechaProgramacion.min = ahora.fecha;
+
+        actualizarHoraMinima();
+    }
+
+    function actualizarHoraMinima() {
+
+        const ahora = obtenerFechaHoraActual();
+
+        if (fechaProgramacion.value === ahora.fecha) {
+
+            horaProgramacion.min = ahora.hora;
+
+        } else {
+
+            horaProgramacion.removeAttribute("min");
         }
     }
 
     function cargarDatosProgramacion(fila) {
 
         numExpedienteProgramacion.value =
-            fila.dataset.expediente;
+            fila.dataset.expediente || "";
 
-        colocarDetalle(
+        colocarTexto(
             "programarExpediente",
             fila.dataset.expediente
         );
 
-        colocarDetalle(
+        colocarTexto(
             "programarFolio",
             fila.dataset.folio
         );
 
-        colocarDetalle(
+        colocarTexto(
             "programarMateria",
             fila.dataset.materia
         );
 
-        colocarDetalle(
+        colocarTexto(
             "programarMesa",
             fila.dataset.mesa
         );
 
-        colocarDetalle(
+        colocarTexto(
             "programarDemandante",
             fila.dataset.demandante
         );
 
-        colocarDetalle(
+        colocarTexto(
             "programarDemandado",
             fila.dataset.demandado
         );
     }
 
+    function configurarModalProgramacion(reprogramar) {
+
+        accionProgramacion.value =
+            reprogramar ? "reprogramar" : "programar";
+
+        tituloProgramar.textContent =
+            reprogramar
+                ? "Reprogramar audiencia"
+                : "Programar audiencia";
+
+        subtituloProgramacion.textContent =
+            reprogramar
+                ? "Nueva fecha y hora de audiencia"
+                : "Programación de audiencia";
+
+        btnGuardarProgramacion.textContent =
+            reprogramar
+                ? "Reprogramar audiencia"
+                : "Programar audiencia";
+
+        avisoReprogramacion.classList.toggle(
+            "d-none",
+            !reprogramar
+        );
+
+        if (!reprogramar) {
+
+            idAudienciaProgramacion.value = "";
+        }
+    }
+
     function abrirProgramacion(fila) {
 
-        if (fila.dataset.estado !== "PENDIENTE") {
-            return;
+        const estado = fila.dataset.estado;
+
+        if (estado !== "PENDIENTE" &&
+            estado !== "PROGRAMADA" &&
+            estado !== "SUSPENDIDA_POR_INASISTENCIA") {
+
+            return false;
         }
+
+        filaSeleccionada = fila;
 
         formProgramar.reset();
 
-        fechaProgramacion.value = "";
-        horaProgramacion.value = "";
-
-        btnGuardarProgramacion.disabled = false;
-
         limpiarErrorProgramacion();
 
-        establecerFechaMinima();
+        if (errorProgramacionServidor) {
+
+            errorProgramacionServidor.classList.add("d-none");
+        }
+
+        const reprogramar =
+            estado === "PROGRAMADA" ||
+            estado === "SUSPENDIDA_POR_INASISTENCIA";
+
+        configurarModalProgramacion(reprogramar);
+
+        idAudienciaProgramacion.value =
+            reprogramar
+                ? fila.dataset.idAudiencia || ""
+                : "";
+
+        fechaProgramacion.value = "";
+
+        horaProgramacion.value = "";
 
         cargarDatosProgramacion(fila);
 
-        bootstrap.Modal
-            .getOrCreateInstance(modalProgramar)
-            .show();
+        establecerFechaMinima();
+
+        btnGuardarProgramacion.disabled = false;
+
+        return true;
     }
+
+    modalProgramar.addEventListener(
+        "show.bs.modal",
+        function (evento) {
+
+            const boton = evento.relatedTarget;
+
+            if (!boton) {
+
+                return;
+            }
+
+            const fila = boton.closest(
+                ".aud-fila-audiencia"
+            );
+
+            if (!fila || !abrirProgramacion(fila)) {
+
+                evento.preventDefault();
+            }
+        }
+    );
+
+
+    fechaProgramacion.addEventListener(
+        "change",
+        function () {
+
+            limpiarErrorProgramacion();
+
+            actualizarHoraMinima();
+        }
+    );
+
+    horaProgramacion.addEventListener(
+        "change",
+        limpiarErrorProgramacion
+    );
 
     function validarProgramacion() {
 
         limpiarErrorProgramacion();
 
-        if (!numExpedienteProgramacion.value.trim()) {
+        if (!filaSeleccionada ||
+            !numExpedienteProgramacion.value.trim()) {
 
             mostrarErrorProgramacion(
-                "No se seleccionó un expediente."
+                "No se seleccionó un expediente válido."
             );
 
             return false;
+        }
+
+        if (accionProgramacion.value === "reprogramar") {
+
+            const id = Number(
+                idAudienciaProgramacion.value
+            );
+
+            if (!Number.isInteger(id) || id <= 0) {
+
+                mostrarErrorProgramacion(
+                    "No se seleccionó una audiencia válida."
+                );
+
+                return false;
+            }
         }
 
         if (!fechaProgramacion.value) {
@@ -478,6 +651,8 @@ document.addEventListener("DOMContentLoaded", function () {
             mostrarErrorProgramacion(
                 "La fecha de audiencia es obligatoria."
             );
+
+            fechaProgramacion.focus();
 
             return false;
         }
@@ -488,20 +663,27 @@ document.addEventListener("DOMContentLoaded", function () {
                 "La hora de audiencia es obligatoria."
             );
 
+            horaProgramacion.focus();
+
             return false;
         }
 
-        const fechaHoraSeleccionada =
-            fechaProgramacion.value + "T" +
-            horaProgramacion.value;
+        const ahora = obtenerFechaHoraActual();
 
-        const fechaHoraActual =
-            obtenerFechaHoraActual();
-
-        if (fechaHoraSeleccionada <= fechaHoraActual) {
+        if (fechaProgramacion.value < ahora.fecha) {
 
             mostrarErrorProgramacion(
-                "La fecha y hora deben ser posteriores a las actuales."
+                "No puedes seleccionar una fecha anterior a la actual."
+            );
+
+            return false;
+        }
+
+        if (fechaProgramacion.value === ahora.fecha &&
+            horaProgramacion.value <= ahora.hora) {
+
+            mostrarErrorProgramacion(
+                "La hora debe ser posterior a la hora actual."
             );
 
             return false;
@@ -510,30 +692,67 @@ document.addEventListener("DOMContentLoaded", function () {
         return true;
     }
 
+    formProgramar.addEventListener(
+        "submit",
+        function (evento) {
+
+            if (btnGuardarProgramacion.disabled ||
+                !validarProgramacion()) {
+
+                evento.preventDefault();
+
+                return;
+            }
+
+            btnGuardarProgramacion.disabled = true;
+        }
+    );
+
     function reabrirProgramacion() {
 
         if (modalProgramar.dataset.reabrir !== "true") {
+
             return;
         }
+
+        const reprogramar =
+            accionProgramacion.value === "reprogramar";
 
         const expediente =
             numExpedienteProgramacion.value;
 
-        const fila = filas.find(function (fila) {
+        const idAudiencia =
+            idAudienciaProgramacion.value;
 
-            return fila.dataset.expediente === expediente &&
-                fila.dataset.estado === "PENDIENTE";
+        const fila = filas.find(function (elemento) {
+
+            if (reprogramar) {
+
+                return elemento.dataset.idAudiencia === idAudiencia &&
+                    (
+                        elemento.dataset.estado === "PROGRAMADA" ||
+                        elemento.dataset.estado ===
+                        "SUSPENDIDA_POR_INASISTENCIA"
+                    );
+            }
+
+            return elemento.dataset.expediente === expediente &&
+                elemento.dataset.estado === "PENDIENTE";
         });
+
+        configurarModalProgramacion(reprogramar);
 
         establecerFechaMinima();
 
         if (fila) {
 
+            filaSeleccionada = fila;
+
             cargarDatosProgramacion(fila);
 
-        } else {
+            btnGuardarProgramacion.disabled = false;
 
-            numExpedienteProgramacion.value = "";
+        } else {
 
             btnGuardarProgramacion.disabled = true;
 
@@ -547,72 +766,43 @@ document.addEventListener("DOMContentLoaded", function () {
             .show();
     }
 
-    document.querySelectorAll(".btnVerDetalles")
-        .forEach(function (boton) {
+    document.querySelectorAll(".formIniciarAudiencia")
+        .forEach(function (formulario) {
 
-            boton.addEventListener("click", function () {
+            formulario.addEventListener(
+                "submit",
+                function (evento) {
 
-                const fila = boton.closest(
-                    ".aud-fila-audiencia"
-                );
+                    const boton =
+                        formulario.querySelector(".btnIniciar");
 
-                if (fila) {
+                    if (boton.disabled) {
 
-                    mostrarDetalles(fila);
+                        evento.preventDefault();
+
+                        return;
+                    }
+
+                    const confirmar = confirm(
+                        "¿Deseas iniciar esta audiencia?"
+                    );
+
+                    if (!confirmar) {
+
+                        evento.preventDefault();
+
+                        return;
+                    }
+
+                    boton.disabled = true;
                 }
-            });
+            );
         });
-
-    document.querySelectorAll(".btnProgramar")
-        .forEach(function (boton) {
-
-            boton.addEventListener("click", function () {
-
-                const fila = boton.closest(
-                    ".aud-fila-audiencia"
-                );
-
-                if (fila) {
-
-                    abrirProgramacion(fila);
-                }
-            });
-        });
-
-    formProgramar.addEventListener("submit", function (evento) {
-
-        if (!validarProgramacion()) {
-
-            evento.preventDefault();
-
-            return;
-        }
-
-        btnGuardarProgramacion.disabled = true;
-    });
-
-    fechaProgramacion.addEventListener(
-        "change",
-        limpiarErrorProgramacion
-    );
-
-    horaProgramacion.addEventListener(
-        "change",
-        limpiarErrorProgramacion
-    );
-
-    buscador.addEventListener("input", aplicarFiltros);
-
-    filtroEstado.addEventListener("change", aplicarFiltros);
-
-    btnLimpiarFiltros.addEventListener(
-        "click",
-        limpiarFiltros
-    );
 
     mostrarPagina();
 
     establecerFechaMinima();
 
     reabrirProgramacion();
+
 });
