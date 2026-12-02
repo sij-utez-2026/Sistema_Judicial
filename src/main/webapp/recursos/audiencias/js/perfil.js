@@ -4,7 +4,15 @@ let datosOriginales = {};
 
 let modoEdicion = false;
 
+let esAbogado = false;
+
 function cargarDatos() {
+
+    const formulario =
+        document.getElementById("formPerfil");
+
+    esAbogado =
+        formulario.dataset.esAbogado === "true";
 
     camposEditables = Array.from(
         document.querySelectorAll(".campo-editable")
@@ -32,12 +40,18 @@ function habilitarEdicion() {
         document.getElementById("accionesPerfil");
 
     acciones.classList.remove("d-none");
-
     acciones.classList.add("d-flex");
 
     ocultarError();
 
-    document.getElementById("nombre").focus();
+    if (esAbogado) {
+
+        document.getElementById("telefono").focus();
+
+    } else {
+
+        document.getElementById("nombre").focus();
+    }
 }
 
 function deshabilitarEdicion() {
@@ -56,7 +70,6 @@ function deshabilitarEdicion() {
         document.getElementById("accionesPerfil");
 
     acciones.classList.remove("d-flex");
-
     acciones.classList.add("d-none");
 
     ocultarError();
@@ -103,50 +116,57 @@ function validarFormulario(evento) {
         return;
     }
 
-    const nombre =
-        document.getElementById("nombre").value.trim();
+    if (!esAbogado) {
 
-    const apellidoPaterno =
-        document.getElementById("apellidoPaterno")
-            .value.trim();
+        const nombre =
+            document.getElementById("nombre")
+                .value.trim();
 
-    const apellidoMaterno =
-        document.getElementById("apellidoMaterno")
-            .value.trim();
+        const apellidoPaterno =
+            document.getElementById("apellidoPaterno")
+                .value.trim();
+
+        const apellidoMaterno =
+            document.getElementById("apellidoMaterno")
+                .value.trim();
+
+        if (nombre === "") {
+
+            evento.preventDefault();
+
+            mostrarError("El nombre es obligatorio.");
+
+            return;
+        }
+
+        if (apellidoPaterno === "") {
+
+            evento.preventDefault();
+
+            mostrarError(
+                "El apellido paterno es obligatorio."
+            );
+
+            return;
+        }
+
+        if (nombre.length > 50 ||
+            apellidoPaterno.length > 50 ||
+            apellidoMaterno.length > 50) {
+
+            evento.preventDefault();
+
+            mostrarError(
+                "Los nombres y apellidos no pueden superar los 50 caracteres."
+            );
+
+            return;
+        }
+    }
 
     const telefono =
-        document.getElementById("telefono").value.trim();
-
-    if (nombre === "") {
-
-        evento.preventDefault();
-
-        mostrarError("El nombre es obligatorio.");
-
-        return;
-    }
-
-    if (apellidoPaterno === "") {
-
-        evento.preventDefault();
-
-        mostrarError("El apellido paterno es obligatorio.");
-
-        return;
-    }
-
-    if (nombre.length > 50 ||
-        apellidoPaterno.length > 50 ||
-        apellidoMaterno.length > 50) {
-
-        evento.preventDefault();
-
-        mostrarError(
-            "Los nombres y apellidos no pueden superar los 50 caracteres."
-        );
-
-        return;
-    }
+        document.getElementById("telefono")
+            .value.trim();
 
     if (!/^[0-9]{10}$/.test(telefono)) {
 
@@ -171,20 +191,17 @@ function validarFormulario(evento) {
 
         evento.preventDefault();
 
-        mostrarError("No has realizado ningún cambio.");
+        mostrarError(
+            "No has realizado ningún cambio."
+        );
 
         return;
     }
 
-    document.getElementById("nombre").value = nombre;
+    camposEditables.forEach(function (campo) {
 
-    document.getElementById("apellidoPaterno").value =
-        apellidoPaterno;
-
-    document.getElementById("apellidoMaterno").value =
-        apellidoMaterno;
-
-    document.getElementById("telefono").value = telefono;
+        campo.value = campo.value.trim();
+    });
 
     const boton =
         document.getElementById("btnGuardarPerfil");

@@ -40,7 +40,8 @@ public class PerfilServlet extends HttpServlet {
         }
 
         if (!"user_Aud".equals(usuario.getTabla()) ||
-                !"AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
+                (!"AUDIENCIAS_ADMIN".equals(usuario.getRol()) &&
+                        !"AUDIENCIAS_ABOGADO".equals(usuario.getRol()))) {
 
             response.sendError(
                     HttpServletResponse.SC_FORBIDDEN
@@ -65,16 +66,35 @@ public class PerfilServlet extends HttpServlet {
 
         UsuarioSesion usuario = Acceso.usuario(request);
 
-        int idAdministrador =
+        int idUsuario =
                 Math.toIntExact(usuario.getId());
 
         try {
 
             Perfil perfil = perfilService.buscarPorId(
-                    idAdministrador
+                    idUsuario
             );
 
+            if (!usuario.getRol().equals(perfil.getRol())) {
+
+                response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN
+                );
+
+                return;
+            }
+
             request.setAttribute("perfil", perfil);
+
+            request.setAttribute(
+                    "esAbogado",
+                    "AUDIENCIAS_ABOGADO".equals(perfil.getRol())
+            );
+
+            request.setAttribute(
+                    "esAdministrador",
+                    "AUDIENCIAS_ADMIN".equals(perfil.getRol())
+            );
 
             Vistas.mostrar(
                     request,
@@ -112,7 +132,7 @@ public class PerfilServlet extends HttpServlet {
 
         UsuarioSesion usuario = Acceso.usuario(request);
 
-        int idAdministrador =
+        int idUsuario =
                 Math.toIntExact(usuario.getId());
 
         String accion = request.getParameter("accion");
@@ -126,11 +146,26 @@ public class PerfilServlet extends HttpServlet {
                 );
             }
 
-            Perfil perfil = obtenerDatosPerfil(request);
+            Perfil perfilActual =
+                    perfilService.buscarPorId(idUsuario);
+
+            if (!usuario.getRol().equals(perfilActual.getRol())) {
+
+                response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN
+                );
+
+                return;
+            }
+
+            Perfil perfil = obtenerDatosPerfil(
+                    request,
+                    perfilActual.getRol()
+            );
 
             perfilService.actualizar(
                     perfil,
-                    idAdministrador
+                    idUsuario
             );
 
             FlashMessage.exito(
@@ -166,21 +201,25 @@ public class PerfilServlet extends HttpServlet {
     }
 
     private Perfil obtenerDatosPerfil(
-            HttpServletRequest request) {
+            HttpServletRequest request,
+            String rol) {
 
         Perfil perfil = new Perfil();
 
-        perfil.setNombre(
-                obtenerTexto(request, "nombre")
-        );
+        if ("AUDIENCIAS_ADMIN".equals(rol)) {
 
-        perfil.setApellidoPaterno(
-                obtenerTexto(request, "apellidoPaterno")
-        );
+            perfil.setNombre(
+                    obtenerTexto(request, "nombre")
+            );
 
-        perfil.setApellidoMaterno(
-                obtenerTexto(request, "apellidoMaterno")
-        );
+            perfil.setApellidoPaterno(
+                    obtenerTexto(request, "apellidoPaterno")
+            );
+
+            perfil.setApellidoMaterno(
+                    obtenerTexto(request, "apellidoMaterno")
+            );
+        }
 
         perfil.setTelefono(
                 obtenerTexto(request, "telefono")

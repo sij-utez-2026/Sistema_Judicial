@@ -12,6 +12,9 @@
 
   <n:migas/>
 
+  <c:set var="nombreRol"
+         value="${esAbogado ? 'Abogado de audiencias' : 'Administrador de audiencias'}"/>
+
   <div class="mb-4">
 
     <h2>Mi perfil</h2>
@@ -46,7 +49,7 @@
 
           <p class="text-muted mb-2">
 
-            Administrador de audiencias
+            <c:out value="${nombreRol}"/>
 
           </p>
 
@@ -78,7 +81,7 @@
 
   </div>
 
-  <div class="card border-0 shadow-sm">
+  <div class="card border-0 shadow-sm mb-4">
 
     <div class="card-body p-4">
 
@@ -108,6 +111,7 @@
 
       <form id="formPerfil"
             method="post"
+            data-es-abogado="${esAbogado}"
             action="<c:url value='/audiencias/perfil'/>">
 
         <n:csrf/>
@@ -128,7 +132,7 @@
             </label>
 
             <input type="text"
-                   class="form-control campo-editable"
+                   class="form-control ${esAdministrador ? 'campo-editable' : ''}"
                    id="nombre"
                    name="nombre"
                    maxlength="50"
@@ -148,7 +152,7 @@
             </label>
 
             <input type="text"
-                   class="form-control campo-editable"
+                   class="form-control ${esAdministrador ? 'campo-editable' : ''}"
                    id="apellidoPaterno"
                    name="apellidoPaterno"
                    maxlength="50"
@@ -168,7 +172,7 @@
             </label>
 
             <input type="text"
-                   class="form-control campo-editable"
+                   class="form-control ${esAdministrador ? 'campo-editable' : ''}"
                    id="apellidoMaterno"
                    name="apellidoMaterno"
                    maxlength="50"
@@ -235,12 +239,26 @@
             <input type="text"
                    class="form-control"
                    id="rol"
-                   value="Administrador de audiencias"
+                   value="<c:out value='${nombreRol}'/>"
                    readonly>
 
           </div>
 
         </div>
+
+        <c:if test="${esAbogado}">
+
+          <div class="alert alert-light border mt-4 mb-0">
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            Únicamente puedes modificar tu número
+            de teléfono. Para actualizar los demás
+            datos, contacta al administrador de audiencias.
+
+          </div>
+
+        </c:if>
 
         <div id="accionesPerfil"
              class="d-none justify-content-end gap-2 mt-4">
@@ -270,6 +288,139 @@
     </div>
 
   </div>
+
+  <c:if test="${esAbogado}">
+
+    <div class="card border-0 shadow-sm mb-4">
+
+      <div class="card-body p-4">
+
+        <h5 class="mb-4">
+
+          Información profesional
+
+        </h5>
+
+        <div class="row g-4">
+
+          <div class="col-md-6">
+
+            <label for="cedulaProfesional"
+                   class="form-label">
+
+              Cédula profesional
+
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="cedulaProfesional"
+                   value="<c:out value='${empty perfil.cedulaProfesional ? "No registrada" : perfil.cedulaProfesional}'/>"
+                   readonly>
+
+          </div>
+
+          <div class="col-md-6">
+
+            <label for="fechaNombramiento"
+                   class="form-label">
+
+              Fecha de nombramiento
+
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="fechaNombramiento"
+                   value="<c:out value='${empty perfil.fechaNombramiento ? "No registrada" : perfil.fechaNombramiento}'/>"
+                   readonly>
+
+          </div>
+
+          <div class="col-md-6">
+
+            <label for="materia"
+                   class="form-label">
+
+              Materia asignada
+
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="materia"
+                   value="<c:out value='${empty perfil.materia ? "Sin asignar" : perfil.materia}'/>"
+                   readonly>
+
+          </div>
+
+          <div class="col-md-6">
+
+            <label for="mesa"
+                   class="form-label">
+
+              Mesa asignada
+
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="mesa"
+                   value="<c:out value='${empty perfil.mesa ? "Sin asignar" : perfil.mesa}'/>"
+                   readonly>
+
+          </div>
+
+          <div class="col-md-6">
+
+            <label for="distrito"
+                   class="form-label">
+
+              Distrito
+
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="distrito"
+                   value="<c:out value='${empty perfil.distrito ? "Sin asignar" : perfil.distrito}'/>"
+                   readonly>
+
+          </div>
+
+          <div class="col-md-6">
+
+            <label for="juzgado"
+                   class="form-label">
+
+              Juzgado
+
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="juzgado"
+                   value="<c:out value='${empty perfil.juzgado ? "Sin asignar" : perfil.juzgado}'/>"
+                   readonly>
+
+          </div>
+
+        </div>
+
+        <div class="alert alert-light border mt-4 mb-0">
+
+          <i class="bi bi-info-circle me-2"></i>
+
+          La información profesional es administrada
+          por el administrador de audiencias.
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </c:if>
 
   <script src="<c:url value='/recursos/audiencias/js/perfil.js'/>"
           defer>

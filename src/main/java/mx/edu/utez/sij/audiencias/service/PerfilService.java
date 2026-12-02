@@ -21,7 +21,6 @@ public class PerfilService {
         Perfil perfil = perfilDAO.buscarPorId(idUsuario);
 
         if (perfil == null) {
-
             throw new IllegalArgumentException(
                     "El perfil no está disponible."
             );
@@ -31,14 +30,29 @@ public class PerfilService {
     }
 
     public void actualizar(Perfil perfil,
-                           int idAdministrador)
+                           int idUsuario)
             throws SQLException {
 
-        perfil.setIdUsuario(idAdministrador);
+        perfil.setIdUsuario(idUsuario);
 
-        buscarPorId(idAdministrador);
+        Perfil perfilActual = buscarPorId(idUsuario);
 
-        validarDatos(perfil);
+        String rol = perfilActual.getRol();
+
+        if ("AUDIENCIAS_ADMIN".equals(rol)) {
+
+            validarDatos(perfil);
+
+        } else if ("AUDIENCIAS_ABOGADO".equals(rol)) {
+
+            validarTelefono(perfil);
+
+        } else {
+
+            throw new IllegalArgumentException(
+                    "No tienes permisos para actualizar el perfil."
+            );
+        }
 
         try (Connection con = ConexionBD.obtener()) {
 
@@ -46,7 +60,24 @@ public class PerfilService {
 
             try {
 
-                if (!perfilDAO.actualizar(con, perfil)) {
+                boolean actualizado;
+
+                if ("AUDIENCIAS_ADMIN".equals(rol)) {
+
+                    actualizado = perfilDAO.actualizar(
+                            con,
+                            perfil
+                    );
+
+                } else {
+
+                    actualizado = perfilDAO.actualizarTelefono(
+                            con,
+                            perfil
+                    );
+                }
+
+                if (!actualizado) {
 
                     throw new SQLException(
                             "No se pudo actualizar el perfil."
@@ -55,10 +86,10 @@ public class PerfilService {
 
                 bitacoraService.registrar(
                         con,
-                        idAdministrador,
+                        idUsuario,
                         "Actualización de perfil",
                         "EDICION",
-                        "Usuario #" + idAdministrador
+                        "Usuario #" + idUsuario
                 );
 
                 con.commit();
@@ -113,6 +144,11 @@ public class PerfilService {
                             + "los 50 caracteres."
             );
         }
+
+        validarTelefono(perfil);
+    }
+
+    private void validarTelefono(Perfil perfil) {
 
         if (perfil.getTelefono() == null ||
                 !perfil.getTelefono().matches("[0-9]{10}")) {

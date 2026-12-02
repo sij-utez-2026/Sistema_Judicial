@@ -1,5 +1,7 @@
 package mx.edu.utez.sij.audiencias.model;
 
+import java.time.LocalDate;
+
 public class Perfil {
 
     private int idUsuario;
@@ -10,6 +12,13 @@ public class Perfil {
     private String telefono;
     private String rol;
     private boolean status;
+
+    private String cedulaProfesional;
+    private LocalDate fechaNombramiento;
+    private String materia;
+    private String mesa;
+    private String distrito;
+    private String juzgado;
 
     public int getIdUsuario() {
         return idUsuario;
@@ -73,6 +82,54 @@ public class Perfil {
 
     public void setStatus(boolean status) {
         this.status = status;
+    }
+
+    public String getCedulaProfesional() {
+        return cedulaProfesional;
+    }
+
+    public void setCedulaProfesional(String cedulaProfesional) {
+        this.cedulaProfesional = cedulaProfesional;
+    }
+
+    public LocalDate getFechaNombramiento() {
+        return fechaNombramiento;
+    }
+
+    public void setFechaNombramiento(LocalDate fechaNombramiento) {
+        this.fechaNombramiento = fechaNombramiento;
+    }
+
+    public String getMateria() {
+        return materia;
+    }
+
+    public void setMateria(String materia) {
+        this.materia = materia;
+    }
+
+    public String getMesa() {
+        return mesa;
+    }
+
+    public void setMesa(String mesa) {
+        this.mesa = mesa;
+    }
+
+    public String getDistrito() {
+        return distrito;
+    }
+
+    public void setDistrito(String distrito) {
+        this.distrito = distrito;
+    }
+
+    public String getJuzgado() {
+        return juzgado;
+    }
+
+    public void setJuzgado(String juzgado) {
+        this.juzgado = juzgado;
     }
 
     public String getNombreCompleto() {
