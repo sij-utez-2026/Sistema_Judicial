@@ -32,7 +32,25 @@ class UsuarioSesionTest {
         assertFalse(perito.puedeEntrar(ModuloSistema.AUDIENCIAS));
         assertFalse(perito.puedeEntrar(ModuloSistema.OFICIALIA));
 
-        assertEquals(ModuloSistema.COPIAS, con("COPIAS_JUEZ").getModulo());
+    }
+
+    @Test
+    void copiasEsUnaSeccionDeOficialia() {
+        // Los roles de Oficialía entran a Oficialía, y /copias/** cuenta como de Oficialía
+        UsuarioSesion personal = con("OFICIALIA_PERSONAL");
+        assertEquals(ModuloSistema.OFICIALIA, personal.getModulo());
+        assertTrue(personal.puedeEntrar(ModuloSistema.OFICIALIA));
+        assertTrue(con("OFICIALIA_ADMIN").puedeEntrar(ModuloSistema.OFICIALIA));
+
+        assertTrue(ModuloSistema.OFICIALIA.esRutaDelModulo("/copias"));
+        assertTrue(ModuloSistema.OFICIALIA.esRutaDelModulo("/copias/solicitudes/nueva"));
+        assertTrue(ModuloSistema.OFICIALIA.esRutaDelModulo("/oficialia/demandas"));
+        assertFalse(ModuloSistema.OFICIALIA.esRutaDelModulo("/copiasextra"));
+        assertFalse(ModuloSistema.PERITAJES.esRutaDelModulo("/copias"));
+
+        // Ya no hay roles COPIAS_*
+        assertNull(con("COPIAS_JUEZ").getModulo());
+        assertEquals(4, ModuloSistema.values().length);
     }
 
     @Test

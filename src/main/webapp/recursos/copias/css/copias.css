@@ -1,0 +1,160 @@
+/*
+ * Estilos propios de Copias Certificadas, sección de Oficialía de Partes. Clases con prefijo "cop-".
+ * Se carga con <cop:estilos/> (WEB-INF/tags/copias/estilos.tag).
+ *
+ * Copias usa los mismos colores que el resto del sistema: las variables --sij-* del núcleo
+ * (recursos/nucleo/css/estilos.css), que el administrador general cambia en Apariencia del sistema.
+ * Aquí no se redefinen ni se pintan de otro color los botones, los títulos o los enlaces.
+ */
+:root {
+    --cop-titulos: var(--sij-primario);
+    --cop-aviso: var(--sij-acento);
+}
+
+/* Aviso con el color de avisos del área */
+.cop-aviso {
+    background: color-mix(in srgb, var(--cop-aviso) 30%, white);
+    border: 1px solid var(--cop-aviso);
+    border-radius: .5rem;
+    padding: .75rem 1rem;
+    color: #55402f;
+}
+
+/* Tarjetas del inicio con un número grande */
+.cop-indicador {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+}
+
+.cop-indicador:hover {
+    border-color: var(--sij-acento);
+}
+
+.cop-indicador .cop-numero {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--cop-titulos);
+    line-height: 1.1;
+}
+
+/* Renglones etiqueta / valor (detalle y comprobante) */
+.cop-dato {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .45rem 0;
+    border-bottom: 1px solid var(--sij-borde);
+}
+
+.cop-dato:last-child {
+    border-bottom: 0;
+}
+
+.cop-dato > span:first-child {
+    color: var(--sij-texto-suave);
+}
+
+.cop-dato > strong {
+    text-align: right;
+}
+
+/* Expediente encontrado en la captura */
+.cop-expediente {
+    border-left: 4px solid var(--sij-acento);
+}
+
+/* Vista previa de la INE (solo en la validación) */
+.cop-ine {
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border: 1px solid var(--sij-borde);
+    border-radius: .5rem;
+    background: #fff;
+}
+
+.cop-ine-pdf {
+    width: 100%;
+    height: 420px;
+    border: 1px solid var(--sij-borde);
+    border-radius: .5rem;
+}
+
+/* Parte del expediente que coincide con el RFC del solicitante */
+.cop-coincide {
+    background: color-mix(in srgb, var(--cop-aviso) 30%, white);
+}
+
+/* TEMPORAL: selector "Modo de prueba" del menú (oculto cuando existe usuarioSesion) */
+.cop-modo-prueba {
+    padding: 0 .75rem;
+}
+
+.cop-modo-actual {
+    color: var(--sij-acento);
+    font-size: .8rem;
+    margin-bottom: .35rem;
+}
+
+.cop-modo-select {
+    background-color: rgba(255, 255, 255, .95);
+    font-size: .8rem;
+}
+
+.cop-modo-opcion {
+    color: rgba(255, 255, 255, .8);
+    border: 1px solid rgba(255, 255, 255, .35);
+    background: transparent;
+}
+
+/* Pago y comprobante: al imprimir solo sale el comprobante */
+.cop-comprobante {
+    max-width: 720px;
+}
+
+.cop-comprobante-encabezado {
+    border-bottom: 3px solid var(--sij-acento);
+}
+
+.cop-total {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--cop-titulos);
+    line-height: 1.1;
+}
+
+.cop-total span {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--sij-texto-suave);
+}
+
+@media print {
+    .sij-sidebar,
+    .sij-topbar,
+    .sij-pie,
+    .sij-migas,
+    .toast-container,
+    .alert,
+    .cop-no-imprimir {
+        display: none !important;
+    }
+
+    body.sij-body,
+    .sij-main {
+        background: #fff !important;
+        padding: 0 !important;
+    }
+
+    .sij-contenido {
+        margin: 0 !important;
+    }
+
+    .cop-comprobante {
+        max-width: none;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+}

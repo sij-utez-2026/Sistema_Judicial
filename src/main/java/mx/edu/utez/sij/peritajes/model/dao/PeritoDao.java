@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 // Padrón de peritos (RF 3.1 – 3.4). Reglas en docs/modulos/peritajes.md, sección 6.7.
-// Un perito es un usuario de user_Per con rol PERITAJES_PERITO o PERITAJES_PERITO_ADMIN; sus especialidades
+// Un perito es un usuario de user_Per con rol PERITAJES_PERITO; sus especialidades
 // están en educacion_especialidad_Per y sus materias en perito_materia_Per.
 // Los métodos que cambian algo regresan el mensaje de error, o null si todo salió bien.
 public class PeritoDao {
@@ -37,7 +37,7 @@ public class PeritoDao {
             + " " + PeritajeDao.CARGA_ASIGNADOS + " AS asignados,"
             + " " + PeritajeDao.CARGA_EN_PROCESO + " AS en_proceso"
             + " FROM user_Per u JOIN Rol r ON r.id_rol = u.id_rol"
-            + " WHERE r.rol IN ('" + UsuarioPeritajes.PERITO + "', '" + UsuarioPeritajes.PERITO_ADMIN + "')";
+            + " WHERE r.rol = '" + UsuarioPeritajes.PERITO + "'";
 
     private final MateriaDao materiaDao = new MateriaDao();
     private final PeritajeDao peritajeDao = new PeritajeDao();
@@ -48,7 +48,7 @@ public class PeritoDao {
     // El trigger trg_user_Per_login_ai copia el correo y la contraseña a Login.
     public String create(Perito perito, String contrasenaCifrada, UsuarioPeritajes usuario) {
         if (!UsuarioPeritajes.esRolDePerito(perito.getRolSistema())) {
-            return "Seleccione si el perito será Perito o Perito Administrador";
+            return "Solo se pueden registrar peritos";
         }
         if (!materiaDao.todasExisten(perito.getMaterias())) {
             return "Seleccione al menos una materia válida para la asignación";
@@ -263,7 +263,7 @@ public class PeritoDao {
         int numero = Math.max(pagina, 0);
         int tamanoValido = TAMANOS_PAGINA.contains(tamano) ? tamano : TAMANO_PAGINA;
         String sqlTotal = "SELECT COUNT(*) FROM user_Per u JOIN Rol r ON r.id_rol = u.id_rol"
-                + " WHERE r.rol IN ('" + UsuarioPeritajes.PERITO + "', '" + UsuarioPeritajes.PERITO_ADMIN + "')" + where;
+                + " WHERE r.rol = '" + UsuarioPeritajes.PERITO + "'" + where;
         String sql = SELECT + where + " ORDER BY u.nombre, u.apellido_paterno LIMIT ? OFFSET ?";
 
         List<Perito> peritos = new ArrayList<>();
@@ -289,6 +289,32 @@ public class PeritoDao {
             return new Pagina<>(peritos, numero, tamanoValido, total);
         } catch (SQLException e) {
             throw new BaseDatosException("No se pudo consultar el catálogo de peritos", e);
+        }
+    }
+
+    // RF 5.3 Panel de carga de trabajo: peritos ACTIVOS (los únicos que reciben peritajes) con su carga activa
+    // (Asignado + En Proceso, peritajes.md 6.1), de mayor a menor carga. materiaId null = todas las materias.
+    public List<Perito> cargaDeTrabajo(Long materiaId) {
+        StringBuilder sql = new StringBuilder(SELECT).append(" AND u.Status = TRUE");
+        List<Object> parametros = new ArrayList<>();
+        if (materiaId != null) {
+            sql.append(" AND EXISTS (SELECT 1 FROM perito_materia_Per pm2"
+                    + " WHERE pm2.id_usuario = u.id_usuario AND pm2.clave_materia = ?)");
+            parametros.add(materiaId);
+        }
+        sql.append(" ORDER BY (asignados + en_proceso) DESC, u.nombre, u.apellido_paterno");
+        List<Perito> peritos = new ArrayList<>();
+        try (Connection con = ConexionBD.obtener();
+             PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            Jdbc.asignar(ps, parametros);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    peritos.add(leer(rs));
+                }
+            }
+            return peritos;
+        } catch (SQLException e) {
+            throw new BaseDatosException("No se pudo consultar la carga de trabajo de los peritos", e);
         }
     }
 

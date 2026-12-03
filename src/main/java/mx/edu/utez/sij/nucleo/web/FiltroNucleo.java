@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.nucleo.acceso.Acceso;
 import mx.edu.utez.sij.nucleo.acceso.AccesoDao;
 import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
+import mx.edu.utez.sij.nucleo.apariencia.AparienciaArchivos;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -80,9 +81,11 @@ public class FiltroNucleo extends HttpFilter {
         }
 
         // 4. Inicio de sesión y permiso por módulo (docs/ARQUITECTURA.md, sección 10).
-        //    Públicas: /login, /recuperar, /recuperar/restablecer, /recursos/** (arriba) y /copias/publico/**.
+        //    Públicas: /login, /recuperar, /recuperar/restablecer, /apariencia/imagen y /recursos/** (arriba).
+        //    /admin/** solo para el administrador general.
         //    Sin sesión, todo lo demás va a /login. A /<modulo>/** solo entra el administrador general
-        //    o quien tiene un rol de ese módulo (PERITAJES_*, COPIAS_*...); si no, 403.
+        //    o quien tiene un rol de ese módulo (PERITAJES_*, OFICIALIA_*...); si no, 403.
+        //    /copias/** es una sección de Oficialía: entran los roles OFICIALIA_* (ModuloSistema.OFICIALIA).
         //    En las páginas de error (dispatch ERROR) se conserva el usuario de la petición original.
         UsuarioSesion usuario = Acceso.usuario(request);
         if (peticionNormal) {
@@ -97,12 +100,20 @@ public class FiltroNucleo extends HttpFilter {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return;
             }
+            // /admin/** (usuarios y apariencia del sistema): solo el administrador general
+            boolean administracion = ruta.equals("/admin") || ruta.startsWith("/admin/");
+            if (administracion && (usuario == null || !usuario.isAdministradorGeneral())) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
         }
 
         // 5. Datos del layout
         request.setAttribute("_csrf", CsrfToken.deLaSesion(request));
+        // Colores e imágenes del sistema (los cambia el administrador general en /admin/apariencia)
+        request.setAttribute("apariencia", AparienciaArchivos.actual());
         request.setAttribute("fechaHoraActual", LocalDateTime.now(ZONA).format(FORMATO_FECHA).replace(".", ""));
-        // Solo los módulos a los que puede entrar (el administrador general, los cinco)
+        // Solo los módulos a los que puede entrar (el administrador general, los cuatro)
         List<ModuloSistema> modulos = new ArrayList<>();
         for (ModuloSistema modulo : MODULOS) {
             if (usuario != null && usuario.puedeEntrar(modulo)) {
@@ -126,14 +137,13 @@ public class FiltroNucleo extends HttpFilter {
     // Rutas que no piden sesión (además de /recursos/**, que se atiende arriba)
     private boolean esPublica(String ruta) {
         return ruta.equals("/login") || ruta.equals("/recuperar") || ruta.equals("/recuperar/restablecer")
-                || ruta.startsWith("/copias/publico/") || ruta.equals("/copias/publico");
+                || ruta.equals("/apariencia/imagen");
     }
 
-    // /peritajes/casos → PERITAJES; null si la ruta no es de un módulo (/, /cuenta/password...)
+    // /peritajes/casos → PERITAJES, /copias/... → OFICIALIA; null si la ruta no es de un módulo (/, /cuenta/password...)
     private ModuloSistema moduloDeLaRuta(String ruta) {
         for (ModuloSistema modulo : MODULOS) {
-            String prefijo = "/" + modulo.getPrefijo();
-            if (ruta.equals(prefijo) || ruta.startsWith(prefijo + "/")) {
+            if (modulo.esRutaDelModulo(ruta)) {
                 return modulo;
             }
         }

@@ -86,6 +86,22 @@ final class OficialiaAuth {
         return usuario;
     }
 
+    /**
+     * Consultar demandas y expedientes: el personal operativo y, SOLO PARA CONSULTAR, el administrador general
+     * (ve las de todas las oficialías, sin registrar, dictaminar ni descargar documentos: ARQUITECTURA 7.3).
+     */
+    static UsuarioSesion exigirConsultaDemandas(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        UsuarioSesion usuario = exigirSesion(request, response);
+        if (usuario == null) {
+            return null;
+        }
+        if (esAdminOficialia(usuario)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return null;
+        }
+        return usuario;
+    }
+
     static Oficialia cargarContextoOperativo(HttpServletRequest request, UsuarioSesion usuario) {
         long idUsuario = usuario.getId() != null ? usuario.getId() : 0L;
         Oficialia oficialia = new DemandaDao().obtenerOficialiaPorUsuario(idUsuario);

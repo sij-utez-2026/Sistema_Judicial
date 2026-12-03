@@ -46,6 +46,9 @@ Atiende las demandas cuya resolución de primera instancia fue impugnada:
 | :---- | :---- |
 | `SEGUNDA_ADMIN` | Salas, magistrados, consultar resoluciones e historial, anular resoluciones (7.4) |
 | `SEGUNDA_MAGISTRADO` | Solo las tocas de **sus** salas: ponencias, expediente, cancelación por acuerdo y resolución |
+| `SISTEMA_ADMIN` (administrador general) | **Solo consulta** tocas (lista e historial), salas, magistrados, distritos, agenda y bitácora. No ve ponencias, resoluciones, documentos ni el expediente completo de la toca; no registra, edita, recibe ni reasigna (`SegundaPermisos.puedeConsultar` y `bloqueaAdministradorGeneral`; ARQUITECTURA 7.3) |
+
+`SEGUNDA_ADMIN` lo da de alta el administrador general en `/admin/usuarios`; a los magistrados, el `SEGUNDA_ADMIN`.
 
 ---
 

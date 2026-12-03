@@ -19,8 +19,7 @@ import java.util.List;
 // con solo las opciones que le corresponden"), en tarjetas:
 // - Administrador: peritajes por estado, peritos activos e inactivos, y accesos.
 // - Perito: sus peritajes Asignados, En Proceso y Entregados, y los que tiene activos.
-// - Perito Administrador: las dos cosas.
-// - Administrador general: lo mismo que el Administrador (no atiende casos ni ve dictámenes).
+// - Administrador general: lo mismo que el Administrador, solo para consultar (no atiende casos ni ve dictámenes).
 // - Todos los usuarios de Peritajes: sus avisos (RF 5.1).
 // Antes recibe las solicitudes nuevas de Audiencias y las asigna (RF 2.1 y 2.2).
 // Vista: WEB-INF/jsp/peritajes/inicio.jsp
@@ -41,7 +40,7 @@ public class InicioPeritajesServlet extends HttpServlet {
         }
         peritajeDao.recibirSolicitudes();
 
-        if (usuario.isAdministra()) {
+        if (usuario.isConsulta()) {
             // Llaves de texto ("ASIGNADO") para leerlas en la JSP: ${porEstado['ASIGNADO']}
             request.setAttribute("porEstado", peritajeDao.contarPorEstado());
             request.setAttribute("peritosActivos", peritoDao.contarPorEstado(true));

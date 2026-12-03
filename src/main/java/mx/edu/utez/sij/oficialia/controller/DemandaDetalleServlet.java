@@ -25,7 +25,7 @@ public class DemandaDetalleServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        UsuarioSesion usuario = OficialiaAuth.exigirOperativo(request, response);
+        UsuarioSesion usuario = OficialiaAuth.exigirConsultaDemandas(request, response);
         if (usuario == null) {
             return;
         }
@@ -43,7 +43,8 @@ public class DemandaDetalleServlet extends HttpServlet {
             return;
         }
 
-        List<MesaDisponible> mesasDisponibles = demanda.isPendiente()
+        // Las mesas solo sirven para dictaminar; el administrador general solo consulta
+        List<MesaDisponible> mesasDisponibles = demanda.isPendiente() && !usuario.isAdministradorGeneral()
                 ? demandaDao.listarMesasPorMateria(demanda.getClaveMateria(), demanda.getClaveJuzgado())
                 : List.of();
 

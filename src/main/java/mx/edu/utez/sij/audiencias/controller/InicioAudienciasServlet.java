@@ -5,21 +5,106 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import mx.edu.utez.sij.audiencias.model.Dashboard;
+import mx.edu.utez.sij.audiencias.model.DashboardAbogado;
+import mx.edu.utez.sij.audiencias.service.DashboardService;
+import mx.edu.utez.sij.audiencias.service.DashboardAbogadoService;
+
+import mx.edu.utez.sij.nucleo.acceso.Acceso;
+import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 import mx.edu.utez.sij.nucleo.web.Vistas;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
-/**
- * Página de inicio del módulo (/audiencias). Cámbienla por el inicio según el rol que pide su DFR.
- * Vista: WEB-INF/jsp/audiencias/inicio.jsp
- *
- * TODO: revisar el rol cuando los integradores agreguen el inicio de sesión.
- */
 @WebServlet("/audiencias")
 public class InicioAudienciasServlet extends HttpServlet {
 
+    private final DashboardService dashboardService =
+            new DashboardService();
+
+    private final DashboardAbogadoService dashboardAbogadoService =
+            new DashboardAbogadoService();
+
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        Vistas.mostrar(request, response, "audiencias/inicio");
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws ServletException, IOException {
+
+        UsuarioSesion usuario = Acceso.usuario(request);
+
+        if (usuario == null) {
+
+            response.sendRedirect(
+                    request.getContextPath() + "/login"
+            );
+
+            return;
+        }
+
+        // El administrador general ve el inicio del administrador, solo para consultar
+        boolean adminGeneral = usuario.isAdministradorGeneral();
+
+        if (!adminGeneral && (!"user_Aud".equals(usuario.getTabla()) ||
+                (!"AUDIENCIAS_ADMIN".equals(usuario.getRol()) &&
+                        !"AUDIENCIAS_ABOGADO".equals(usuario.getRol())))) {
+
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN
+            );
+
+            return;
+        }
+
+        response.setHeader("Cache-Control", "no-store");
+
+        try {
+
+            if (adminGeneral || "AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
+
+                Dashboard dashboard =
+                        dashboardService.obtenerDashboard();
+
+                request.setAttribute(
+                        "dashboard",
+                        dashboard
+                );
+
+                Vistas.mostrar(
+                        request,
+                        response,
+                        "audiencias/inicio"
+                );
+
+            } else if ("AUDIENCIAS_ABOGADO".equals(usuario.getRol())) {
+
+                int idAbogado =
+                        Math.toIntExact(usuario.getId());
+
+                DashboardAbogado dashboard =
+                        dashboardAbogadoService.obtenerDashboard(
+                                idAbogado
+                        );
+
+                request.setAttribute(
+                        "dashboard",
+                        dashboard
+                );
+
+                Vistas.mostrar(
+                        request,
+                        response,
+                        "audiencias/inicioAbogado"
+                );
+            }
+
+        } catch (SQLException e) {
+
+            throw new ServletException(
+                    "Error al cargar el panel de audiencias.",
+                    e
+            );
+        }
     }
 }

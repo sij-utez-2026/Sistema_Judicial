@@ -5,13 +5,14 @@
 <%-- RF 3.1 Registro de perito (boceto docs/modulos/peritajes-figma-registro.png) --%>
 <t:layout titulo="Registrar perito" modulo="peritajes" seccion="peritos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:attribute name="scripts">
         <script src="<c:url value='/recursos/peritajes/js/peritos.js'/>"></script>
     </jsp:attribute>
     <jsp:body>
         <n:migas><a href="<c:url value='/peritajes/peritos'/>">Catálogo de peritos</a> / Registrar perito</n:migas>
+        <n:regresar url="/peritajes/peritos" texto="Regresar al catálogo"/>
         <n:encabezado titulo="Registrar perito"
                       descripcion="Capture los datos del padrón. Los campos con * son obligatorios."/>
 
@@ -46,15 +47,6 @@
                                value="<c:out value='${peritoForm.correo}'/>">
                         <n:error campo="correo"/>
                         <div class="form-text">Con este correo iniciará sesión. No se podrá cambiar después del registro.</div>
-                    </div>
-                    <%-- N1: Perito o Perito Administrador (este además administra el módulo) --%>
-                    <div class="col-md-6">
-                        <label for="rol" class="form-label">Tipo de usuario *</label>
-                        <select id="rol" name="rol" class="form-select">
-                            <option value="<c:out value='${rolPerito}'/>"${peritoForm.rolSistema eq rolPerito ? ' selected' : ''}>Perito Judicial</option>
-                            <option value="<c:out value='${rolPeritoAdmin}'/>"${peritoForm.rolSistema eq rolPeritoAdmin ? ' selected' : ''}>Perito Administrador</option>
-                        </select>
-                        <div class="form-text">El Perito Administrador atiende sus casos y además administra el módulo.</div>
                     </div>
 
                     <div class="col-12 sij-texto-chico">

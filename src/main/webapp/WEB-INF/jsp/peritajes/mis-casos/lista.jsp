@@ -3,16 +3,17 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%--
-  RF 4.1 Mis peritajes (Perito y Perito Administrador). Bocetos "Perito Administrador · Mis Peritajes" y
+  RF 4.1 Mis peritajes (Perito). Bocetos "Perito Administrador · Mis Peritajes" y
   "Perito Judicial · Mi espacio" (docs/modulos/Nathaly/).
   Sin "Fecha límite" (el DFR dice que no hay) y sin el panel de notificaciones (es del núcleo: /notificaciones).
 --%>
 <t:layout titulo="Mis peritajes" modulo="peritajes" seccion="mis-casos">
     <jsp:attribute name="estilos">
-        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css'/>">
+        <link rel="stylesheet" href="<c:url value='/recursos/peritajes/css/peritajes.css?v=4'/>">
     </jsp:attribute>
     <jsp:body>
         <n:migas>Mis peritajes</n:migas>
+        <n:regresar url="/peritajes" texto="Regresar al inicio"/>
 
         <n:encabezado titulo="Mis peritajes"
                       descripcion="Trabajo técnico personal · Solo se muestran los expedientes asignados a su cuenta."/>

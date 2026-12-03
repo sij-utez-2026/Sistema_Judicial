@@ -61,7 +61,7 @@ flowchart RL
 | Rama | Qué tiene | Quién la cambia |
 | :---- | :---- | :---- |
 | `main` | La versión que se entrega | El líder general, desde `develop`, al final de cada sprint |
-| `develop` | Los 5 módulos juntos | Los integradores, con PR desde `equipo-N` |
+| `develop` | Los 4 módulos juntos | Los integradores, con PR desde `equipo-N` |
 | `equipo-1` … `equipo-5` | Lo terminado de cada equipo | El propio equipo, con PR desde las ramas personales |
 | `equipo-N/<tarea>` | Lo que estás haciendo **tú** | Solo tú |
 
@@ -94,7 +94,7 @@ flowchart RL
 | 2 | Audiencias | `.../sij/audiencias/`, `src/main/webapp/WEB-INF/jsp/audiencias/`, `src/main/webapp/recursos/audiencias/`, `bd/*_audiencias.sql` |
 | 3 | Peritajes | `.../sij/peritajes/`, `src/main/webapp/WEB-INF/jsp/peritajes/`, `src/main/webapp/recursos/peritajes/`, `bd/*_peritajes.sql` |
 | 4 | Segunda Instancia | `.../sij/segunda/`, `src/main/webapp/WEB-INF/jsp/segunda/`, `src/main/webapp/recursos/segunda/`, `bd/*_segunda.sql` |
-| 5 | Copias Certificadas | `.../sij/copias/`, `src/main/webapp/WEB-INF/jsp/copias/`, `src/main/webapp/recursos/copias/`, `bd/*_copias.sql` |
+| 5 | Copias Certificadas (sección de Oficialía) | `.../sij/copias/`, `src/main/webapp/WEB-INF/jsp/copias/`, `src/main/webapp/recursos/copias/`, `bd/*_copias.sql` |
 
 Si necesitas cambiar algo **fuera** de tus carpetas, abre un issue y avisa a los integradores. Ver `docs/FLUJO_DE_TRABAJO.md`, sección 2.
 
