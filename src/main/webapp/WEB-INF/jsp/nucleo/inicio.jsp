@@ -16,7 +16,7 @@
             <div class="col-md-6 col-xl-3">
                 <a class="sij-tarjeta p-4 h-100 d-block text-reset text-decoration-none" href="<c:url value='/${m.prefijo}'/>">
                     <div class="sij-texto-chico mb-1">
-                        <c:out value="${m.sigla}"/> · Equipo <c:out value="${m.equipo}"/>
+                        <c:out value="${m.sigla}"/>
                     </div>
                     <h2 class="sij-tarjeta-titulo mb-1"><c:out value="${m.nombre}"/></h2>
                     <p class="sij-descripcion mb-0"><c:out value="${m.descripcion}"/></p>
