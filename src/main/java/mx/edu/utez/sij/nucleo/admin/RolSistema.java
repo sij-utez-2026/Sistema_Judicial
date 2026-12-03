@@ -24,11 +24,11 @@ public enum RolSistema {
     SISTEMA_ADMIN("user_Ofc", "Administrador general", "Sistema"),
     OFICIALIA_ADMIN("user_Ofc", "Administrador de Oficialía", "Oficialía de Partes"),
     OFICIALIA_PERSONAL("user_Ofc", "Personal de Oficialía de Partes", "Oficialía de Partes"),
-    OFICIALIA_REVISOR("user_Ofc", "Revisor de procedencia", "Oficialía de Partes"),
+    OFICIALIA_REVISOR("user_Ofc", "Revisor de Oficialía", "Oficialía de Partes"),
     AUDIENCIAS_ADMIN("user_Aud", "Administrador de Audiencias", "Audiencias"),
     AUDIENCIAS_ABOGADO("user_Aud", "Abogado de audiencia", "Audiencias"),
     PERITAJES_ADMIN("user_Per", "Administrador de Peritajes", "Peritajes"),
-    PERITAJES_PERITO("user_Per", "Perito", "Peritajes"),
+    PERITAJES_PERITO("user_Per", "Perito Judicial", "Peritajes"),
     SEGUNDA_ADMIN("user_Seg", "Administrador de Segunda Instancia", "Segunda Instancia"),
     SEGUNDA_MAGISTRADO("user_Seg", "Magistrado", "Segunda Instancia");
 

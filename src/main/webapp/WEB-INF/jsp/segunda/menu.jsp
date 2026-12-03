@@ -8,6 +8,11 @@
   - FiltroNucleo valida la sesión y el rol; SegundaPermisos agrega el permiso fino del módulo.
   - El administrador general (segundaEsGeneral) solo consulta: sin ponencias, resoluciones, reasignación ni perfil.
 --%>
+<%-- Mismas reglas que SegundaPermisos, con usuarioSesion (núcleo): el menú es el mismo en todas las pantallas,
+     también en las del núcleo (Cambiar contraseña), donde no se ejecuta Segunda.usuarioActual(...) --%>
+<c:set var="segundaEsAdmin" value="${usuarioSesion.rol eq 'SEGUNDA_ADMIN'}"/>
+<c:set var="segundaEsGeneral" value="${usuarioSesion.administradorGeneral}"/>
+<c:set var="segundaConsulta" value="${segundaEsAdmin or segundaEsGeneral}"/>
 <n:menu-item clave="inicio"       url="/segunda/inicio"             texto="Inicio"            icono="inicio"/>
 <n:menu-item clave="tocas"        url="/segunda/tocas"              texto="${segundaConsulta ? 'Tocas' : 'Mis tocas'}" icono="carpeta"/>
 <c:if test="${not segundaEsGeneral}">
