@@ -287,8 +287,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     cargarDatos();
 
+    // El botón no está cuando el administrador general solo consulta
     document.getElementById("btnNuevaMesa")
-        .addEventListener("click", nuevaMesa);
+        ?.addEventListener("click", nuevaMesa);
 
     document.getElementById("buscador")
         .addEventListener("input", filtrarMesas);
@@ -308,13 +309,13 @@ document.addEventListener("DOMContentLoaded", function () {
     mesas.forEach(function (fila) {
 
         fila.querySelector(".btnEditarMesa")
-            .addEventListener("click", function () {
+            ?.addEventListener("click", function () {
 
                 editarMesa(fila);
             });
 
         fila.querySelector(".btnCambiarEstado")
-            .addEventListener("click", function () {
+            ?.addEventListener("click", function () {
 
                 cambiarEstado(fila);
             });

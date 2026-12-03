@@ -110,6 +110,22 @@
                             </c:choose>
                         </div>
 
+                        <%-- Solo el administrador de Audiencias: administra las mesas de UN juzgado (user_Aud.clave_juzgado) --%>
+                        <c:if test="${not edicion or usuarioActualEditado.requiereJuzgado}">
+                            <div class="col-md-6">
+                                <label for="idJuzgado" class="form-label">Juzgado${edicion ? ' *' : ''}</label>
+                                <select id="idJuzgado" name="idJuzgado" class="form-select">
+                                    <option value="">Seleccione…</option>
+                                    <c:forEach var="j" items="${juzgados}">
+                                        <option value="<c:out value='${j.id()}'/>"${j.id() eq usuarioForm.idJuzgado ? ' selected' : ''}><c:out value="${j.texto()}"/></option>
+                                    </c:forEach>
+                                </select>
+                                <div class="form-text">
+                                    <c:out value="${edicion ? 'Juzgado cuyas mesas administra.' : 'Obligatorio solo para el administrador de Audiencias: administra las mesas de ese juzgado.'}"/>
+                                </div>
+                            </div>
+                        </c:if>
+
                         <c:if test="${not edicion}">
                             <div class="col-12 sij-texto-chico">
                                 La contraseña temporal la genera el sistema al guardar y se muestra una sola vez.

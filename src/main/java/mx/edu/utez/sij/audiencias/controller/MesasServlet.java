@@ -66,7 +66,8 @@ public class MesasServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        if (!verificarPermisos(request, response)) {
+        // Consulta: también el administrador general (solo ve)
+        if (!AudienciasPermisos.verificarConsulta(request, response)) {
             return;
         }
 
@@ -74,12 +75,16 @@ public class MesasServlet extends HttpServlet {
 
         UsuarioSesion usuario = Acceso.usuario(request);
 
-        int idAdministrador =
-                Math.toIntExact(usuario.getId());
-
         try {
 
-            cargarDatos(request, idAdministrador);
+            if (usuario.isAdministradorGeneral()) {
+                // No tiene juzgado: ve las mesas de todos los juzgados, sin poder registrar ni editar
+                request.setAttribute("mesas", mesaService.listarTodas());
+                request.setAttribute("materias", materiaService.listarActivas());
+                request.setAttribute("abogados", catalogoService.listarAbogadosActivos());
+            } else {
+                cargarDatos(request, Math.toIntExact(usuario.getId()));
+            }
 
             Vistas.mostrar(
                     request,

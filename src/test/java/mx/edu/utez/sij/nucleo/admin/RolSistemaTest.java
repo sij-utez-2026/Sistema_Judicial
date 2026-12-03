@@ -48,6 +48,9 @@ class RolSistemaTest {
         // El de Oficialía es administrador, pero se registra junto con su oficialía
         assertTrue(RolSistema.OFICIALIA_ADMIN.isAdministrador());
         assertFalse(RolSistema.OFICIALIA_ADMIN.isRegistrableEnUsuarios());
+        // El de Audiencias necesita su juzgado (administra las mesas de ese juzgado)
+        assertTrue(RolSistema.AUDIENCIAS_ADMIN.isRequiereJuzgado());
+        assertFalse(RolSistema.PERITAJES_ADMIN.isRequiereJuzgado());
         // El resto los registra su módulo
         for (RolSistema r : List.of(RolSistema.OFICIALIA_PERSONAL, RolSistema.OFICIALIA_REVISOR,
                 RolSistema.AUDIENCIAS_ABOGADO, RolSistema.PERITAJES_PERITO, RolSistema.SEGUNDA_MAGISTRADO)) {

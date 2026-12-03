@@ -167,8 +167,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     cargarAbogados();
 
+    // El botón no está cuando el administrador general solo consulta
     document.getElementById("btnNuevoAbogado")
-        .addEventListener("click", nuevoAbogado);
+        ?.addEventListener("click", nuevoAbogado);
 
     document.getElementById("buscador")
         .addEventListener("input", filtrarAbogados);
@@ -179,10 +180,10 @@ document.addEventListener("DOMContentLoaded", function () {
     abogados.forEach(function (fila) {
 
         fila.querySelector(".btnEditarAbogado")
-            .addEventListener("click", () => editarAbogado(fila));
+            ?.addEventListener("click", () => editarAbogado(fila));
 
         fila.querySelector(".btnCambiarEstado")
-            .addEventListener("click", () => cambiarEstado(fila));
+            ?.addEventListener("click", () => cambiarEstado(fila));
     });
 
     document.getElementById("formAbogado")

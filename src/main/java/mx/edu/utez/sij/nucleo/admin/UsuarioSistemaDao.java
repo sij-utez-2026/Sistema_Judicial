@@ -28,6 +28,8 @@ public class UsuarioSistemaDao {
 
     public static final int TAMANO_PAGINA = 25;
 
+    static final String MENSAJE_JUZGADO = "Seleccione el juzgado activo que administrará el administrador de Audiencias";
+
     private static final String UNION;
 
     static {
@@ -114,24 +116,33 @@ public class UsuarioSistemaDao {
             return "Seleccione un tipo de usuario válido: solo se registran administradores";
         }
         String correo = usuario.getCorreo().trim().toLowerCase(Locale.ROOT);
+        boolean conJuzgado = rol.isRequiereJuzgado();
         String duplicado = "Ya existe un usuario con el correo " + correo + " (los correos no se repiten en todo el sistema)";
         try (Connection con = ConexionBD.obtener()) {
             if (existeCorreo(con, correo)) {
                 return duplicado;
             }
+            if (conJuzgado && !esJuzgadoActivo(con, usuario.getIdJuzgado())) {
+                return MENSAJE_JUZGADO;
+            }
             con.setAutoCommit(false);
             try {
                 long idRol = asegurarRol(con, rol.name());
                 long id;
+                // El administrador de Audiencias lleva además su juzgado (user_Aud.clave_juzgado)
                 try (PreparedStatement ps = con.prepareStatement("INSERT INTO " + rol.getTabla()
-                        + " (nombre, apellido_paterno, apellido_materno, correo, contrasena, id_rol, Status)"
-                        + " VALUES (?, ?, ?, ?, ?, ?, TRUE)", Statement.RETURN_GENERATED_KEYS)) {
+                        + " (nombre, apellido_paterno, apellido_materno, correo, contrasena, id_rol, Status"
+                        + (conJuzgado ? ", clave_juzgado" : "") + ")"
+                        + " VALUES (?, ?, ?, ?, ?, ?, TRUE" + (conJuzgado ? ", ?" : "") + ")", Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, usuario.getNombre().trim());
                     ps.setString(2, usuario.getApellidoPaterno().trim());
                     ps.setString(3, vacioANull(usuario.getApellidoMaterno()));
                     ps.setString(4, correo);
                     ps.setString(5, contrasenaCifrada);
                     ps.setLong(6, idRol);
+                    if (conJuzgado) {
+                        ps.setLong(7, usuario.getIdJuzgado());
+                    }
                     ps.executeUpdate();
                     try (ResultSet llaves = ps.getGeneratedKeys()) {
                         llaves.next();
@@ -169,6 +180,16 @@ public class UsuarioSistemaDao {
             }
             if (!actual.isAdministrador()) {
                 return "El administrador general solo administra a los administradores. A los demás usuarios los administra el administrador de su módulo";
+            }
+            if (actual.isRequiereJuzgado()) {
+                if (!esJuzgadoActivo(con, datos.getIdJuzgado())) {
+                    return MENSAJE_JUZGADO;
+                }
+                try (PreparedStatement ps = con.prepareStatement("UPDATE user_Aud SET clave_juzgado = ? WHERE id_usuario = ?")) {
+                    ps.setLong(1, datos.getIdJuzgado());
+                    ps.setLong(2, actual.getId());
+                    ps.executeUpdate();
+                }
             }
             try (PreparedStatement ps = con.prepareStatement("UPDATE " + actual.getTabla()
                     + " SET nombre = ?, apellido_paterno = ?, apellido_materno = ? WHERE id_usuario = ?")) {
@@ -218,7 +239,53 @@ public class UsuarioSistemaDao {
                 + " u.correo, u.Status, r.rol FROM " + tabla + " u JOIN Rol r ON r.id_rol = u.id_rol WHERE u.id_usuario = ?")) {
             ps.setLong(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? leer(rs, tabla) : null;
+                if (!rs.next()) {
+                    return null;
+                }
+                UsuarioSistema u = leer(rs, tabla);
+                if (u.isRequiereJuzgado()) {
+                    u.setIdJuzgado(juzgadoDeAudiencias(con, id));
+                }
+                return u;
+            }
+        }
+    }
+
+    /** Juzgados activos (catálogo de Oficialía) para elegir el del administrador de Audiencias. */
+    public List<JuzgadoOpcion> juzgadosActivos() {
+        List<JuzgadoOpcion> juzgados = new ArrayList<>();
+        try (Connection con = ConexionBD.obtener();
+             PreparedStatement ps = con.prepareStatement("SELECT j.id_juzgado, j.nombre, d.nombre AS distrito"
+                     + " FROM juzgado_Ofc j JOIN distrito_Ofc d ON d.id_distrito = j.id_distrito"
+                     + " WHERE j.estado = 'ACTIVO' AND d.estado = 'ACTIVO' ORDER BY d.nombre, j.nombre");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                juzgados.add(new JuzgadoOpcion(rs.getLong("id_juzgado"),
+                        rs.getString("nombre") + " · " + rs.getString("distrito")));
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron consultar los juzgados", e);
+        }
+        return juzgados;
+    }
+
+    private boolean esJuzgadoActivo(Connection con, Long idJuzgado) throws SQLException {
+        if (idJuzgado == null) {
+            return false;
+        }
+        try (PreparedStatement ps = con.prepareStatement("SELECT 1 FROM juzgado_Ofc WHERE id_juzgado = ? AND estado = 'ACTIVO'")) {
+            ps.setLong(1, idJuzgado);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private Long juzgadoDeAudiencias(Connection con, Long id) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT clave_juzgado FROM user_Aud WHERE id_usuario = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getObject("clave_juzgado", Long.class) : null;
             }
         }
     }

@@ -110,6 +110,14 @@ public enum RolSistema {
     }
 
     /**
+     * El administrador de Audiencias administra las mesas de UN juzgado (user_Aud.clave_juzgado): al registrarlo
+     * o editarlo hay que elegir su juzgado.
+     */
+    public boolean isRequiereJuzgado() {
+        return this == AUDIENCIAS_ADMIN;
+    }
+
+    /**
      * Los que se registran en /admin/usuarios: los administradores, menos OFICIALIA_ADMIN, que se registra junto
      * con su oficialía para quedar ligado a ella (oficialia_personal_Ofc).
      */

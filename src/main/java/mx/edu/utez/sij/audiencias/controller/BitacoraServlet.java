@@ -9,8 +9,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.audiencias.model.Bitacora;
 import mx.edu.utez.sij.audiencias.service.BitacoraService;
 
-import mx.edu.utez.sij.nucleo.acceso.Acceso;
-import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 import mx.edu.utez.sij.nucleo.web.Vistas;
 
 import java.io.IOException;
@@ -23,41 +21,13 @@ public class BitacoraServlet extends HttpServlet {
     private final BitacoraService bitacoraService =
             new BitacoraService();
 
-    private boolean verificarPermisos(
-            HttpServletRequest request,
-            HttpServletResponse response)
-            throws IOException {
-
-        UsuarioSesion usuario = Acceso.usuario(request);
-
-        if (usuario == null) {
-
-            response.sendRedirect(
-                    request.getContextPath() + "/login"
-            );
-
-            return false;
-        }
-
-        if (!"user_Aud".equals(usuario.getTabla()) ||
-                !"AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
-
-            response.sendError(
-                    HttpServletResponse.SC_FORBIDDEN
-            );
-
-            return false;
-        }
-
-        return true;
-    }
-
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        if (!verificarPermisos(request, response)) {
+        // Consulta: también el administrador general (solo ve)
+        if (!AudienciasPermisos.verificarConsulta(request, response)) {
             return;
         }
 

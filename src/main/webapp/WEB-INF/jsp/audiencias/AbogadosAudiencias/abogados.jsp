@@ -23,11 +23,13 @@
                     titulo="Gestión de abogados"
                     descripcion="Consulta y administra los abogados de audiencias registrados"/>
 
+            <c:if test="${not usuarioSesion.administradorGeneral}">
             <button type="button"
                     id="btnNuevoAbogado"
                     class="btn aud-btn-verde">
                 + Registrar abogado
             </button>
+            </c:if>
 
         </div>
 
@@ -175,6 +177,7 @@
 
                             <td class="text-nowrap">
 
+                                <c:if test="${not usuarioSesion.administradorGeneral}">
                                 <button type="button"
                                         class="btn btn-sm aud-btn-editar me-2 btnEditarAbogado">
                                     Editar
@@ -194,6 +197,7 @@
                                     </c:choose>
 
                                 </button>
+                                </c:if>
 
                             </td>
 

@@ -127,6 +127,28 @@ public class MesaDAO {
         return mesas;
     }
 
+    /** Las mesas de todos los juzgados (consulta del administrador general). */
+    public List<Mesa> listarTodas() throws SQLException {
+
+        List<Mesa> mesas = new ArrayList<>();
+
+        String sql = CONSULTA_MESAS + """
+                ORDER BY m.nombre_mesa
+                """;
+
+        try (Connection con = ConexionBD.obtener();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+
+                mesas.add(mapearMesa(rs));
+            }
+        }
+
+        return mesas;
+    }
+
     public Mesa buscarPorId(int idMesa,
                             int claveJuzgado)
             throws SQLException {

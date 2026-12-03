@@ -45,6 +45,11 @@ public class MesaService {
         );
     }
 
+    /** Las mesas de todos los juzgados (consulta del administrador general). */
+    public List<Mesa> listarTodas() throws SQLException {
+        return mesaDAO.listarTodas();
+    }
+
     public Mesa buscarPorId(int idMesa,
                             int idAdministrador)
             throws SQLException {

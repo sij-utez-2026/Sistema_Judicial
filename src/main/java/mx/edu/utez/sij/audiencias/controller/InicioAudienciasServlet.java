@@ -43,9 +43,12 @@ public class InicioAudienciasServlet extends HttpServlet {
             return;
         }
 
-        if (!"user_Aud".equals(usuario.getTabla()) ||
+        // El administrador general ve el inicio del administrador, solo para consultar
+        boolean adminGeneral = usuario.isAdministradorGeneral();
+
+        if (!adminGeneral && (!"user_Aud".equals(usuario.getTabla()) ||
                 (!"AUDIENCIAS_ADMIN".equals(usuario.getRol()) &&
-                        !"AUDIENCIAS_ABOGADO".equals(usuario.getRol()))) {
+                        !"AUDIENCIAS_ABOGADO".equals(usuario.getRol())))) {
 
             response.sendError(
                     HttpServletResponse.SC_FORBIDDEN
@@ -58,7 +61,7 @@ public class InicioAudienciasServlet extends HttpServlet {
 
         try {
 
-            if ("AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
+            if (adminGeneral || "AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
 
                 Dashboard dashboard =
                         dashboardService.obtenerDashboard();

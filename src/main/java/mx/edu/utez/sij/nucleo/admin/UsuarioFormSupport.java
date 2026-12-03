@@ -22,6 +22,7 @@ final class UsuarioFormSupport {
         u.setApellidoMaterno(Parametros.crudo(request, "apellidoMaterno"));
         u.setCorreo(Parametros.crudo(request, "correo"));
         u.setRol(Parametros.texto(request, "rol"));
+        u.setIdJuzgado(Parametros.numero(request, "idJuzgado"));   // solo lo usa el administrador de Audiencias
         return u;
     }
 
@@ -29,5 +30,6 @@ final class UsuarioFormSupport {
     // En la edición el tipo de usuario no cambia (tabla != null) y no hace falta la lista.
     static void datosDelFormulario(HttpServletRequest request, String tabla) {
         request.setAttribute("rolesAgrupados", tabla == null ? RolSistema.registrables() : Map.of());
+        request.setAttribute("juzgados", new UsuarioSistemaDao().juzgadosActivos());
     }
 }
