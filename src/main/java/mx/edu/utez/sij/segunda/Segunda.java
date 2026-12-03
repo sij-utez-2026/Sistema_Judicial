@@ -54,6 +54,9 @@ public final class Segunda {
         if (usuario != null) {
             request.setAttribute("segundaUsuario", usuario);
             request.setAttribute("segundaEsAdmin", SegundaPermisos.esAdmin(usuario));
+            // El administrador general ve lo de administración, pero solo para consultar
+            request.setAttribute("segundaConsulta", SegundaPermisos.puedeConsultar(usuario));
+            request.setAttribute("segundaEsGeneral", SegundaPermisos.esAdministradorGeneral(usuario));
             request.setAttribute("segundaEsMagistrado", SegundaPermisos.esMagistrado(usuario));
         }
         return usuario;

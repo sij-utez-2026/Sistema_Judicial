@@ -18,7 +18,7 @@ public class BitacoraDetalleServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         UsuarioSesion usuario = Segunda.usuarioActual(request);
-        if (usuario == null || !SegundaPermisos.esAdmin(usuario)) { response.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
+        if (usuario == null || !SegundaPermisos.puedeConsultar(usuario)) { response.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
         Long id = Parametros.numero(request, "id");
         if (id == null) { Vistas.noEncontrado(response); return; }
         var registro = Segunda.bitacoraDao().buscar(id);

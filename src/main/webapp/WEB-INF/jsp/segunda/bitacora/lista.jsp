@@ -7,6 +7,7 @@
   <jsp:body>
     <n:migas>Bitácora</n:migas>
     <n:encabezado titulo="Bitácora de Segunda Instancia" descripcion="Consulta de los movimientos registrados en el módulo."/>
+    <div class="d-flex flex-wrap gap-2 my-3"><a class="btn btn-sij-secundario" href="<c:url value='/segunda'/>">Volver a Segunda Instancia</a></div>
     <c:if test="${not empty error}"><div class="sij-aviso sij-aviso-advertencia p-3 mb-3"><c:out value="${error}"/></div></c:if>
     <form class="row g-2 my-3" method="get" action="<c:url value='/segunda/bitacora'/>">
       <div class="col-lg-4 col-md-6"><input type="search" class="form-control" name="q" value="<c:out value='${q}'/>" placeholder="Buscar por acción, origen, usuario o detalle"></div>

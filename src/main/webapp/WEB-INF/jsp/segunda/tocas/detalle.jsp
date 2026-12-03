@@ -3,7 +3,7 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
-<%-- Detalle de la toca con expediente completo (RF 6.1) + Ponencias (RF 5.2) + Cancelación (RF 5.3) --%>
+<%-- Detalle integrado de la toca, antecedentes disponibles y acciones vigentes. --%>
 <t:layout titulo="Toca ${toca.folioToca}" modulo="segunda" seccion="tocas">
     <jsp:attribute name="estilos">
         <link rel="stylesheet" href="<c:url value='/recursos/segunda/css/pantallas.css'/>">
@@ -78,7 +78,7 @@
                 </div>
             </n:tarjeta>
 
-            <n:tarjeta titulo="Expediente">
+            <n:tarjeta titulo="Expediente integrado">
                 <c:choose>
                     <c:when test="${empty expediente}">
                         <div class="sij-descripcion">Sin datos del expediente.</div>
@@ -140,7 +140,12 @@
                                     <td><c:out value="${a.fechaHora}"/></td>
                                     <td><c:out value="${a.tipo}"/></td>
                                     <td><c:out value="${a.estado}"/></td>
-                                    <td><c:out value="${a.resultado}"/></td>
+                                    <td>
+                                        <c:out value="${a.resultado}"/>
+                                        <c:if test="${not empty a.acuerdos}">
+                                            <div class="text-muted mt-1"><c:out value="${a.acuerdos}"/></div>
+                                        </c:if>
+                                    </td>
                                 </tr>
                             </c:forEach>
                             </tbody>

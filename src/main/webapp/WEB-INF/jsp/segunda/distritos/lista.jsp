@@ -14,6 +14,10 @@
   <n:encabezado titulo="Distritos judiciales"
                 descripcion="Catálogo de distritos que administra Oficialía de Partes. Solo consulta."/>
 
+  <div class="d-flex flex-wrap gap-2 my-3">
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda'/>">Volver a Segunda Instancia</a>
+  </div>
+
   <n:tarjeta sinRelleno="true" clase="sin-listado">
     <c:choose>
       <c:when test="${empty distritos}">
@@ -50,5 +54,4 @@
         </div>
     </jsp:body>
 </t:layout>
-
 

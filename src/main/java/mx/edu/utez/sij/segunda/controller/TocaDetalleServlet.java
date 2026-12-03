@@ -13,16 +13,16 @@ import mx.edu.utez.sij.segunda.service.TocaService;
 import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 
 /**
- * Detalle de la toca con el expediente completo (RF 6.1).
+ * Detalle de la toca con información integrada del expediente (RF 6.1).
  * URL: GET /segunda/tocas/detalle?id=5
  * Vista: WEB-INF/jsp/segunda/tocas/detalle.jsp
  *
  * Un magistrado solo puede ver las tocas de su sala. Un admin puede ver todas.
  *
- * TODO: solo SEGUNDA_MAGISTRADO y SEGUNDA_ADMIN, cuando exista el inicio de sesión.
  */
 @WebServlet("/segunda/tocas/detalle")
 public class TocaDetalleServlet extends HttpServlet {
@@ -32,6 +32,8 @@ public class TocaDetalleServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // El administrador general solo consulta: no ve ponencias, resoluciones, documentos ni el expediente
+        if (SegundaPermisos.bloqueaAdministradorGeneral(request, response)) return;
         Long id = Parametros.numero(request, "id");
         if (id == null) {
             Vistas.noEncontrado(response);
@@ -52,20 +54,40 @@ public class TocaDetalleServlet extends HttpServlet {
 
         request.setAttribute("toca", toca.get());
         request.setAttribute("usuario", usuario);
-        request.setAttribute("apelacionPdfDisponible", Segunda.documentoDao()
-                .buscarUltimo(toca.get().getId(), "Escrito de apelación").isPresent());
+        // El documento de apelación es opcional. No debe impedir que se muestre
+        // el detalle si el dump todavía no contiene documentos_Seg o el registro.
+        boolean apelacionPdfDisponible = false;
+        try {
+            apelacionPdfDisponible = Segunda.documentoDao()
+                    .buscarUltimo(toca.get().getId(), "Escrito de apelación").isPresent();
+        } catch (RuntimeException ignored) {
+            // La toca y sus datos principales siguen siendo consultables.
+        }
+        request.setAttribute("apelacionPdfDisponible", apelacionPdfDisponible);
         request.setAttribute("expediente", tocaService.expedienteDe(toca.get()));
         request.setAttribute("audiencias", tocaService.audienciasDe(toca.get()));
         request.setAttribute("resolucionPrimera", tocaService.resolucionPrimeraDe(toca.get()));
         request.setAttribute("dictamenes", tocaService.dictamenesDe(toca.get()));
-        request.setAttribute("ponencias", Segunda.ponenciaService().deToca(id));
-        request.setAttribute("ponenciaHoy", Segunda.ponenciaService().tienePonenciaHoy(id));
-        request.setAttribute("resolucionVigente",
-                Segunda.resolucionService().deToca(id).stream()
-                        .filter(r -> "VIGENTE".equals(r.getEstado().name()))
-                        .findFirst().orElse(null));
+        List<?> ponencias = List.of();
+        boolean ponenciaHoy = false;
+        Object resolucionVigente = null;
+        try {
+            ponencias = Segunda.ponenciaService().deToca(id);
+            ponenciaHoy = Segunda.ponenciaService().tienePonenciaHoy(id);
+        } catch (RuntimeException ignored) {
+            // Las ponencias son información complementaria del detalle.
+        }
+        try {
+            resolucionVigente = Segunda.resolucionService().deToca(id).stream()
+                    .filter(r -> "VIGENTE".equals(r.getEstado().name()))
+                    .findFirst().orElse(null);
+        } catch (RuntimeException ignored) {
+            // La resolución es información complementaria del detalle.
+        }
+        request.setAttribute("ponencias", ponencias);
+        request.setAttribute("ponenciaHoy", ponenciaHoy);
+        request.setAttribute("resolucionVigente", resolucionVigente);
 
         Vistas.mostrar(request, response, "segunda/tocas/detalle");
     }
 }
-
