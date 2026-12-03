@@ -138,21 +138,11 @@ public class DistritoDao {
     }
 
     public String toggleEstado(String clave) {
-        Distrito actual = getById(clave);
-        if (actual == null) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se encontró el distrito especificado.";
         }
-        String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE distrito_Ofc SET estado = ? WHERE id_distrito = ?";
-        try (Connection con = ConexionOficialia.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, nuevoEstado);
-            ps.setInt(2, Integer.parseInt(actual.getClave()));
-            ps.executeUpdate();
-            return null;
-        } catch (SQLException e) {
-            throw new IllegalStateException("No se pudo cambiar el estado del distrito", e);
-        }
+        return ConexionOficialia.alternarEstadoCatalogo(ConexionOficialia.CatalogoEstado.DISTRITO, id);
     }
 
     public String eliminar(String clave) {

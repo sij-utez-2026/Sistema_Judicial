@@ -122,21 +122,11 @@ public class MateriaDao {
     }
 
     public String toggleEstado(String clave) {
-        Materia actual = getById(clave);
-        if (actual == null) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se encontró la materia especificada.";
         }
-        String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE materia_Ofc SET estado = ? WHERE id_materia = ?";
-        try (Connection con = ConexionOficialia.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, nuevoEstado);
-            ps.setInt(2, Integer.parseInt(actual.getClave()));
-            ps.executeUpdate();
-            return null;
-        } catch (SQLException e) {
-            throw new IllegalStateException("No se pudo cambiar el estado de la materia", e);
-        }
+        return ConexionOficialia.alternarEstadoCatalogo(ConexionOficialia.CatalogoEstado.MATERIA, id);
     }
 
     public String eliminar(String clave) {

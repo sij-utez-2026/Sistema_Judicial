@@ -190,21 +190,11 @@ public class JuzgadoDao {
     }
 
     public String toggleEstado(String clave) {
-        Juzgado actual = getById(clave);
-        if (actual == null) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se encontró el juzgado especificado.";
         }
-        String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE juzgado_Ofc SET estado = ? WHERE id_juzgado = ?";
-        try (Connection con = ConexionOficialia.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, nuevoEstado);
-            ps.setInt(2, Integer.parseInt(actual.getClave()));
-            ps.executeUpdate();
-            return null;
-        } catch (SQLException e) {
-            throw new IllegalStateException("No se pudo cambiar el estado del juzgado", e);
-        }
+        return ConexionOficialia.alternarEstadoCatalogo(ConexionOficialia.CatalogoEstado.JUZGADO, id);
     }
 
     public String eliminar(String clave) {

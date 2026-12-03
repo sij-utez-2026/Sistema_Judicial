@@ -234,21 +234,11 @@ public class OficialiaDao {
     }
 
     public String toggleEstado(String clave) {
-        Oficialia actual = getById(clave);
-        if (actual == null) {
+        Integer id = parsearId(clave);
+        if (id == null) {
             return "No se encontró la oficialía especificada.";
         }
-        String nuevoEstado = actual.isActivo() ? "INACTIVO" : "ACTIVO";
-        String sql = "UPDATE oficialia_Ofc SET estado = ? WHERE id_oficialia = ?";
-        try (Connection con = ConexionOficialia.obtener();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, nuevoEstado);
-            ps.setInt(2, Integer.parseInt(actual.getClave()));
-            ps.executeUpdate();
-            return null;
-        } catch (SQLException e) {
-            throw new IllegalStateException("No se pudo cambiar el estado de la oficialía", e);
-        }
+        return ConexionOficialia.alternarEstadoCatalogo(ConexionOficialia.CatalogoEstado.OFICIALIA, id);
     }
 
     public String eliminar(String clave) {
