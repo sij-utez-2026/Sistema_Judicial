@@ -16,7 +16,7 @@ import java.io.IOException;
 // RF 3.4 Baja o reactivación de perito (no se borra).
 // URL: POST /peritajes/peritos/estado  con  id=5 y activo=true|false
 // Regresa a la pantalla de edición con el resultado.
-// Permiso: PERITAJES_ADMIN y PERITAJES_PERITO_ADMIN.
+// Permiso: solo PERITAJES_ADMIN (el administrador general solo consulta).
 @WebServlet("/peritajes/peritos/estado")
 public class PeritoEstadoServlet extends HttpServlet {
 

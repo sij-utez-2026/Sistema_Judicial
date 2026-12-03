@@ -21,7 +21,7 @@ import java.util.List;
 // Se calcula al abrir el panel, así que siempre refleja la última asignación, reasignación o entrega.
 // URL: GET /peritajes/panel?materia=<id_materia>
 // Vista: WEB-INF/jsp/peritajes/panel.jsp
-// Permiso: PERITAJES_ADMIN, PERITAJES_PERITO_ADMIN y el administrador general.
+// Permiso: PERITAJES_ADMIN y el administrador general (este solo consulta).
 @WebServlet("/peritajes/panel")
 public class PanelCargaServlet extends HttpServlet {
 
@@ -31,7 +31,7 @@ public class PanelCargaServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        if (PeritajesAuth.exigirAdministrador(request, response) == null) {
+        if (PeritajesAuth.exigirConsulta(request, response) == null) {
             return;                                     // ya mandó al login o respondió 403
         }
         // Igual que el inicio y la lista: las solicitudes nuevas se asignan antes de mostrar la carga

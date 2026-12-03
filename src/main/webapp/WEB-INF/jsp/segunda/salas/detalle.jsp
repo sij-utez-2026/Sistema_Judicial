@@ -12,7 +12,9 @@
   <n:encabezado titulo="${sala.nombre}"
                 descripcion="${sala.distritoNombre} · ${sala.direccion}">
     <n:estado valor="${sala.activa ? 'Activa' : 'Inactiva'}"/>
+    <c:if test="${segundaEsAdmin}">
     <a class="btn btn-sij-secundario" href="<c:url value='/segunda/salas/editar?id=${sala.id}'/>">Editar</a>
+    </c:if>
     <a class="btn btn-sij-secundario" href="<c:url value='/segunda/salas'/>">Volver a salas</a>
   </n:encabezado>
 
@@ -59,8 +61,10 @@
                   <td><c:out value="${t.numeroExpediente}"/></td>
                   <td><n:estado valor="${t.estado.etiqueta()}"/></td>
                   <td class="text-end">
+                    <c:if test="${not segundaEsGeneral}">
                     <a class="btn btn-sm btn-sij-secundario"
                        href="<c:url value='/segunda/tocas/detalle?id=${t.id}'/>">Ver</a>
+                    </c:if>
                   </td>
                 </tr>
               </c:forEach>

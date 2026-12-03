@@ -18,7 +18,7 @@ import java.time.format.DateTimeParseException;
 // con filtros por rango de fechas, usuario, tipo de evento y referencia.
 // URL: GET /peritajes/bitacora?desde=2026-11-01&hasta=2026-11-30&usuario=&evento=&q=&page=0
 // Vista: WEB-INF/jsp/peritajes/bitacora.jsp
-// Permiso: PERITAJES_ADMIN y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_ADMIN y el administrador general (este solo consulta).
 @WebServlet("/peritajes/bitacora")
 public class BitacoraPeritajesServlet extends HttpServlet {
 
@@ -26,7 +26,7 @@ public class BitacoraPeritajesServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        if (PeritajesAuth.exigirAdministrador(request, response) == null) {
+        if (PeritajesAuth.exigirConsulta(request, response) == null) {
             return;                                     // ya mandó al login o respondió 403
         }
         LocalDate desde = fecha(request, "desde");

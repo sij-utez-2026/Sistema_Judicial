@@ -19,7 +19,7 @@ import java.io.IOException;
 // Responde JSON (lo lee dictamen.js):
 //   200 {"version": 4, "guardadoEn": "11:30:00"}
 //   409 {"mensaje": "..."} si otra ventana guardó antes; 403 si no es suyo; 400 cualquier otro error.
-// Permiso: PERITAJES_PERITO y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_PERITO.
 @WebServlet("/peritajes/mis-casos/dictamen/autoguardado")
 public class DictamenAutoguardadoServlet extends HttpServlet {
 

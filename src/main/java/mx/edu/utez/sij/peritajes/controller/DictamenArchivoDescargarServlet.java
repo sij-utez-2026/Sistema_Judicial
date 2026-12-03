@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 // Descargar un archivo del dictamen (solo el perito del caso).
 // URL: GET /peritajes/mis-casos/dictamen/archivo?id=5&archivoId=2
 // Si no existe o no es suyo responde 404.
-// Permiso: PERITAJES_PERITO y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_PERITO.
 @WebServlet("/peritajes/mis-casos/dictamen/archivo")
 public class DictamenArchivoDescargarServlet extends HttpServlet {
 

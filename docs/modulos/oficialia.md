@@ -48,8 +48,8 @@ También administra la estructura judicial (materias, distritos, municipios, juz
 
 | Rol | Puede |
 | :---- | :---- |
-| `SISTEMA_ADMIN` (Administrador Mayor) | Materias, distritos, municipios, juzgados y oficialías (RF 2.1, 2.2). También puede operar Copias Certificadas |
-| `OFICIALIA_ADMIN` | Administrar el personal de **su** oficialía (RF 2.3) y operar Copias Certificadas |
+| `SISTEMA_ADMIN` (administrador general) | **Registra** materias, distritos, juzgados y oficialías; al registrar una oficialía registra también a su `OFICIALIA_ADMIN` (RF 2.1, 2.2). Lo demás **solo lo consulta**: demandas y expedientes de todas las oficialías (sin documentos PDF, sin dictaminar ni turnar) y Copias Certificadas (sin la INE). Ver ARQUITECTURA 7.3 |
+| `OFICIALIA_ADMIN` | Administrar a los usuarios de Oficialía de **su** oficialía (personal y revisores, RF 2.3) y operar Copias Certificadas |
 | `OFICIALIA_PERSONAL` | Registrar y consultar demandas, enviarlas a Audiencias, escalarlas a segunda instancia y asignar sala. Operar Copias Certificadas (capturar, validar, cobrar y entregar) |
 | `OFICIALIA_REVISOR` | Personal del juzgado: consultar las demandas de su juzgado y dictaminar procedencia. No entra a Copias |
 
@@ -318,7 +318,7 @@ El menú lateral está en `src/main/webapp/WEB-INF/jsp/oficialia/menu.jsp` y cam
 
 | Rol | Opciones |
 | :---- | :---- |
-| `SISTEMA_ADMIN` | Inicio, Distritos, Juzgados, Oficialías de Partes, Materias + Copias certificadas |
+| `SISTEMA_ADMIN` | Inicio, Distritos, Juzgados, Oficialías de Partes, Materias, Demandas y expedientes (consulta) + Copias certificadas (consulta) |
 | `OFICIALIA_ADMIN` | Personal de Oficialía + Copias certificadas |
 | `OFICIALIA_PERSONAL` | Inicio, Registrar demanda, Buscar demandas, Segunda instancia, Perfil + Copias certificadas |
 | `OFICIALIA_REVISOR` | Inicio, Registrar demanda, Buscar demandas, Segunda instancia, Perfil |

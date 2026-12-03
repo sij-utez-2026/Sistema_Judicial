@@ -51,7 +51,7 @@
                 </c:forEach>
             </select>
         </div>
-        <c:if test="${segundaEsAdmin}">
+        <c:if test="${segundaConsulta}">
             <div class="col-lg-3 col-md-6">
                 <select class="form-select" name="salaId" aria-label="Sala" data-autoenvio>
                     <option value="">Sala: Todas</option>
@@ -115,11 +115,13 @@
                                             <n:icono nombre="documento" tamano="14"/>
                                         </button>
                                             <%-- Ir a la página completa de la toca --%>
+                                        <c:if test="${not segundaEsGeneral}">
                                         <a class="btn btn-sm btn-sij-secundario"
                                            href="<c:url value='/segunda/tocas/detalle?id=${t.id}'/>"
                                            title="Abrir toca completa">
                                             <n:icono nombre="carpeta" tamano="14"/>
                                         </a>
+                                        </c:if>
                                     </div>
                                 </td>
                             </tr>
@@ -175,10 +177,12 @@
                                                href="<c:url value='/segunda/tocas/historial?id=${t.id}'/>">
                                                 Ver historial
                                             </a>
+                                            <c:if test="${not segundaEsGeneral}">
                                             <a class="btn btn-primary"
                                                href="<c:url value='/segunda/tocas/detalle?id=${t.id}'/>">
                                                 Abrir toca completa
                                             </a>
+                                            </c:if>
                                         </div>
                                     </div>
                                 </div>

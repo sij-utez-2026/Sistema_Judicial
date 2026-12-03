@@ -16,7 +16,7 @@ import java.io.IOException;
 // Quitar un archivo del dictamen mientras siga en borrador (peritajes.md 6.6).
 // URL: POST /peritajes/mis-casos/dictamen/archivos/eliminar?id=5&archivoId=2
 // Regresa al expediente con el resultado.
-// Permiso: PERITAJES_PERITO y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_PERITO.
 @WebServlet("/peritajes/mis-casos/dictamen/archivos/eliminar")
 public class DictamenArchivoEliminarServlet extends HttpServlet {
 

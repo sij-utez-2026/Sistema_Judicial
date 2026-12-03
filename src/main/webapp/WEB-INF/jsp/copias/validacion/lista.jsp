@@ -45,7 +45,7 @@
                                     </td>
                                     <td><n:estado valor="${s.estado.texto}" color="${s.estado.color}"/></td>
                                     <td class="text-end">
-                                        <a class="btn btn-sm btn-primary" href="<c:url value='/copias/validacion/detalle?id=${s.id}'/>">Revisar</a>
+                                        <a class="btn btn-sm btn-primary" href="<c:url value='/copias/validacion/detalle?id=${s.id}'/>">${usuarioCopias.soloConsulta ? 'Ver' : 'Revisar'}</a>
                                     </td>
                                 </tr>
                             </c:forEach>

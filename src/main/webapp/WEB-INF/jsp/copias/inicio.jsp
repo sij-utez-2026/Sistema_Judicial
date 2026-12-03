@@ -10,7 +10,9 @@
         <n:migas>Copias certificadas</n:migas>
         <n:encabezado titulo="Copias certificadas"
                       descripcion="Captura, validación, pago y entrega de copias certificadas.">
-            <a class="btn btn-primary" href="<c:url value='/copias/solicitudes/nueva'/>">+ Nueva solicitud</a>
+            <c:if test="${not usuarioCopias.soloConsulta}">
+                <a class="btn btn-primary" href="<c:url value='/copias/solicitudes/nueva'/>">+ Nueva solicitud</a>
+            </c:if>
         </n:encabezado>
 
         <div class="row g-3 mt-1 mb-3">

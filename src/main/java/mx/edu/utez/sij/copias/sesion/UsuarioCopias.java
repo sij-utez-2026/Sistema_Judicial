@@ -10,7 +10,7 @@ public class UsuarioCopias {
 
     private final Long id;
     private final String nombre;
-    private final String rol;              // RolesCopias.PERSONAL o RolesCopias.ADMIN
+    private final String rol;              // RolesCopias.PERSONAL, ADMIN o CONSULTA
 
     public UsuarioCopias(Long id, String nombre, String rol) {
         this.id = id;
@@ -32,6 +32,11 @@ public class UsuarioCopias {
 
     public boolean isAdmin() {
         return RolesCopias.ADMIN.equals(rol);
+    }
+
+    /** El administrador general: solo consulta (no captura, valida, cobra ni entrega, y no ve la INE). */
+    public boolean isSoloConsulta() {
+        return RolesCopias.CONSULTA.equals(rol);
     }
 
     /** "Trabajador" o "Administrador". */

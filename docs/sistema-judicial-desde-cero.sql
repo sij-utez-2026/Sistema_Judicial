@@ -236,6 +236,9 @@ CREATE TABLE user_Aud (
     Status BOOLEAN NOT NULL DEFAULT TRUE,
     telefono VARCHAR(10) NULL,
     clave_materia INT NULL,
+    -- Juzgado cuyas mesas administra el AUDIENCIAS_ADMIN (id_juzgado). Ya existía en la base compartida;
+    -- lo pide el administrador general al registrarlo en /admin/usuarios.
+    clave_juzgado INT NULL,
     CONSTRAINT pk_user_Aud PRIMARY KEY (id_usuario),
     CONSTRAINT uq_user_Aud_correo UNIQUE (correo),
     CONSTRAINT fk_user_Aud_id_rol FOREIGN KEY (id_rol) REFERENCES Rol(id_rol),

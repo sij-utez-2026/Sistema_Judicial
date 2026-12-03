@@ -364,27 +364,41 @@ Copias Certificadas **no tiene roles propios** (ya no existen `COPIAS_PERSONAL` 
 
 | Rol | Módulo | Quién es (según su DFR) |
 | :---- | :---- | :---- |
-| `SISTEMA_ADMIN` | Núcleo / Oficialía | **Administrador Mayor** de Oficialía: configura materias, distritos, juzgados y oficialías, y da de alta a los administradores de cada módulo [Propuesta] |
-| `OFICIALIA_ADMIN` | Oficialía | Administrador de una oficialía: da de alta a su personal. También opera Copias Certificadas |
+| `SISTEMA_ADMIN` | Núcleo / Oficialía | **Administrador general**: registra materias, distritos, juzgados y oficialías (con su administrador), y da de alta a otros administradores generales y al administrador de cada módulo. Lo demás solo lo **consulta** (7.3) |
+| `OFICIALIA_ADMIN` | Oficialía | Administrador de una oficialía: administra a los usuarios de Oficialía (su personal). También opera Copias Certificadas |
 | `OFICIALIA_PERSONAL` | Oficialía | Personal de Oficialía de Partes. También opera Copias Certificadas (captura, valida, cobra y entrega) |
 | `OFICIALIA_REVISOR` | Oficialía | Personal del juzgado / revisor de procedencia |
 | `AUDIENCIAS_ADMIN` | Audiencias | Administrador de audiencias |
 | `AUDIENCIAS_ABOGADO` | Audiencias | Abogado de audiencia (equivalente al juez) |
 | `PERITAJES_ADMIN` | Peritajes | Administrador |
-| `PERITAJES_PERITO_ADMIN` | Peritajes | Perito Administrador |
 | `PERITAJES_PERITO` | Peritajes | Perito |
 | `SEGUNDA_ADMIN` | Segunda Instancia | Administrador de salas y magistrados |
 | `SEGUNDA_MAGISTRADO` | Segunda Instancia | Magistrado |
 
-### 7.3 Quién da de alta a quién
+### 7.3 Quién da de alta a quién y qué ve el administrador general
 
-| Quién | Crea usuarios con rol | Dónde (según su DFR) |
+| Quién | Crea usuarios con rol | Dónde |
 | :---- | :---- | :---- |
-| `SISTEMA_ADMIN` | Administradores de cada módulo (incluido `OFICIALIA_ADMIN`) y el primer `OFICIALIA_PERSONAL` de cada oficialía | `/admin/usuarios` (núcleo) |
-| `OFICIALIA_PERSONAL` | `OFICIALIA_PERSONAL` y `OFICIALIA_REVISOR` **solo de su propia oficialía** | Oficialía RF 2.3 |
+| `SISTEMA_ADMIN` | **Solo administradores:** otros `SISTEMA_ADMIN`, `AUDIENCIAS_ADMIN` (con su juzgado, `user_Aud.clave_juzgado`), `PERITAJES_ADMIN` y `SEGUNDA_ADMIN` | `/admin/usuarios` (núcleo) |
+| `SISTEMA_ADMIN` | `OFICIALIA_ADMIN`, al registrar su oficialía (quedan ligados) | Oficialía → Oficialías de Partes |
+| `OFICIALIA_ADMIN` | `OFICIALIA_PERSONAL` y `OFICIALIA_REVISOR` **solo de su propia oficialía** | Oficialía → Personal de Oficialía (RF 2.3) |
 | `AUDIENCIAS_ADMIN` | `AUDIENCIAS_ABOGADO` | Audiencias RF 3.1 |
-| `PERITAJES_ADMIN` / `PERITAJES_PERITO_ADMIN` | `PERITAJES_PERITO` | Peritajes RF 3.1 |
+| `PERITAJES_ADMIN` | `PERITAJES_PERITO` | Peritajes RF 3.1 |
 | `SEGUNDA_ADMIN` | `SEGUNDA_MAGISTRADO` | Segunda RF 4.1 |
+
+Ya no existe el **Perito Administrador** (`PERITAJES_PERITO_ADMIN`): Peritajes solo tiene administrador y peritos. Para las bases ya creadas, `docs/cambios-roles-v7.sql` cambia esas cuentas a `PERITAJES_PERITO` (y las de `COPIAS_*` a `OFICIALIA_PERSONAL`).
+
+**El administrador general solo registra lo anterior.** En `/admin/usuarios` edita y da de baja a los administradores; a los demás usuarios solo los **consulta** (la pantalla sale sin poder guardar). Además registra los catálogos de Oficialía (materias, distritos, juzgados y oficialías con su administrador), porque son la estructura de todo el sistema.
+
+**En cada módulo, el administrador general solo consulta**, sin botones para registrar, editar, dar de baja, reasignar, validar, cobrar ni entregar, y **sin datos sensibles**. Las pantallas lo revisan en el servlet (403), no solo ocultando botones:
+
+| Módulo | Consulta | No ve |
+| :---- | :---- | :---- |
+| Oficialía de Partes | Demandas y expedientes de todas las oficialías (lista y detalle) | Documentos PDF de las demandas. No registra, dictamina ni turna |
+| Copias Certificadas | Solicitudes, validaciones, entregas y comprobantes (perfil `CONSULTA`) | La INE. No captura, valida, cobra, avisa ni entrega |
+| Peritajes | Casos, catálogo de peritos, bitácora y panel de carga | Dictámenes. No registra, edita ni da de baja peritos, ni reasigna |
+| Segunda Instancia | Tocas (lista e historial), salas, magistrados, distritos, agenda y bitácora | Ponencias, resoluciones, documentos y el expediente completo de la toca. No recibe ni reasigna tocas |
+| Audiencias | Inicio del administrador, mesas de todos los juzgados, abogados, audiencias recibidas y bitácora (`AudienciasPermisos.verificarConsulta`) | Las pantallas del abogado (audiencias, actas, expediente PDF) y Mi perfil. No registra, edita ni cambia el estado de mesas o abogados |
 
 Cada módulo crea las cuentas con `usuarioService.crear(...)` del núcleo. Solo puede dar **roles de su propio módulo**. Al dar de baja a alguien en un módulo se le quita ese rol, y si ya no le queda ninguno, su cuenta se desactiva.
 

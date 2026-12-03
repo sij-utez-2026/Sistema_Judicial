@@ -22,7 +22,7 @@ import java.io.InputStream;
 // RF 4.4 Subir un archivo de soporte al dictamen (PDF, Word o imagen, máximo 25 MB).
 // URL: POST /peritajes/mis-casos/dictamen/archivos?id=5  (multipart/form-data con el campo "archivo")
 // Regresa al expediente con el resultado. Si el archivo pasa de 25 MB, FiltroNucleo muestra la página 413.
-// Permiso: PERITAJES_PERITO y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_PERITO.
 @WebServlet("/peritajes/mis-casos/dictamen/archivos")
 @MultipartConfig(maxFileSize = 25L * 1024 * 1024)
 public class DictamenArchivoSubirServlet extends HttpServlet {

@@ -22,7 +22,7 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 **Decisiones del equipo (06/11/2026):**
 
 - **No hay portal ciudadano.** El solicitante no usa el sistema: le da sus datos al **trabajador de Copias**, que los captura, valida, cobra y entrega.
-- **Quién entra:** el personal de Oficialía de Partes (`OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL`) y el administrador general. Copias es una sección de Oficialía y **no tiene roles propios**: `COPIAS_PERSONAL` y `COPIAS_JUEZ` ya no existen. Todos usan las mismas pantallas.
+- **Quién entra:** el personal de Oficialía de Partes (`OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL`) y, **solo para consultar**, el administrador general. Copias es una sección de Oficialía y **no tiene roles propios**: `COPIAS_PERSONAL` y `COPIAS_JUEZ` ya no existen. Todos usan las mismas pantallas.
 - **La administración no es de Copias:** dar de alta usuarios y configurar el sistema lo hace el administrador general. Copias usa los mismos colores que todo el sistema (los de Apariencia del sistema).
 - **Siempre se registra quién solicitó**, sea el expediente público o privado.
 - **Demanda pública:** se capturan los datos del solicitante y pasa directo al pago.
@@ -56,7 +56,7 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 | Solicitante (ciudadano, parte, abogado) | **No entra al sistema** | Da sus datos en ventanilla y recibe el comprobante y el aviso por correo |
 | `OFICIALIA_PERSONAL` (personal de Oficialía de Partes) | Login, desde el grupo "Copias certificadas" del menú de Oficialía | Capturar solicitudes, validar privadas (ve la INE), registrar el pago, imprimir o enviar el comprobante, avisar y registrar la entrega. Entra como **Trabajador** |
 | `OFICIALIA_ADMIN` (administrador de Oficialía) | Login, desde el grupo "Copias certificadas" del menú de Oficialía | Lo mismo; entra como **Administrador** (solo cambia el texto del rol) |
-| `SISTEMA_ADMIN` (superadministrador) | Login, si su cuenta está en `user_Ofc` | Lo mismo; entra como **Administrador** |
+| `SISTEMA_ADMIN` (administrador general) | Login, si su cuenta está en `user_Ofc` | **Solo consulta** (perfil `CONSULTA`): ve solicitudes, validaciones, entregas y comprobantes. No captura, valida, cobra, avisa ni entrega, y no ve la INE (`AccesoTemporal.exigirOperacion` responde 403) |
 
 **Copias funciona como una sección más de Oficialía de Partes** (sección 14). La equivalencia de roles está en un solo lugar: `RolesCopias.rolEnCopias(...)`.
 
@@ -298,7 +298,7 @@ Copias Certificadas ya está conectado a la base de datos real **`sistema_judici
 | Expedientes (`ExpedienteApi`) | **Conectado (solo lectura)** | `ExpedienteApiJdbc` consulta `expediente_Ofc` + `demanda_Ofc` + `materia_Ofc` + `oficialia_Ofc` + `juzgado_Ofc` + `persona_Ofc` sin escribir en tablas `*_Ofc`. `ExpedienteApiTemporal` queda solo para pruebas unitarias. |
 | INE | **Implementado en BD** | Se guarda en `solicitud_copia_Cop.solicitante_ine` (`MEDIUMBLOB`, solo privadas, PDF/JPG/PNG hasta 5 MB). `ArchivoIne` detecta el tipo por primeros bytes (`%PDF`, `\x89PNG`, `FF D8`) y sirve la descarga como `INE-<folio>.<ext>`. |
 | Sesión del núcleo | **Conectado** | `SesionCopias.delNucleo` lee el atributo de sesión `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) y exige cuentas de `user_Ofc` (FK); si la cuenta proviene de otra tabla responde `403` con mensaje claro. El "Modo de prueba" se oculta y deshabilita cuando existe `usuarioSesion`. |
-| Roles de Oficialía | **Conectado** | `RolesCopias` reconoce solo `OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL` y `SISTEMA_ADMIN`. `FiltroNucleo` ya los deja entrar a `/copias/**` (cuenta como Oficialía). |
+| Roles de Oficialía | **Conectado** | `RolesCopias` reconoce solo `OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL` y `SISTEMA_ADMIN` (este como `CONSULTA`). `FiltroNucleo` ya los deja entrar a `/copias/**` (cuenta como Oficialía). |
 | Administración, historial, correos en BD y colores | **Retirados por decisión del equipo** | Se eliminaron `/copias/admin/**`, `ColoresCopiasService`, `PersonalCopiasService`, `HistorialService`, `CorreoEnviado` y `Entrega` como entidad aparte. Los colores son los del núcleo. |
 | Pagos (`pago_Cop`) | **Conectado** | `PagoDaoJdbc` inserta en `pago_Cop` (`CONFIRMADO`, folio `CP-AAAA-XXXXXX`, `id_usuario_pago` = trabajador). El detalle de la solicitud muestra "Ir al pago" y "Ver comprobante". Sin pagos dobles: se revisa que no exista un pago `CONFIRMADO` (la tabla no tiene `UNIQUE` en `id_solicitud`). |
 | Correo y `PdfService` del núcleo | **Correo: conectado. PDF: pendiente del núcleo** | Los avisos se envían en HTML con el correo del núcleo (`CorreoNucleo` → `nucleo.correo.Correo`; con `correo.activo=false` se escriben en la consola), sin guardar registro en BD. El comprobante en PDF espera el `PdfService` del núcleo. |
@@ -350,7 +350,6 @@ No son de nuestras carpetas; se piden con un issue `contrato`.
 - Si el trabajador atiende solo su juzgado (pendiente 18). Hoy: cualquier juzgado; si se decide que no, se pide a la base una tabla de adscripción (`adscripcion_Cop`).
 - El formato del número de expediente lo define Oficialía. Hoy: el que tenga `expediente_Ofc.num_expediente`.
 - Que Oficialía capture la clasificación del expediente y el RFC de las partes, porque la validación depende de eso (pendiente 5).
-- Confirmar si el superadministrador (`SISTEMA_ADMIN`) debe operar Copias. Hoy entra como administrador si su cuenta está en `user_Ofc`.
 
 ---
 
@@ -375,7 +374,7 @@ Las pantallas de Copias usan `<t:layout modulo="oficialia" seccion="copias-...">
 | :---- | :---- | :---- |
 | `OFICIALIA_PERSONAL` | Trabajador (`RolesCopias.PERSONAL`) | Nueva solicitud, registro, validación y entregas |
 | `OFICIALIA_ADMIN` | Administrador (`RolesCopias.ADMIN`) | Lo mismo (Copias no tiene pantallas de administración) |
-| `SISTEMA_ADMIN` | Administrador, si su cuenta está en `user_Ofc` | Lo mismo [Confirmar] |
+| `SISTEMA_ADMIN` | Consulta (`RolesCopias.CONSULTA`) | Solicitudes, validaciones y entregas, sin la INE ni botones de acción |
 | `OFICIALIA_REVISOR` | No entra (403) | — |
 
 Ya no hay enlace "← Volver a Oficialía": Copias está dentro del menú de Oficialía.

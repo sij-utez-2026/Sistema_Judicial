@@ -109,10 +109,18 @@
                                 <c:forEach var="doc" items="${demanda.documentos}">
                                     <div class="ofi-file-chip">
                                         <span><c:out value="${doc.nombreMostrar}"/> (<c:out value="${doc.tamanoBytes}"/> bytes)</span>
-                                        <a href="<c:url value='/oficialia/demandas/documento?id=${doc.id}'/>"
-                                           target="_blank" rel="noopener" class="btn btn-sm btn-sij-secundario">
-                                            Ver PDF
-                                        </a>
+                                        <%-- Los documentos son datos sensibles: el administrador general no los abre --%>
+                                        <c:choose>
+                                            <c:when test="${usuarioSesion.administradorGeneral}">
+                                                <span class="sij-texto-chico">Solo el personal de Oficialía</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <a href="<c:url value='/oficialia/demandas/documento?id=${doc.id}'/>"
+                                                   target="_blank" rel="noopener" class="btn btn-sm btn-sij-secundario">
+                                                    Ver PDF
+                                                </a>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </div>
                                 </c:forEach>
                             </div>
@@ -125,7 +133,10 @@
                 <section class="sij-tarjeta">
                     <div class="ofi-eyebrow mb-2">DICTAMEN Y RESOLUCIÓN</div>
 
-                    <c:if test="${demanda.pendiente}">
+                    <c:if test="${demanda.pendiente and usuarioSesion.administradorGeneral}">
+                        <p class="small text-muted mb-0">El folio está pendiente de dictamen por el personal de Oficialía.</p>
+                    </c:if>
+                    <c:if test="${demanda.pendiente and not usuarioSesion.administradorGeneral}">
                         <p class="small text-muted mb-3">
                             El folio está pendiente de dictamen. Selecciona si la demanda es procedente (generando expediente y turno automático a mesa) o improcedente indicando el motivo.
                         </p>
@@ -161,7 +172,7 @@
                             <div class="ofi-kv-label">Estado del expediente</div>
                             <div class="ofi-kv-value"><c:out value="${demanda.estadoExpediente}"/></div>
                         </div>
-                        <c:if test="${demanda.estadoExpediente eq 'CONCLUIDA'}">
+                        <c:if test="${demanda.estadoExpediente eq 'CONCLUIDA' and not usuarioSesion.administradorGeneral}">
                             <a href="<c:url value='/oficialia/segunda-instancia?numExpediente=${demanda.numExpediente}'/>"
                                class="btn btn-primary btn-sm w-100">
                                 Enviar a segunda instancia

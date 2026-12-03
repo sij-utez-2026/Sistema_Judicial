@@ -18,7 +18,7 @@ import java.io.IOException;
 // materia, estado y perito; 25 por página.
 // URL: GET /peritajes/casos?q=&materia=CIV&estado=ASIGNADO&peritoId=&page=0
 // Vista: WEB-INF/jsp/peritajes/casos/lista.jsp
-// Permiso: PERITAJES_ADMIN y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_ADMIN y el administrador general (este solo consulta).
 // Antes de listar recibe las solicitudes nuevas de Audiencias y las asigna (RF 2.1 y 2.2).
 @WebServlet("/peritajes/casos")
 public class CasoListarServlet extends HttpServlet {
@@ -29,7 +29,7 @@ public class CasoListarServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        if (PeritajesAuth.exigirAdministrador(request, response) == null) {
+        if (PeritajesAuth.exigirConsulta(request, response) == null) {
             return;                                     // ya mandó al login o respondió 403
         }
         dao.recibirSolicitudes();

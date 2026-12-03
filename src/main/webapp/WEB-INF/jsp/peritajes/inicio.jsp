@@ -4,9 +4,9 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%--
   Inicio del módulo (/peritajes): dashboard según el rol, en tarjetas (InicioPeritajesServlet).
-  - Administrador y administrador general: "Coordinación de peritajes" (peritajes por estado, peritos y accesos).
+  - Administrador y administrador general (este solo consulta): "Coordinación de peritajes" (peritajes por estado,
+    peritos y accesos).
   - Perito: "Mi espacio" (sus peritajes y accesos).
-  - Perito Administrador: las dos secciones.
   - Usuarios de Peritajes: sus avisos (RF 5.1). El administrador general no tiene.
 --%>
 <t:layout titulo="Inicio" modulo="peritajes" seccion="inicio">
@@ -15,14 +15,14 @@
     </jsp:attribute>
     <jsp:body>
         <n:migas>Inicio</n:migas>
-        <%-- Solo el administrador general tiene la página con los cinco módulos; para los demás esta es su inicio --%>
+        <%-- Solo el administrador general tiene la página con los cuatro módulos; para los demás esta es su inicio --%>
         <c:if test="${usuarioSesion.administradorGeneral}">
             <n:regresar url="/" texto="Regresar a los módulos"/>
         </c:if>
         <n:encabezado titulo="Hola, ${usuarioPeritajes.nombre}"
                       descripcion="${usuarioPeritajes.rol} · ${moduloActual.nombreLargo}"/>
 
-        <%-- ===================== Perito y Perito Administrador ===================== --%>
+        <%-- ===================== Perito ===================== --%>
         <c:if test="${usuarioPeritajes.atiendeCasos}">
             <h2 class="fs-5 mt-3 mb-2">Mi espacio</h2>
             <div class="row g-3 mb-2">
@@ -73,8 +73,8 @@
             </n:tarjeta>
         </c:if>
 
-        <%-- ===================== Administrador y Perito Administrador ===================== --%>
-        <c:if test="${usuarioPeritajes.administra}">
+        <%-- ===================== Administrador y administrador general (solo consulta) ===================== --%>
+        <c:if test="${usuarioPeritajes.consulta}">
             <h2 class="fs-5 mt-3 mb-2">Coordinación de peritajes</h2>
             <div class="row g-3 mb-3">
                 <div class="col-sm-6 col-xl-3">
@@ -111,7 +111,7 @@
                 <div class="col-md-6 col-xl-4">
                     <a class="sij-tarjeta p-4 h-100 d-block" href="<c:url value='/peritajes/casos'/>">
                         <h3 class="sij-tarjeta-titulo mb-1">Solicitudes y peritajes</h3>
-                        <p class="sij-descripcion mb-0">Asignación, estado de cada solicitud y reasignación manual.</p>
+                        <p class="sij-descripcion mb-0"><c:out value="${usuarioPeritajes.administra ? 'Asignación, estado de cada solicitud y reasignación manual.' : 'Asignación y estado de cada solicitud.'}"/></p>
                     </a>
                 </div>
                 <div class="col-md-6 col-xl-4">
@@ -119,7 +119,7 @@
                         <h3 class="sij-tarjeta-titulo mb-1">Catálogo de peritos</h3>
                         <p class="sij-descripcion mb-0">
                             <c:out value="${peritosActivos}"/> activos · <c:out value="${peritosInactivos}"/> inactivos.
-                            Registro, edición, baja y reactivación.
+                            <c:out value="${usuarioPeritajes.administra ? 'Registro, edición, baja y reactivación.' : 'Consulta del padrón.'}"/>
                         </p>
                     </a>
                 </div>

@@ -11,7 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-// Perito del padrón (RF 3.1 – 3.4): un usuario de user_Per con rol PERITAJES_PERITO o PERITAJES_PERITO_ADMIN,
+// Perito del padrón (RF 3.1 – 3.4): un usuario de user_Per con rol PERITAJES_PERITO,
 // sus especialidades (educacion_especialidad_Per) y sus materias (perito_materia_Per).
 // Las anotaciones las revisa Validador (núcleo) en el registro y la edición.
 // Los tamaños máximos son los de las columnas de user_Per.
@@ -35,7 +35,7 @@ public class Perito {
     @Size(max = 150, message = "El correo no debe pasar de 150 caracteres")
     private String correo;              // único en todo el sistema (tabla Login) y no se cambia
 
-    // PERITAJES_PERITO o PERITAJES_PERITO_ADMIN; se elige en el registro
+    // Siempre PERITAJES_PERITO (en Peritajes solo hay un tipo de perito)
     private String rolSistema = UsuarioPeritajes.PERITO;
 
     // Texto libre: área o estudios del perito (al menos una). Llegan como especialidades[0], especialidades[1]...
