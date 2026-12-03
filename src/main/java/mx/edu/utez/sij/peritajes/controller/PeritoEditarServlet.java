@@ -19,7 +19,7 @@ import java.util.Map;
 // RF 3.3 Edición de perito (en la misma pantalla está el cambio de estado, RF 3.4).
 // URL: GET /peritajes/peritos/editar?id=5 (formulario) · POST /peritajes/peritos/editar?id=5 (guardar)
 // Vista: WEB-INF/jsp/peritajes/peritos/editar.jsp
-// Permiso: PERITAJES_ADMIN y PERITAJES_PERITO_ADMIN.
+// Permiso: solo PERITAJES_ADMIN (el administrador general solo consulta).
 @WebServlet("/peritajes/peritos/editar")
 public class PeritoEditarServlet extends HttpServlet {
 

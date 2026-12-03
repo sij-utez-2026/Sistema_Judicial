@@ -69,7 +69,8 @@ class SesionCopiasTest {
     void equivalenciaDeRolesConOficialia() {
         assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("OFICIALIA_ADMIN")));
         assertEquals(RolesCopias.PERSONAL, RolesCopias.rolEnCopias(List.of("OFICIALIA_PERSONAL")));
-        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of(UsuarioSesion.ADMINISTRADOR_GENERAL)));
+        // El administrador general solo consulta
+        assertEquals(RolesCopias.CONSULTA, RolesCopias.rolEnCopias(List.of(UsuarioSesion.ADMINISTRADOR_GENERAL)));
         // Si tiene los dos, gana el de administrador
         assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("OFICIALIA_PERSONAL", "OFICIALIA_ADMIN")));
         // Copias no tiene roles propios: los COPIAS_* ya no existen. El revisor de Oficialía tampoco entra
@@ -107,6 +108,28 @@ class SesionCopiasTest {
         assertNotNull(u);
         assertEquals(RolesCopias.ADMIN, u.getRol());
         assertEquals("Administrador", u.getRolTexto());
+    }
+
+    @Test
+    void elAdministradorGeneralVePeroNoOpera() throws Exception {
+        atributosSesion.put(SesionCopias.ATRIBUTO_USUARIO_SESION,
+                new UsuarioSesion(1L, "user_Ofc", "Admin General", "admin@utez.edu.mx", UsuarioSesion.ADMINISTRADOR_GENERAL));
+
+        UsuarioCopias u = acceso.exigirAcceso(peticion, respuesta);
+        assertNotNull(u);                                  // puede ver listados y detalles
+        assertTrue(u.isSoloConsulta());
+        assertEquals("Consulta", u.getRolTexto());
+
+        assertNull(acceso.exigirOperacion(peticion, respuesta));   // no captura, valida, cobra, entrega ni ve la INE
+        assertEquals(HttpServletResponse.SC_FORBIDDEN, errorEnviado);
+        assertEquals(AccesoTemporal.MENSAJE_SOLO_CONSULTA, mensajeError);
+    }
+
+    @Test
+    void elPersonalDeOficialiaSiOpera() throws Exception {
+        atributosSesion.put(SesionCopias.ATRIBUTO_USUARIO_SESION,
+                new UsuarioSesion(42L, "user_Ofc", "Laura Gómez", "laura@utez.edu.mx", "OFICIALIA_PERSONAL"));
+        assertNotNull(acceso.exigirOperacion(peticion, respuesta));
     }
 
     @Test

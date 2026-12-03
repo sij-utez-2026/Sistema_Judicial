@@ -48,6 +48,9 @@ Organiza las mesas de audiencia por materia y sus abogados. Lleva las audiencias
 | :---- | :---- |
 | `AUDIENCIAS_ADMIN` | Mesas, abogados, asignación de abogados a mesas y bitácora |
 | `AUDIENCIAS_ABOGADO` | Solo **sus** expedientes: audiencias, actas, peritajes y resolución |
+| `SISTEMA_ADMIN` (administrador general) | **Solo consulta** (ARQUITECTURA 7.3): puede ver mesas, abogados, audiencias y bitácora, pero no registra ni edita nada y no ve actas ni documentos. Cada servlet que cambie algo debe responder 403 al administrador general, no solo ocultar el botón |
+
+`AUDIENCIAS_ADMIN` lo da de alta el administrador general en `/admin/usuarios`; a los abogados, el `AUDIENCIAS_ADMIN`.
 
 ---
 

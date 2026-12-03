@@ -19,6 +19,8 @@ public class AccesoTemporal {
 
     public static final String MENSAJE_TABLA_NO_PERMITIDA =
             "Solo usuarios registrados en Oficialía de Partes (user_Ofc) pueden operar Copias Certificadas.";
+    public static final String MENSAJE_SOLO_CONSULTA =
+            "El administrador general solo consulta Copias Certificadas: no captura, valida, cobra ni entrega solicitudes.";
     public static final String MENSAJE_SIN_PERMISO =
             "Su cuenta no tiene un rol autorizado para operar Copias Certificadas.";
 
@@ -29,8 +31,9 @@ public class AccesoTemporal {
     }
 
     /**
-     * Exige que el usuario pueda operar Copias Certificadas ({@code OFICIALIA_PERSONAL},
-     * {@code OFICIALIA_ADMIN} o {@code SISTEMA_ADMIN}, con su cuenta en {@code user_Ofc}).
+     * Exige que el usuario pueda entrar a Copias Certificadas para ver: {@code OFICIALIA_PERSONAL},
+     * {@code OFICIALIA_ADMIN} o {@code SISTEMA_ADMIN} (este solo consulta), con su cuenta en {@code user_Ofc}.
+     * Para cambiar algo o ver la INE se usa {@link #exigirOperacion}.
      */
     public UsuarioCopias exigirAcceso(HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (sesion.esTablaNoPermitida(request)) {
@@ -38,8 +41,24 @@ public class AccesoTemporal {
             return null;
         }
         UsuarioCopias usuario = sesion.usuario(request);
-        if (usuario == null || (!RolesCopias.PERSONAL.equals(usuario.getRol()) && !RolesCopias.ADMIN.equals(usuario.getRol()))) {
+        if (usuario == null) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, MENSAJE_SIN_PERMISO);
+            return null;
+        }
+        return usuario;
+    }
+
+    /**
+     * Para lo que cambia algo o muestra datos sensibles (capturar, validar, ver la INE, cobrar, entregar, avisar):
+     * el personal de Oficialía. El administrador general (solo consulta) recibe 403.
+     */
+    public UsuarioCopias exigirOperacion(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        UsuarioCopias usuario = exigirAcceso(request, response);
+        if (usuario == null) {
+            return null;
+        }
+        if (usuario.isSoloConsulta()) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, MENSAJE_SOLO_CONSULTA);
             return null;
         }
         return usuario;

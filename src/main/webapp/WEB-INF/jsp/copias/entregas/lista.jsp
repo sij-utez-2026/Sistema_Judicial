@@ -49,6 +49,7 @@
                                     </td>
                                     <td><n:estado valor="${s.estado.texto}" color="${s.estado.color}"/></td>
                                     <td class="text-end">
+                                        <c:if test="${not usuarioCopias.soloConsulta}">
                                         <div class="d-flex flex-wrap gap-2 justify-content-end">
                                             <n:confirmar accion="/copias/entregas/avisar"
                                                          texto="¿Enviar a ${s.solicitanteCorreo} el aviso de que su copia está lista para recoger?"
@@ -62,6 +63,7 @@
                                                 <input type="hidden" name="id" value="<c:out value='${s.id}'/>">
                                             </n:confirmar>
                                         </div>
+                                        </c:if>
                                     </td>
                                 </tr>
                             </c:forEach>

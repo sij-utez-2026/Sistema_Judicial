@@ -49,10 +49,11 @@ El dictamen lo consultan Audiencias (RF 6.3) y Segunda Instancia (RF 6.1); se re
 
 | Rol | Puede |
 | :---- | :---- |
-| `PERITAJES_ADMIN` | Ver todos los casos, reasignar, catálogo de peritos, bitácora y panel |
-| `PERITAJES_PERITO_ADMIN` | Todo lo anterior + atender sus propios casos y hacer dictámenes |
+| `PERITAJES_ADMIN` | Ver todos los casos, reasignar, catálogo de peritos (registrar, editar, baja), bitácora y panel |
 | `PERITAJES_PERITO` | Solo sus propios casos y dictámenes |
-| `SISTEMA_ADMIN` (administrador general, del núcleo) | Lo mismo que `PERITAJES_ADMIN`, **menos ver dictámenes** (no entra a "Mis peritajes" ni al expediente). Entra también a los otros cuatro módulos |
+| `SISTEMA_ADMIN` (administrador general, del núcleo) | **Solo consulta** casos, catálogo, bitácora y panel: no registra, no edita, no da de baja peritos y no reasigna. **No ve dictámenes** (no entra a "Mis peritajes" ni al expediente). Ver ARQUITECTURA 7.3 |
+
+Ya **no existe el Perito Administrador** (`PERITAJES_PERITO_ADMIN`, del DFR): el módulo solo tiene administrador y peritos (decisión del equipo, 02/12/2026). Las cuentas que ya existían pasan a `PERITAJES_PERITO` con `docs/cambios-roles-v7.sql`.
 
 Todos entran por el **inicio de sesión único del núcleo** (`/login`). El administrador general ve la página con los cuatro módulos; los demás van directo a su módulo y no ven los otros.
 
@@ -75,7 +76,7 @@ Datos de prueba: `peritajes-bd-datos-prueba.sql`.
 
 | Tabla | Para qué | Notas |
 | :---- | :---- | :---- |
-| `user_Per` + `Rol` | Usuarios del módulo (Administrador, Perito Administrador y Perito) | Un rol por usuario. El **perito es el usuario**: su `id_usuario` es el id del perito y su número de registro (`PER-0005`). `Status` = Activo/Inactivo. `carga_trabajo` = carga activa (6.1). El trigger copia correo y contraseña a `Login` |
+| `user_Per` + `Rol` | Usuarios del módulo (Administrador y Perito) | Un rol por usuario. El **perito es el usuario**: su `id_usuario` es el id del perito y su número de registro (`PER-0005`). `Status` = Activo/Inactivo. `carga_trabajo` = carga activa (6.1). El trigger copia correo y contraseña a `Login` |
 | `educacion_especialidad_Per` | Especialidades del perito (texto libre, al menos una) | |
 | `perito_materia_Per` | Materias del perito (las usa la asignación automática) | `clave_materia` guarda el `id_materia` de `materia_Ofc` (versión 4) |
 | `solicitud_perito_Aud` | Solicitud que guarda Audiencias: demanda (`folio`) y **una** materia | Peritajes solo la lee |
@@ -189,7 +190,7 @@ Pendiente con el Equipo 2: si Audiencias necesita la respuesta inmediata ("No ha
 
 ### 6.7 Peritos (3.1 – 3.4)
 
-Solo `PERITAJES_ADMIN` y `PERITAJES_PERITO_ADMIN`.
+Solo `PERITAJES_ADMIN` registra, edita y da de baja. El administrador general solo consulta el catálogo.
 
 **Datos del perito**
 
@@ -200,7 +201,7 @@ Solo `PERITAJES_ADMIN` y `PERITAJES_PERITO_ADMIN`.
 | Apellido paterno | Sí | Máximo 50 |
 | Apellido materno | No | Máximo 50 |
 | Correo institucional | Sí | Formato válido, único en **todo el sistema** (tabla `Login`). Con él inicia sesión. **No se cambia** |
-| Tipo de usuario | Sí | Perito o Perito Administrador. Se elige en el registro; en la edición no se cambia |
+| Tipo de usuario | — | Siempre Perito (`PERITAJES_PERITO`): no se elige |
 | Especialidades | Sí, al menos una | Texto libre, máximo 100 caracteres cada una; se quitan las vacías y las repetidas |
 | Materias de intervención | Sí, al menos una | Del catálogo de Oficialía (`materia_Ofc`) |
 
@@ -241,7 +242,7 @@ Los hace el **núcleo** para todo el sistema (propuesta del Equipo 3 a los integ
 
 ### 6.9 Panel de carga de trabajo (5.3) — `PanelCargaServlet`, `PeritoDao.cargaDeTrabajo`
 
-- **Quién:** Administrador, Perito Administrador y el administrador general.
+- **Quién:** el Administrador y, solo para consultar, el administrador general.
 - **Qué muestra:** cada perito **activo** con sus peritajes Asignado, En Proceso y la carga activa (la suma, 6.1), de mayor a menor carga, en tabla con barras (ámbar = Asignado, primario = En Proceso). Arriba, los totales y los peritajes pendientes de asignación.
 - **Filtro:** materia, opcional (DFR: "si filtra por materia, el panel muestra solo los peritos de esa materia").
 - **Actualización:** se calcula cada vez que se abre, después de recibir las solicitudes nuevas, así que siempre refleja la última asignación, reasignación o entrega.
@@ -270,30 +271,30 @@ Los hace el **núcleo** para todo el sistema (propuesta del Equipo 3 a los integ
 
 ## 8. Rutas (`/peritajes`)
 
-**Roles:** `ADM` = PERITAJES_ADMIN · `PA` = PERITAJES_PERITO_ADMIN · `PER` = PERITAJES_PERITO · `AG` = SISTEMA_ADMIN
+**Roles:** `ADM` = PERITAJES_ADMIN · `PER` = PERITAJES_PERITO · `AG` = SISTEMA_ADMIN (solo consulta)
 
 | Método | URL | Roles | Vista / acción |
 | :---- | :---- | :---- | :---- |
-| GET | `/peritajes` | ADM, PA, PER, AG | Dashboard según el rol (tarjetas) y avisos |
-| GET | `/peritajes/casos` | ADM, PA, AG | Lista `?q&materia&estado&peritoId&page`; 25 por página |
-| GET | `/peritajes/casos/detalle?id=` | ADM, PA, AG | Detalle, historial y formulario de reasignación |
-| POST | `/peritajes/casos/reasignar` (con `id`) | ADM, PA, AG | `peritoId`, `motivo` |
-| GET | `/peritajes/peritos` | ADM, PA, AG | Catálogo `?q&especialidad&materia&estado&page&size` |
-| GET / POST | `/peritajes/peritos/nuevo` | ADM, PA, AG | Registro |
-| GET / POST | `/peritajes/peritos/editar?id=` | ADM, PA, AG | Edición, carga activa y estado (no hay vista de detalle aparte) |
-| POST | `/peritajes/peritos/estado` (con `id`) | ADM, PA, AG | Baja o reactivación (`activo` = `true` o `false`) |
-| GET | `/peritajes/mis-casos` | PER, PA | Solo los suyos |
-| GET | `/peritajes/mis-casos/detalle?id=` | PER, PA | Expediente y editor del dictamen en la misma pantalla, como en el boceto (la primera apertura pasa a En Proceso) |
-| GET | `/peritajes/mis-casos/documento?id=&archivoId=` | PER, PA | Descargar un documento de la demanda (pendiente: confirmar `documento_Ofc` con Oficialía) |
-| POST | `/peritajes/mis-casos/dictamen/autoguardado` | PER, PA | `fetch` con los campos `id`, `contenido`, `version` y `manual` (como formulario; sin JSON). Responde JSON: 200 `{version, guardadoEn}`, 409 si otra ventana guardó antes, 401 si la sesión terminó |
-| POST | `/peritajes/mis-casos/dictamen/archivos` (con `id`) | PER, PA | Subir archivo (máximo 25 MB) |
-| GET | `/peritajes/mis-casos/dictamen/archivo?id=&archivoId=` | PER, PA | Descargar un archivo del dictamen |
-| POST | `/peritajes/mis-casos/dictamen/archivos/eliminar` (con `id` y `archivoId`) | PER, PA | Quitar archivo |
-| POST | `/peritajes/mis-casos/dictamen/finalizar` (con `id`) | PER, PA | Entregar |
-| GET | `/peritajes/bitacora` | ADM, PA, AG | Bitácora del módulo `?desde&hasta&usuario&evento&q&page` |
-| GET | `/peritajes/panel` | ADM, PA, AG | Panel de carga de trabajo (RF 5.3) `?materia=<id_materia>` |
+| GET | `/peritajes` | ADM, PER, AG | Dashboard según el rol (tarjetas) y avisos |
+| GET | `/peritajes/casos` | ADM, AG | Lista `?q&materia&estado&peritoId&page`; 25 por página |
+| GET | `/peritajes/casos/detalle?id=` | ADM, AG | Detalle, historial y formulario de reasignación |
+| POST | `/peritajes/casos/reasignar` (con `id`) | ADM | `peritoId`, `motivo` |
+| GET | `/peritajes/peritos` | ADM, AG | Catálogo `?q&especialidad&materia&estado&page&size` |
+| GET / POST | `/peritajes/peritos/nuevo` | ADM | Registro |
+| GET / POST | `/peritajes/peritos/editar?id=` | ADM | Edición, carga activa y estado (no hay vista de detalle aparte) |
+| POST | `/peritajes/peritos/estado` (con `id`) | ADM | Baja o reactivación (`activo` = `true` o `false`) |
+| GET | `/peritajes/mis-casos` | PER | Solo los suyos |
+| GET | `/peritajes/mis-casos/detalle?id=` | PER | Expediente y editor del dictamen en la misma pantalla, como en el boceto (la primera apertura pasa a En Proceso) |
+| GET | `/peritajes/mis-casos/documento?id=&archivoId=` | PER | Descargar un documento de la demanda (pendiente: confirmar `documento_Ofc` con Oficialía) |
+| POST | `/peritajes/mis-casos/dictamen/autoguardado` | PER | `fetch` con los campos `id`, `contenido`, `version` y `manual` (como formulario; sin JSON). Responde JSON: 200 `{version, guardadoEn}`, 409 si otra ventana guardó antes, 401 si la sesión terminó |
+| POST | `/peritajes/mis-casos/dictamen/archivos` (con `id`) | PER | Subir archivo (máximo 25 MB) |
+| GET | `/peritajes/mis-casos/dictamen/archivo?id=&archivoId=` | PER | Descargar un archivo del dictamen |
+| POST | `/peritajes/mis-casos/dictamen/archivos/eliminar` (con `id` y `archivoId`) | PER | Quitar archivo |
+| POST | `/peritajes/mis-casos/dictamen/finalizar` (con `id`) | PER | Entregar |
+| GET | `/peritajes/bitacora` | ADM, AG | Bitácora del módulo `?desde&hasta&usuario&evento&q&page` |
+| GET | `/peritajes/panel` | ADM, AG | Panel de carga de trabajo (RF 5.3) `?materia=<id_materia>` |
 
-`AG` = administrador general (`SISTEMA_ADMIN`): entra a todo lo de `ADM` y a nada de `/peritajes/mis-casos/**` (no ve dictámenes).
+`AG` = administrador general (`SISTEMA_ADMIN`): solo las pantallas `GET` de `ADM` (consulta) y nada de `/peritajes/mis-casos/**` (no ve dictámenes).
 Sin sesión, `FiltroNucleo` manda a `/login`. Con sesión pero sin el rol: 403. El menú lateral (`menu.jsp`) solo muestra las opciones del rol.
 El login, la recuperación, el cambio de contraseña y el cierre de sesión son rutas del núcleo (`/login`, `/recuperar`, `/recuperar/restablecer`, `/cuenta/password`, `/logout`).
 
@@ -355,6 +356,7 @@ src/main/java/mx/edu/utez/sij/nucleo/bd/       ConexionBD (quita espacios al fin
 
 | Sección | Hoy dice | Sugerencia |
 | :---- | :---- | :---- |
+| 2.3, 3.1 – 3.4 y RF 1.1, 1.2, 2.3, 3.x | Tres tipos de usuario: Administrador, **Perito Administrador** y Perito | Quitar el Perito Administrador: solo Administrador y Perito (decisión del equipo, 02/12/2026). El administrador general del sistema solo consulta |
 | 1, 2.1, 2.4, 3.1 | Depende del "Sistema de Gestión y Control de Audiencias" ya existente | "Se integra con el **módulo de Audiencias (SGCA)** del Sistema Judicial Integral" |
 | 2.1 y 2.4 (actor) | Sistema | Módulo de Audiencias |
 | 2.1 Datos de entrada | Folio de la demanda | Número de expediente\*, Audiencia\*, Materia(s)\* (es lo que envía Audiencias 6.1). El sistema genera el **folio del peritaje** |

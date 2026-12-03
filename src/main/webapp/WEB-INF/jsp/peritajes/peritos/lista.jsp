@@ -16,7 +16,10 @@
 
         <n:encabezado titulo="Catálogo de peritos"
                       descripcion="Padrón institucional, especialidades y disponibilidad para asignación.">
-            <a class="btn btn-primary" href="<c:url value='/peritajes/peritos/nuevo'/>">+ Registrar perito</a>
+            <%-- Solo el administrador de Peritajes registra y edita; el administrador general solo consulta --%>
+            <c:if test="${usuarioPeritajes.administra}">
+                <a class="btn btn-primary" href="<c:url value='/peritajes/peritos/nuevo'/>">+ Registrar perito</a>
+            </c:if>
         </n:encabezado>
 
         <%-- RF 3.1 (M2): contraseña temporal del perito recién registrado. Solo llega una vez (FlashMessage). --%>
@@ -113,9 +116,11 @@
                                         </div>
                                     </td>
                                     <td class="text-end">
-                                        <a class="btn btn-sm btn-sij-secundario" title="Editar"
-                                           href="<c:url value='/peritajes/peritos/editar?id=${p.id}'/>"
-                                           aria-label="Editar a <c:out value='${p.nombreCompleto}'/>"><n:icono nombre="editar" tamano="14"/></a>
+                                        <c:if test="${usuarioPeritajes.administra}">
+                                            <a class="btn btn-sm btn-sij-secundario" title="Editar"
+                                               href="<c:url value='/peritajes/peritos/editar?id=${p.id}'/>"
+                                               aria-label="Editar a <c:out value='${p.nombreCompleto}'/>"><n:icono nombre="editar" tamano="14"/></a>
+                                        </c:if>
                                     </td>
                                 </tr>
                             </c:forEach>

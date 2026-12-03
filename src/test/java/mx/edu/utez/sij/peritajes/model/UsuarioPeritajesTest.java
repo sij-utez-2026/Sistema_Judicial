@@ -16,9 +16,10 @@ class UsuarioPeritajesTest {
     }
 
     @Test
-    void administradorGeneral_administraPeroNoVeDictamenes() {
+    void administradorGeneral_soloConsultaYNoVeDictamenes() {
         UsuarioPeritajes admin = de("user_Ofc", UsuarioSesion.ADMINISTRADOR_GENERAL);
-        assertTrue(admin.isAdministra());
+        assertTrue(admin.isConsulta());
+        assertFalse(admin.isAdministra());     // no registra, no edita, no reasigna
         assertFalse(admin.isAtiendeCasos());
         assertNull(admin.getId());          // no está en user_Per
         assertEquals("Administrador general", admin.getRol());
@@ -28,16 +29,19 @@ class UsuarioPeritajesTest {
     void rolesDePeritajes() {
         UsuarioPeritajes admin = de("user_Per", UsuarioPeritajes.ADMIN);
         assertTrue(admin.isAdministra());
+        assertTrue(admin.isConsulta());
         assertFalse(admin.isAtiendeCasos());
-
-        UsuarioPeritajes peritoAdmin = de("user_Per", UsuarioPeritajes.PERITO_ADMIN);
-        assertTrue(peritoAdmin.isAdministra());
-        assertTrue(peritoAdmin.isAtiendeCasos());
-        assertEquals(7L, peritoAdmin.getPeritoId());
 
         UsuarioPeritajes perito = de("user_Per", UsuarioPeritajes.PERITO);
         assertFalse(perito.isAdministra());
+        assertFalse(perito.isConsulta());
         assertTrue(perito.isAtiendeCasos());
+        assertEquals(7L, perito.getPeritoId());
+    }
+
+    @Test
+    void elPeritoAdministradorYaNoExiste() {
+        assertNull(de("user_Per", "PERITAJES_PERITO_ADMIN"));
     }
 
     @Test

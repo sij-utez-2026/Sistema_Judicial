@@ -17,7 +17,7 @@ import java.io.IOException;
 // RF 3.2 Catálogo de peritos, con filtros y paginación.
 // URL: GET /peritajes/peritos?q=&especialidad=&materia=CIV&estado=activo|inactivo&page=0&size=25
 // Vista: WEB-INF/jsp/peritajes/peritos/lista.jsp
-// Permiso: PERITAJES_ADMIN y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_ADMIN y el administrador general (este solo consulta).
 @WebServlet("/peritajes/peritos")
 public class PeritoListarServlet extends HttpServlet {
 
@@ -26,7 +26,7 @@ public class PeritoListarServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        if (PeritajesAuth.exigirAdministrador(request, response) == null) {
+        if (PeritajesAuth.exigirConsulta(request, response) == null) {
             return;                                     // ya mandó al login o respondió 403
         }
         String q = Parametros.texto(request, "q");

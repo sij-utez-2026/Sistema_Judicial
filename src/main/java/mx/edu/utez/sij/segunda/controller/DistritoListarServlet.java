@@ -25,7 +25,7 @@ public class DistritoListarServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         var usuario = Segunda.usuarioActual(request);
-        if (!SegundaPermisos.esAdmin(usuario) && !SegundaPermisos.esMagistrado(usuario)) {
+        if (!SegundaPermisos.puedeConsultar(usuario) && !SegundaPermisos.esMagistrado(usuario)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }

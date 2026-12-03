@@ -17,7 +17,7 @@ import java.io.IOException;
 // RF 4.4 Entrega definitiva del dictamen (la pantalla pide confirmación antes).
 // URL: POST /peritajes/mis-casos/dictamen/finalizar?id=5  con  contenido y version (lo que hay en el editor)
 // Regresa al expediente, que ya se muestra en solo lectura.
-// Permiso: PERITAJES_PERITO y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_PERITO.
 @WebServlet("/peritajes/mis-casos/dictamen/finalizar")
 public class DictamenFinalizarServlet extends HttpServlet {
 

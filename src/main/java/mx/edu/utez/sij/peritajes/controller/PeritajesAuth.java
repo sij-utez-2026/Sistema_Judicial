@@ -19,8 +19,10 @@ import java.io.IOException;
 // El inicio de sesión es del núcleo (/login): FiltroNucleo ya revisó que haya sesión y que el rol pueda entrar
 // a /peritajes (un rol PERITAJES_* o el administrador general). Aquí se revisa el permiso de cada pantalla
 // (peritajes.md, sección 3):
-// - casos, catálogo y bitácora → ADMIN, PERITO_ADMIN y el administrador general;
-// - mis peritajes y dictamen → PERITO y PERITO_ADMIN (el administrador general no ve dictámenes);
+// - ver casos, catálogo, bitácora y panel → PERITAJES_ADMIN y el administrador general (exigirConsulta);
+// - registrar, editar y dar de baja peritos y reasignar casos → solo PERITAJES_ADMIN (exigirAdministrador).
+//   El administrador general solo consulta (docs/ARQUITECTURA.md 7.3);
+// - mis peritajes y dictamen → PERITAJES_PERITO (el administrador general no ve dictámenes);
 // - inicio → todos.
 final class PeritajesAuth {
 
@@ -44,7 +46,21 @@ final class PeritajesAuth {
         return usuario;
     }
 
-    // Catálogo, casos, reasignación y bitácora
+    // Ver el catálogo, los casos, la bitácora y el panel (el administrador general también, solo para consultar)
+    static UsuarioPeritajes exigirConsulta(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        UsuarioPeritajes usuario = exigirSesion(request, response);
+        if (usuario == null) {
+            return null;
+        }
+        if (!usuario.isConsulta()) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return null;
+        }
+        return usuario;
+    }
+
+    // Registrar, editar y dar de baja peritos y reasignar casos: solo el administrador de Peritajes
     static UsuarioPeritajes exigirAdministrador(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         UsuarioPeritajes usuario = exigirSesion(request, response);

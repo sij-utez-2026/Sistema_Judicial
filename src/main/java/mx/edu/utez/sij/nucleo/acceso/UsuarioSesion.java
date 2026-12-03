@@ -51,7 +51,7 @@ public class UsuarioSesion implements Serializable {
         return isAdministradorGeneral() || modulo == getModulo();
     }
 
-    // Texto para el menú lateral. Cada módulo puede mostrar uno más preciso ("Perito Administrador")
+    // Texto para el menú lateral. Cada módulo puede mostrar uno más preciso ("Perito Judicial")
     public String getRolTexto() {
         if (isAdministradorGeneral()) {
             return "Administrador general";

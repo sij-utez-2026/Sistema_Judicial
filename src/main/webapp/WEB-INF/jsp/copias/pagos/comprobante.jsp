@@ -19,11 +19,13 @@
             <n:encabezado titulo="Comprobante de pago"
                           descripcion="Folio de pago ${pago.folioPago} · Conserve este comprobante para la entrega física.">
                 <button type="button" class="btn btn-primary" data-imprimir>Imprimir comprobante</button>
-                <form method="post" action="<c:url value='/copias/pagos/reenviar'/>" class="d-inline">
-                    <n:csrf/>
-                    <input type="hidden" name="id" value="<c:out value='${solicitud.id}'/>">
-                    <button type="submit" class="btn btn-sij-secundario">Reenviar por correo</button>
-                </form>
+                <c:if test="${not usuarioCopias.soloConsulta}">
+                    <form method="post" action="<c:url value='/copias/pagos/reenviar'/>" class="d-inline">
+                        <n:csrf/>
+                        <input type="hidden" name="id" value="<c:out value='${solicitud.id}'/>">
+                        <button type="submit" class="btn btn-sij-secundario">Reenviar por correo</button>
+                    </form>
+                </c:if>
                 <a class="btn btn-sij-secundario" href="<c:url value='/copias/solicitudes/detalle?id=${solicitud.id}'/>">Volver al detalle</a>
             </n:encabezado>
         </div>

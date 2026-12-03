@@ -109,8 +109,9 @@ public class UsuarioSistemaDao {
      */
     public String crear(UsuarioSistema usuario, String contrasenaCifrada) {
         RolSistema rol = RolSistema.deTexto(usuario.getRol());
-        if (rol == null) {
-            return "Seleccione un tipo de usuario válido";
+        if (rol == null || !rol.isRegistrableEnUsuarios()) {
+            // Solo administradores (ARQUITECTURA 7.3). OFICIALIA_ADMIN se registra con su oficialía
+            return "Seleccione un tipo de usuario válido: solo se registran administradores";
         }
         String correo = usuario.getCorreo().trim().toLowerCase(Locale.ROOT);
         String duplicado = "Ya existe un usuario con el correo " + correo + " (los correos no se repiten en todo el sistema)";
@@ -157,37 +158,24 @@ public class UsuarioSistemaDao {
     }
 
     /**
-     * Edición: nombre, apellidos y rol. El correo no cambia (es con lo que inicia sesión). El rol solo puede
-     * cambiar a otro de la misma tabla (un usuario de Peritajes no se vuelve de Audiencias: se da de alta allá).
+     * Edición de un administrador: nombre y apellidos. El correo (con el que inicia sesión) y el tipo de usuario
+     * no cambian. A los usuarios que no son administradores el administrador general solo los consulta.
      */
     public String actualizar(UsuarioSistema datos, UsuarioSesion quien) {
-        RolSistema rolNuevo = RolSistema.deTexto(datos.getRol());
         try (Connection con = ConexionBD.obtener()) {
             UsuarioSistema actual = RolSistema.esTablaValida(datos.getTabla()) ? getById(con, datos.getTabla(), datos.getId()) : null;
             if (actual == null) {
                 return "El usuario no existe";
             }
-            if (rolNuevo == null || !rolNuevo.getTabla().equals(actual.getTabla())) {
-                return "Seleccione un tipo de usuario del mismo módulo. Para otro módulo, registre una cuenta nueva";
+            if (!actual.isAdministrador()) {
+                return "El administrador general solo administra a los administradores. A los demás usuarios los administra el administrador de su módulo";
             }
-            if (esElMismo(quien, actual) && rolNuevo != RolSistema.SISTEMA_ADMIN) {
-                return "No puede quitarse a sí mismo el rol de administrador general";
-            }
-            RolSistema rolAnterior = RolSistema.deTexto(actual.getRol());
-            if (rolAnterior != null && rolAnterior.isPerito() && !rolNuevo.isPerito()) {
-                String error = errorSiTieneCarga(con, actual, "cambiarle el tipo de usuario");
-                if (error != null) {
-                    return error;
-                }
-            }
-            long idRol = asegurarRol(con, rolNuevo.name());
             try (PreparedStatement ps = con.prepareStatement("UPDATE " + actual.getTabla()
-                    + " SET nombre = ?, apellido_paterno = ?, apellido_materno = ?, id_rol = ? WHERE id_usuario = ?")) {
+                    + " SET nombre = ?, apellido_paterno = ?, apellido_materno = ? WHERE id_usuario = ?")) {
                 ps.setString(1, datos.getNombre().trim());
                 ps.setString(2, datos.getApellidoPaterno().trim());
                 ps.setString(3, vacioANull(datos.getApellidoMaterno()));
-                ps.setLong(4, idRol);
-                ps.setLong(5, actual.getId());
+                ps.setLong(4, actual.getId());
                 ps.executeUpdate();
             }
             return null;
@@ -196,7 +184,7 @@ public class UsuarioSistemaDao {
         }
     }
 
-    /** Baja (activo = false) o reactivación. Un usuario dado de baja no inicia sesión. */
+    /** Baja (activo = false) o reactivación de un administrador. Un usuario dado de baja no inicia sesión. */
     public String cambiarEstado(String tabla, Long id, boolean activo, UsuarioSesion quien) {
         if (!RolSistema.esTablaValida(tabla)) {
             return "El usuario no existe";
@@ -206,15 +194,11 @@ public class UsuarioSistemaDao {
             if (actual == null) {
                 return "El usuario no existe";
             }
+            if (!actual.isAdministrador()) {
+                return "El administrador general solo administra a los administradores. A los demás usuarios los administra el administrador de su módulo";
+            }
             if (!activo && esElMismo(quien, actual)) {
                 return "No puede darse de baja a sí mismo";
-            }
-            RolSistema rol = RolSistema.deTexto(actual.getRol());
-            if (!activo && rol != null && rol.isPerito()) {
-                String error = errorSiTieneCarga(con, actual, "darlo de baja");
-                if (error != null) {
-                    return error;
-                }
             }
             try (PreparedStatement ps = con.prepareStatement("UPDATE " + tabla + " SET Status = ? WHERE id_usuario = ?")) {
                 ps.setBoolean(1, activo);
@@ -237,22 +221,6 @@ public class UsuarioSistemaDao {
                 return rs.next() ? leer(rs, tabla) : null;
             }
         }
-    }
-
-    // Peritajes RF 3.4: un perito con peritajes Asignado o En Proceso no se puede dar de baja (primero se reasignan).
-    // Se lee user_Per.carga_trabajo, que mantiene el módulo de Peritajes.
-    private String errorSiTieneCarga(Connection con, UsuarioSistema perito, String accion) throws SQLException {
-        try (PreparedStatement ps = con.prepareStatement("SELECT carga_trabajo FROM user_Per WHERE id_usuario = ?")) {
-            ps.setLong(1, perito.getId());
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next() && rs.getInt(1) > 0) {
-                    int carga = rs.getInt(1);
-                    return "El perito tiene " + carga + (carga == 1 ? " peritaje activo" : " peritajes activos")
-                            + ". Primero deben reasignarse en Peritajes para poder " + accion;
-                }
-            }
-        }
-        return null;
     }
 
     private boolean existeCorreo(Connection con, String correo) throws SQLException {

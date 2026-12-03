@@ -45,7 +45,7 @@ public class UsuarioSistema {
         return completo.trim();
     }
 
-    // "Perito" en lugar de PERITAJES_PERITO; si el rol no es de los once, el texto tal cual
+    // "Perito" en lugar de PERITAJES_PERITO; si el rol no es de los diez, el texto tal cual
     public String getRolTexto() {
         RolSistema r = RolSistema.deTexto(rol);
         return r == null ? rol : r.getTexto();
@@ -55,6 +55,12 @@ public class UsuarioSistema {
     public String getModuloTexto() {
         RolSistema r = RolSistema.deTexto(rol);
         return r == null ? "" : r.getGrupo();
+    }
+
+    // true si es administrador (general o de un módulo): el administrador general solo edita y da de baja a estos
+    public boolean isAdministrador() {
+        RolSistema r = RolSistema.deTexto(rol);
+        return r != null && r.isAdministrador();
     }
 
     public String getTabla() {

@@ -33,6 +33,10 @@
                         <c:when test="${not solicitud.tieneIne}">
                             <p class="sij-descripcion mb-0">La solicitud no tiene identificación.</p>
                         </c:when>
+                        <%-- La INE es un dato sensible: el administrador general no la ve --%>
+                        <c:when test="${usuarioCopias.soloConsulta}">
+                            <p class="sij-descripcion mb-0">La identificación solo la ve el personal de Oficialía que valida.</p>
+                        </c:when>
                         <c:otherwise>
                             <%-- PDF en un visor; imagen directamente --%>
                             <c:choose>
@@ -88,6 +92,9 @@
                 </n:tarjeta>
 
                 <c:choose>
+                    <c:when test="${enEspera and usuarioCopias.soloConsulta}">
+                        <div class="cop-aviso">La solicitud está en espera de validación por el personal de Oficialía.</div>
+                    </c:when>
                     <c:when test="${enEspera}">
                         <n:tarjeta titulo="Decisión">
                             <p class="sij-descripcion">Aprobar habilita el pago. Rechazar cancela la solicitud y ya no se podrá pagar.</p>

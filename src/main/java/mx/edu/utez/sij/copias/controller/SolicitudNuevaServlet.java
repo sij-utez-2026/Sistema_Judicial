@@ -40,7 +40,7 @@ public class SolicitudNuevaServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
+        UsuarioCopias usuario = acceso.exigirOperacion(request, response);
         if (usuario == null) {
             return;
         }
@@ -60,7 +60,7 @@ public class SolicitudNuevaServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
+        UsuarioCopias usuario = acceso.exigirOperacion(request, response);
         if (usuario == null) {
             return;
         }

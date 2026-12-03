@@ -21,9 +21,12 @@
                 <h1 class="sij-titulo mt-0 mb-1">Buscar demandas</h1>
                 <p class="sij-descripcion mb-0">Localiza demandas por folio o expedientes generados por número.</p>
             </div>
-            <a href="<c:url value='/oficialia/demandas/nueva'/>" class="btn btn-primary btn-sm">
-                + Registrar demanda
-            </a>
+            <%-- El administrador general solo consulta (todas las oficialías): no registra ni turna --%>
+            <c:if test="${not usuarioSesion.administradorGeneral}">
+                <a href="<c:url value='/oficialia/demandas/nueva'/>" class="btn btn-primary btn-sm">
+                    + Registrar demanda
+                </a>
+            </c:if>
         </div>
 
         <div class="ofi-form-card">
@@ -224,7 +227,7 @@
                                                        class="ofi-btn-action" title="Ver folio">
                                                         <n:icono nombre="ojo" tamano="15"/>
                                                     </a>
-                                                    <c:if test="${exp.concluido}">
+                                                    <c:if test="${exp.concluido and not usuarioSesion.administradorGeneral}">
                                                         <a href="<c:url value='/oficialia/segunda-instancia?numExpediente=${exp.numExpediente}'/>"
                                                            class="btn btn-sm btn-primary" title="Turnar a segunda instancia">
                                                             2a Instancia
