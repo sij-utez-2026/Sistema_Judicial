@@ -124,11 +124,6 @@
                 </div>
             </div>
 
-            <p class="sij-texto-chico">
-                Imágenes PNG, JPG, WEBP o SVG de máximo 2 MB. Se recomienda fondo transparente (PNG o SVG): se muestran
-                tal cual, sin marco. Se guardan en el servidor en <code><c:out value="${carpetaApariencia}"/></code>.
-            </p>
-
             <div class="d-flex flex-wrap justify-content-between gap-2 mb-4">
                 <button type="submit" name="restaurar" value="true" class="btn btn-outline-danger"
                         formnovalidate data-restaurar>Restaurar colores e imágenes originales</button>
