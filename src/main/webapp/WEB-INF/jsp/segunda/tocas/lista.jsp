@@ -24,8 +24,10 @@
         <span class="sij-contador">&bull; <c:out value="${totalResueltas}"/> Resueltas</span>
     </div>
     <div class="d-flex justify-content-end gap-2 mb-3">
+        <c:if test="${segundaEsMagistrado}">
+            <a class="btn btn-primary" href="<c:url value='/segunda/tocas/recibir'/>">Solicitudes por aceptar</a>
+        </c:if>
         <c:if test="${segundaEsAdmin}">
-            <a class="btn btn-primary" href="<c:url value='/segunda/tocas/recibir'/>">Recibir expediente enviado</a>
             <a class="btn btn-sij-secundario" href="<c:url value='/segunda/tocas/reasignar'/>">Reasignar toca</a>
         </c:if>
     </div>

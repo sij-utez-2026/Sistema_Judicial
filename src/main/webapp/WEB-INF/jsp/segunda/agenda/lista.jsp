@@ -20,6 +20,10 @@
                 ? 'Ponencias programadas de sus tocas en segunda instancia.'
                 : 'Ponencias programadas de todas las salas en segunda instancia.'}"/>
 
+  <div class="d-flex flex-wrap gap-2 my-3">
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda'/>">Volver a Segunda Instancia</a>
+  </div>
+
   <%-- Barra de controles: navegación, vista y filtros (admin) --%>
   <form class="row g-2 my-3 sin-filtros sin-agenda-controles" method="get" action="<c:url value='/segunda/agenda'/>">
     <input type="hidden" name="vista" value="<c:out value='${vista}'/>">
@@ -119,4 +123,3 @@
         </div>
     </jsp:body>
 </t:layout>
-

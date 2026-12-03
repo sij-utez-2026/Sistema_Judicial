@@ -18,6 +18,10 @@
         </c:if>
     </n:encabezado>
 
+    <div class="d-flex flex-wrap gap-2 my-3">
+        <a class="btn btn-sij-secundario" href="<c:url value='/segunda'/>">Volver a Segunda Instancia</a>
+    </div>
+
     <div class="d-flex flex-wrap gap-2 my-3 sin-resumen">
         <span class="sij-contador">&bull; <c:out value="${totalRegistrados}"/> Registrados</span>
         <span class="sij-contador">&bull; <c:out value="${totalActivos}"/> Activos</span>

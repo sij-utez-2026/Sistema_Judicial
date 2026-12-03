@@ -64,7 +64,7 @@ public class ReasignarTocaServlet extends HttpServlet {
             ReasignacionResultado resultado = ejecutarReasignacion(tocaId, salaId, motivo);
             Segunda.tocaService().registrarHistorial(resultado.tocaId(), "Reasignación administrativa",
                     "Sala " + resultado.salaOrigenId() + " → sala " + resultado.salaDestinoId());
-            Segunda.bitacoraDao().registrar("SEGUNDA", "reasignacion_seg", resultado.reasignacionId(),
+            Segunda.bitacoraDao().registrar("SEGUNDA", "reasignacion_Seg", resultado.reasignacionId(),
                     "Reasignación administrativa ejecutada", usuario.getId(),
                     Map.of("salaId", resultado.salaOrigenId()),
                     Map.of("salaId", resultado.salaDestinoId()),

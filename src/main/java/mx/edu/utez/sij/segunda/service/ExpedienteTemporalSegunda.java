@@ -28,9 +28,10 @@ public class ExpedienteTemporalSegunda {
         String sql = "SELECT e.num_expediente,e.clasificacion,e.estado,e.fecha_creacion,m.nombre AS materia,j.nombre AS juzgado, "
                 + "pd.nombre AS demandante,pd.apellido_paterno AS demandante_paterno,pd.apellido_materno AS demandante_materno,pd.rfc AS demandante_rfc, "
                 + "pr.nombre AS demandado,pr.apellido_paterno AS demandado_paterno,pr.apellido_materno AS demandado_materno,pr.rfc AS demandado_rfc "
-                + "FROM expediente_Ofc e JOIN demanda_Ofc d ON d.folio=e.folio "
-                + "JOIN materia_Ofc m ON m.id_materia=d.id_materia "
-                + "JOIN mesa_audiencia_Aud me ON me.id_mesa=e.id_mesa JOIN juzgado_Ofc j ON j.id_juzgado=me.clave_juzgado "
+                + "FROM expediente_Ofc e LEFT JOIN demanda_Ofc d ON d.folio=e.folio "
+                + "LEFT JOIN materia_Ofc m ON m.id_materia=d.id_materia "
+                + "LEFT JOIN mesa_audiencia_Aud me ON me.id_mesa=e.id_mesa "
+                + "LEFT JOIN juzgado_Ofc j ON j.id_juzgado=me.clave_juzgado "
                 + "LEFT JOIN persona_Ofc pd ON pd.id_persona=d.id_demandante LEFT JOIN persona_Ofc pr ON pr.id_persona=d.id_demandado "
                 + "WHERE e.num_expediente=?";
         try (Connection c = ConexionBD.obtener(); PreparedStatement p = c.prepareStatement(sql)) {
@@ -51,16 +52,17 @@ public class ExpedienteTemporalSegunda {
     }
 
     public List<AudienciaTemporalDto> audienciasDeExpediente(String numero) {
-        String sql = "SELECT a.id_audiencia,a.fecha_hora_inicio,a.estado_audiencia,a.declaracion_demandante,a.declaracion_demandado,a.declaracion_rep_legales,a.acta_firmada_url "
+        String sql = "SELECT a.id_audiencia,a.fecha_hora_inicio,a.estado_audiencia,a.declaracion_demandante,a.declaracion_demandado,a.declaracion_rep_legales,a.acta_audiencia,a.acta_firmada_url "
                 + "FROM audiencia_Aud a JOIN expediente_Ofc e ON e.folio=a.folio WHERE e.num_expediente=? ORDER BY a.fecha_hora_inicio";
         List<AudienciaTemporalDto> out = new ArrayList<>();
         try (Connection c = ConexionBD.obtener(); PreparedStatement p = c.prepareStatement(sql)) {
             p.setString(1, numero); try (ResultSet r = p.executeQuery()) {
                 while (r.next()) {
                     String decl = unir(r.getString("declaracion_demandante"), r.getString("declaracion_demandado"), r.getString("declaracion_rep_legales"));
+                    String acuerdos = unir(r.getString("acta_audiencia"), r.getString("acta_firmada_url"));
                     var ts = r.getTimestamp("fecha_hora_inicio");
                     out.add(new AudienciaTemporalDto(r.getLong("id_audiencia"), ts == null ? null : ts.toLocalDateTime(),
-                            "Audiencia", r.getString("estado_audiencia"), decl, null, null));
+                            "Audiencia", r.getString("estado_audiencia"), decl, acuerdos, null));
                 }
             }
             return List.copyOf(out);
@@ -78,8 +80,43 @@ public class ExpedienteTemporalSegunda {
         } catch (SQLException e) { throw new IllegalStateException("No se pudo consultar la resolución de primera instancia", e); }
     }
 
-    /** El dump recibido no contiene el DDL que relaciona solicitud_perito_Aud con el expediente; no muestra fixtures. */
-    public List<DictamenTemporalDto> dictamenesDeExpediente(String numero) { return List.of(); }
+    /**
+     * Consulta dictámenes entregados mediante la relación existente entre
+     * expediente, demanda, solicitud de peritaje, peritaje y dictamen.
+     * Segunda solo lee estos datos; no los duplica ni los modifica.
+     */
+    public List<DictamenTemporalDto> dictamenesDeExpediente(String numero) {
+        if (numero == null || numero.isBlank()) return List.of();
+        String sql = "SELECT p.id_peritaje,p.fecha_entrega,d.contenido_texto, "
+                + "TRIM(CONCAT_WS(' ',u.nombre,u.apellido_paterno,u.apellido_materno)) AS perito "
+                + "FROM expediente_Ofc e "
+                + "JOIN demanda_Ofc de ON de.folio=e.folio "
+                + "JOIN solicitud_perito_Aud sp ON sp.folio=de.folio "
+                + "JOIN peritaje_Per p ON p.id_solicitud_perito=sp.id_solicitud_perito "
+                + "JOIN dictamen_Per d ON d.id_peritaje=p.id_peritaje "
+                + "LEFT JOIN asignacion_Per a ON a.id_peritaje=p.id_peritaje "
+                + "LEFT JOIN user_Per u ON u.id_usuario=a.id_perito_asignado "
+                + "WHERE e.num_expediente=? AND p.estado_peritaje='Dictamen Entregado' "
+                + "ORDER BY d.fecha_ultimo_guardado DESC";
+        List<DictamenTemporalDto> out = new ArrayList<>();
+        try (Connection c = ConexionBD.obtener(); PreparedStatement p = c.prepareStatement(sql)) {
+            p.setString(1, numero.trim());
+            try (ResultSet r = p.executeQuery()) {
+                while (r.next()) {
+                    var fecha = r.getTimestamp("fecha_entrega");
+                    String perito = r.getString("perito");
+                    if (perito == null || perito.isBlank()) perito = "Perito asignado";
+                    out.add(new DictamenTemporalDto(
+                            "PERITAJE-" + r.getInt("id_peritaje"), perito,
+                            fecha == null ? null : fecha.toLocalDateTime(),
+                            r.getString("contenido_texto"), List.of()));
+                }
+            }
+            return List.copyOf(out);
+        } catch (SQLException e) {
+            throw new IllegalStateException("No se pudieron consultar los dictámenes del expediente", e);
+        }
+    }
 
     private static String nombre(String a, String b, String c) {
         if (a == null) return null;

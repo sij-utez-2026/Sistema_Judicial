@@ -15,10 +15,6 @@
         <p class="mb-0">No hay tocas abiertas disponibles para reasignar.</p>
       </c:when>
       <c:otherwise>
-        <div class="alert alert-info" role="status">
-          La reasignación se ejecuta al confirmar el formulario; no queda en una cola de aprobación.
-          Se registra en <code>reasignacion_seg</code> la toca, la sala de origen, la sala destino y el motivo.
-        </div>
         <form method="post" action="<c:url value='/segunda/tocas/reasignar'/>">
           <n:csrf/>
           <div class="row g-3">
