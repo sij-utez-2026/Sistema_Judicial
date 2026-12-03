@@ -1,10 +1,3 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: jimeb
-  Date: 27/11/2026
-  Time: 10:46 p. m.
-  To change this template use File | Settings | File Templates.
---%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -162,15 +155,25 @@
                 </td>
 
                 <td>
-                  <c:out value="${audiencia.fechaHoraInicio.toLocalDate()}"/>
+                  <c:choose>
+                    <c:when test="${not empty audiencia.fechaHoraInicio}">
 
-                  <c:out value="${audiencia.fechaHoraInicio.toLocalTime()}"/>
+                      <c:out value="${audiencia.fechaHoraInicio.toLocalDate()}"/>
+
+                      <c:out value="${audiencia.fechaHoraInicio.toLocalTime()}"/>
+
+                    </c:when>
+
+                    <c:otherwise>
+                      Sin fecha asignada
+                    </c:otherwise>
+                  </c:choose>
                 </td>
 
                 <td>
-                                        <span class="aud-estado aud-estado-programada">
-                                            Programada
-                                        </span>
+                                    <span class="aud-estado aud-estado-programada">
+                                        Programada
+                                    </span>
                 </td>
 
               </tr>
@@ -194,37 +197,6 @@
             </tbody>
 
           </table>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <div class="card shadow-sm">
-
-      <div class="card-body">
-
-        <h5 class="fw-semibold mb-3"
-            style="color: #294b38;">
-          Accesos rápidos
-        </h5>
-
-        <div class="d-flex flex-wrap gap-2">
-
-          <a href="<c:url value='/audiencias/mis-audiencias'/>"
-             class="btn aud-btn-verde">
-
-            Mis audiencias
-
-          </a>
-
-          <a href="<c:url value='/audiencias/historial'/>"
-             class="btn btn-sij-secundario">
-
-            Consultar historial
-
-          </a>
 
         </div>
 

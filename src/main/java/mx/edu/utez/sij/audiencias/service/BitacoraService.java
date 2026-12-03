@@ -18,6 +18,22 @@ public class BitacoraService {
         return bitacoraDAO.listar();
     }
 
+    public List<Bitacora> listarPorJuzgado(
+            int claveJuzgado)
+            throws SQLException {
+
+        if (claveJuzgado <= 0) {
+
+            throw new IllegalArgumentException(
+                    "El juzgado no es válido."
+            );
+        }
+
+        return bitacoraDAO.listarPorJuzgado(
+                claveJuzgado
+        );
+    }
+
     public void registrar(Integer idUsuario,
                           String tipoAccion,
                           String operacion,

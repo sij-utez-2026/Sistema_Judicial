@@ -55,6 +55,71 @@ public class BitacoraDAO {
         return registros;
     }
 
+    public List<Bitacora> listarPorJuzgado(
+            int claveJuzgado)
+            throws SQLException {
+
+        List<Bitacora> registros = new ArrayList<>();
+
+        String sql = """
+            SELECT
+                b.id_bitacora,
+                b.id_usuario,
+                b.tipo_accion,
+                b.operacion,
+                b.referencia,
+                b.fecha_hora,
+                CONCAT_WS(' ',
+                    u.nombre,
+                    u.apellido_paterno,
+                    u.apellido_materno
+                ) AS nombre_usuario,
+                r.rol
+
+            FROM bitacora_Aud b
+
+            INNER JOIN user_Aud u
+                ON b.id_usuario = u.id_usuario
+
+            INNER JOIN Rol r
+                ON u.id_rol = r.id_rol
+
+            WHERE (
+                r.rol = 'AUDIENCIAS_ADMIN'
+                AND u.clave_juzgado = ?
+            )
+            OR (
+                r.rol = 'AUDIENCIAS_ABOGADO'
+                AND EXISTS (
+                    SELECT 1
+                    FROM mesa_audiencia_Aud m
+                    WHERE m.id_abogado_asignado = u.id_usuario
+                      AND m.clave_juzgado = ?
+                )
+            )
+
+            ORDER BY b.fecha_hora DESC,
+                     b.id_bitacora DESC
+            """;
+
+        try (Connection con = ConexionBD.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, claveJuzgado);
+            ps.setInt(2, claveJuzgado);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    registros.add(mapearBitacora(rs));
+                }
+            }
+        }
+
+        return registros;
+    }
+
     public boolean registrar(Bitacora bitacora)
             throws SQLException {
 

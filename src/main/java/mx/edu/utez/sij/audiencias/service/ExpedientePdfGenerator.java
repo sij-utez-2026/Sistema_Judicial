@@ -440,6 +440,15 @@ public final class ExpedientePdfGenerator {
             );
         }
 
+        for (Map<String, String> peritaje : peritajes) {
+            String dictamen = htmlATexto(peritaje.get("dictamen"));
+            if (!dictamen.isBlank()) {
+                documento.espacio();
+                documento.subtitulo("DICTAMEN PERICIAL - Solicitud #" + visible(peritaje.get("idSolicitud")));
+                documento.texto(dictamen);
+            }
+        }
+
         documento.espacio();
     }
 
@@ -764,7 +773,7 @@ public final class ExpedientePdfGenerator {
                 : "No registrado";
     }
 
-    private static String htmlATexto(
+    public static String htmlATexto(
             String html) {
 
         if (html == null || html.isBlank()) {

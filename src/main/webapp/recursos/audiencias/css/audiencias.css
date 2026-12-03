@@ -567,3 +567,49 @@
         min-width: 550px;
     }
 }
+
+.aud-notificacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 10px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.aud-notificacion:last-child {
+    border-bottom: none;
+}
+
+.aud-notificacion-icono {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f0eb;
+    color: #234b38;
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+.aud-notificacion-nueva {
+    background: #e8f0eb;
+    color: #234b38;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.aud-notificacion-enlace {
+    color: #234b38;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.aud-notificacion-enlace:hover {
+    color: #173a28;
+    text-decoration: underline;
+}
