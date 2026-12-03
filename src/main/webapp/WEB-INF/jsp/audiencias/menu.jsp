@@ -1,9 +1,3 @@
-<%--
-  Menú lateral del módulo de Audiencias (EQUIPO 2). Lo incluye layout.tag cuando la pantalla usa modulo="audiencias".
-  - clave: la misma que la pantalla pone en <t:layout seccion="...">, para marcarla activa.
-  - Sin url = pantalla pendiente (aparece desactivada). Al terminar una pantalla, agregar su url.
-  - TODO: cuando el núcleo tenga login, mostrar cada opción solo a los roles de la tabla de roles del DFR.
---%>
 <%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
