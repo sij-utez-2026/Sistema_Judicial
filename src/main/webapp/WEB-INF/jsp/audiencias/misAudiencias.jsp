@@ -712,9 +712,10 @@
          aria-hidden="true"
          data-reabrir="${not empty mensajeError}">
       <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-          <form id="formProgramar" method="post"
-                action="${pageContext.request.contextPath}/audiencias/mis-audiencias">
+        <%-- El <form> ES el .modal-content: Bootstrap necesita header, body y footer como hijos directos para
+             desplazar solo el cuerpo. Con un <form> en medio, el pie (Cancelar / Programar) quedaba cortado. --%>
+        <form id="formProgramar" class="modal-content" method="post"
+              action="${pageContext.request.contextPath}/audiencias/mis-audiencias">
             <n:csrf/>
 
             <input type="hidden"
@@ -815,8 +816,7 @@
                 <i class="bi bi-calendar-check"></i> Programar audiencia
               </button>
             </div>
-          </form>
-        </div>
+        </form>
       </div>
     </div>
 
