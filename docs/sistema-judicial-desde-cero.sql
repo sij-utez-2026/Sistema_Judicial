@@ -242,7 +242,8 @@ CREATE TABLE user_Aud (
     CONSTRAINT pk_user_Aud PRIMARY KEY (id_usuario),
     CONSTRAINT uq_user_Aud_correo UNIQUE (correo),
     CONSTRAINT fk_user_Aud_id_rol FOREIGN KEY (id_rol) REFERENCES Rol(id_rol),
-    CONSTRAINT fk_user_Aud_clave_materia FOREIGN KEY (clave_materia) REFERENCES materia_Ofc(id_materia)
+    CONSTRAINT fk_user_Aud_clave_materia FOREIGN KEY (clave_materia) REFERENCES materia_Ofc(id_materia),
+    CONSTRAINT fk_user_aud_juzgado FOREIGN KEY (clave_juzgado) REFERENCES juzgado_Ofc(id_juzgado)
 ) ENGINE=InnoDB;
 
 -- Mesas de audiencia: cada una de un juzgado y una materia, con un abogado fijo (1:1).
