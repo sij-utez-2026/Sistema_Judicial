@@ -21,11 +21,14 @@ import java.io.IOException;
  * (TokenRecuperacion, docs/ARQUITECTURA.md 7.1) y se manda por correo (nucleo/correo/Correo).
  * Con el correo apagado (correo.properties), el mensaje con el enlace se escribe en la consola de Tomcat.
  * El aviso es el mismo exista o no el correo, para no revelar qué cuentas existen.
+ * Se manda a lo más un enlace por cuenta cada minuto (EsperaRecuperacion): si se pide otro antes, no se
+ * envía nada y el enlace anterior sigue sirviendo.
  */
 @WebServlet("/recuperar")
 public class RecuperarServlet extends HttpServlet {
 
     private final AccesoDao dao = new AccesoDao();
+    private final EsperaRecuperacion espera = new EsperaRecuperacion();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -42,7 +45,8 @@ public class RecuperarServlet extends HttpServlet {
         }
 
         String cuenta = dao.correoParaRecuperar(correo);
-        if (cuenta != null) {
+        // Si ya se mandó uno hace menos de un minuto, no se genera otro (además invalidaría el que ya llegó)
+        if (cuenta != null && espera.permitir(cuenta)) {
             String token = TokenRecuperacion.generar(cuenta);
             String enlace = urlBase(request) + "/recuperar/restablecer?token=" + token;
             try {
