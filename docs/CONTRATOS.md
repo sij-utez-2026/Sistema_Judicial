@@ -177,7 +177,7 @@ public enum EstadoExpediente {                            // Oficialía RF 3.1, 
 
 Oficialía decide qué cambios acepta y lanza `ReglaNegocioException` si no proceden.
 
-**Seguridad:** `buscar` devuelve los datos completos. Cada módulo decide qué mostrar según sus reglas. Por ejemplo, Copias **nunca** muestra las partes en el portal público; solo las usa para que el personal valide.
+**Seguridad:** `buscar` devuelve los datos completos. Cada módulo decide qué mostrar según sus reglas. Por ejemplo, Copias (sección de Oficialía) solo usa las partes para que el personal valide al solicitante.
 
 ---
 

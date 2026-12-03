@@ -22,7 +22,7 @@ import java.io.IOException;
 // URL: GET /peritajes/mis-casos/detalle?id=5
 // Vista: WEB-INF/jsp/peritajes/mis-casos/expediente.jsp
 // Las acciones del dictamen están en los servlets Dictamen...Servlet.
-// Permiso: PERITAJES_PERITO y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_PERITO.
 @WebServlet("/peritajes/mis-casos/detalle")
 public class MisCasosDetalleServlet extends HttpServlet {
 

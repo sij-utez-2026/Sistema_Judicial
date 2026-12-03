@@ -192,7 +192,7 @@ body.sij-body {
     padding: 0 1.5rem 1.25rem;
 }
 
-/* Layout público (portal de Copias y páginas de error): sin menú lateral */
+/* Layout público (páginas de error): sin menú lateral */
 .sij-topbar-publico {
     background: var(--sij-primario);
     color: var(--sij-sobre-primario, #fff);
@@ -490,13 +490,34 @@ a.sij-tarjeta:focus-visible {
     object-fit: contain;
 }
 
-/* Opción dentro de una tarjeta que ya es enlace completo (Copias Certificadas en la tarjeta de Oficialía) */
-.sij-subopcion {
-    z-index: 2;
+/* Favicon en Apariencia: una pestaña del navegador con el ícono a 16 px y el ícono en grande */
+.sij-imagen-actual-favicon {
+    flex-direction: column;
+    gap: .75rem;
 }
 
-/* Tarjeta con stretched-link: mismo efecto al pasar el mouse que a.sij-tarjeta */
-.sij-tarjeta:has(.stretched-link):hover,
-.sij-tarjeta:has(.stretched-link:focus-visible) {
-    border-color: var(--sij-acento);
+.sij-pestana-previa {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    max-width: 90%;
+    padding: .4rem .75rem;
+    border: 1px solid var(--sij-borde);
+    border-bottom: 0;
+    border-radius: .5rem .5rem 0 0;
+    background: #fff;
+    font-size: .8rem;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sij-imagen-actual .sij-pestana-previa img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.sij-imagen-actual .sij-favicon-grande {
+    width: 64px;
+    height: 64px;
 }

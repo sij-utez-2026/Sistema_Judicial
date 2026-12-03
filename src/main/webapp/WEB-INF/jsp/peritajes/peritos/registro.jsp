@@ -48,15 +48,6 @@
                         <n:error campo="correo"/>
                         <div class="form-text">Con este correo iniciará sesión. No se podrá cambiar después del registro.</div>
                     </div>
-                    <%-- N1: Perito o Perito Administrador (este además administra el módulo) --%>
-                    <div class="col-md-6">
-                        <label for="rol" class="form-label">Tipo de usuario *</label>
-                        <select id="rol" name="rol" class="form-select">
-                            <option value="<c:out value='${rolPerito}'/>"${peritoForm.rolSistema eq rolPerito ? ' selected' : ''}>Perito Judicial</option>
-                            <option value="<c:out value='${rolPeritoAdmin}'/>"${peritoForm.rolSistema eq rolPeritoAdmin ? ' selected' : ''}>Perito Administrador</option>
-                        </select>
-                        <div class="form-text">El Perito Administrador atiende sus casos y además administra el módulo.</div>
-                    </div>
 
                     <div class="col-12 sij-texto-chico">
                         El número de registro (PER-0000) y la contraseña temporal los genera el sistema al guardar.

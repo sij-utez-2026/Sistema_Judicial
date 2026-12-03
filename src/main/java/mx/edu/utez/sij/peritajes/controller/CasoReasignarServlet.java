@@ -16,7 +16,7 @@ import java.io.IOException;
 // RF 2.3 Reasignación manual con justificación.
 // URL: POST /peritajes/casos/reasignar  con  id, peritoId y motivo
 // Regresa al detalle del peritaje con el resultado.
-// Permiso: PERITAJES_ADMIN y PERITAJES_PERITO_ADMIN.
+// Permiso: solo PERITAJES_ADMIN (el administrador general solo consulta).
 @WebServlet("/peritajes/casos/reasignar")
 public class CasoReasignarServlet extends HttpServlet {
 

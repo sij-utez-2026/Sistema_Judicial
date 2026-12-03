@@ -24,7 +24,7 @@ class AparienciaTest {
 
     @Test
     void conColorInvalidoUsaElDePorOmision() {
-        Apariencia a = new Apariencia("rojo", "</style>", null, null, 0);
+        Apariencia a = new Apariencia("rojo", "</style>", null, null, null, 0);
         assertEquals(Apariencia.PRIMARIO_POR_OMISION, a.getColorPrimario());
         assertEquals(Apariencia.SECUNDARIO_POR_OMISION, a.getColorSecundario());
     }
@@ -33,15 +33,15 @@ class AparienciaTest {
     void textoClaroSobrePrimarioOscuroYOscuroSobreClaro() {
         assertTrue(Apariencia.esOscuro("#1f3a2c"));
         assertFalse(Apariencia.esOscuro("#f5e663"));
-        String oscuro = new Apariencia("#1f3a2c", "#c9a54a", null, null, 0).getCssVariables();
-        String claro = new Apariencia("#f5e663", "#c9a54a", null, null, 0).getCssVariables();
+        String oscuro = new Apariencia("#1f3a2c", "#c9a54a", null, null, null, 0).getCssVariables();
+        String claro = new Apariencia("#f5e663", "#c9a54a", null, null, null, 0).getCssVariables();
         assertTrue(oscuro.contains("--sij-sobre-primario:#ffffff;"));
         assertTrue(claro.contains("--sij-sobre-primario:#1d1d1b;"));
     }
 
     @Test
     void variablesCssConLosColoresElegidos() {
-        String css = new Apariencia("#1F3A2C", "#C9A54A", null, null, 0).getCssVariables();
+        String css = new Apariencia("#1F3A2C", "#C9A54A", null, null, null, 0).getCssVariables();
         assertTrue(css.startsWith(":root{"));
         assertTrue(css.contains("--sij-primario:#1f3a2c;"));
         assertTrue(css.contains("--sij-acento:#c9a54a;"));
@@ -57,9 +57,21 @@ class AparienciaTest {
 
     @Test
     void sinImagenSubidaUsaLaDePorOmision() {
-        Apariencia a = new Apariencia(null, null, null, "login.png", 42);
+        Apariencia a = new Apariencia(null, null, null, "login.png", null, 42);
         assertEquals(Apariencia.IMAGEN_POR_OMISION, a.getUrlImagenMenu());
         assertEquals("/apariencia/imagen?tipo=login&v=42", a.getUrlImagenLogin());
+        // Sin favicon subido se usa el emblema en versión cuadrada
+        assertEquals(Apariencia.ICONO_POR_OMISION, a.getUrlImagenFavicon());
+        assertFalse(a.isImagenFaviconPropia());
+    }
+
+    @Test
+    void faviconSubidoSeSirveDesdeElServidor() {
+        Apariencia a = new Apariencia(null, null, null, null, "favicon.png", 7);
+        assertTrue(a.isImagenFaviconPropia());
+        assertEquals("/apariencia/imagen?tipo=favicon&v=7", a.getUrlImagenFavicon());
+        // El menú y el login siguen con la de por omisión
+        assertEquals(Apariencia.IMAGEN_POR_OMISION, a.getUrlImagenMenu());
     }
 
     @Test

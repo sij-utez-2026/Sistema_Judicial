@@ -1,6 +1,6 @@
 # Front-end (pantallas JSP)
 
-Aquí están **todas las pantallas** del Sistema Judicial Integral. Están hechas con **JSP + JSTL + Bootstrap 5**, y todas usan la misma plantilla y los mismos componentes. Así los cinco módulos se ven y se comportan igual.
+Aquí están **todas las pantallas** del Sistema Judicial Integral. Están hechas con **JSP + JSTL + Bootstrap 5**, y todas usan la misma plantilla y los mismos componentes. Así los cuatro módulos (y Copias Certificadas, que es una sección de Oficialía) se ven y se comportan igual.
 
 > Si es tu primera vez, empieza por `docs/GUIA_PANTALLAS.md` (explicada fácil). El detalle técnico está en `docs/ARQUITECTURA.md`, sección 16. Esta guía es el paso a paso para hacer una pantalla nueva.
 
@@ -12,7 +12,7 @@ src/main/webapp/
 │   ├── web.xml                   # INTEGRADORES · sesión y páginas de error
 │   ├── tags/
 │   │   ├── layout.tag            # INTEGRADORES · plantilla con menú lateral (pantallas con sesión)
-│   │   ├── layout-publico.tag    # INTEGRADORES · plantilla sin menú (portal de Copias y errores)
+│   │   ├── layout-publico.tag    # INTEGRADORES · plantilla sin menú (páginas de error)
 │   │   └── nucleo/               # INTEGRADORES · componentes <n:...> (tabla de abajo)
 │   └── jsp/
 │       ├── nucleo/inicio.jsp     # INTEGRADORES · inicio del sistema (/) con una tarjeta por módulo
@@ -27,7 +27,7 @@ src/main/webapp/
     └── <prefijo>/                # CADA EQUIPO · css/, js/ e img/ propios
 ```
 
-Prefijos: `oficialia` (Equipo 1), `audiencias` (Equipo 2), `peritajes` (Equipo 3), `segunda` (Equipo 4), `copias` (Equipo 5).
+Prefijos: `oficialia` (Equipo 1), `audiencias` (Equipo 2), `peritajes` (Equipo 3), `segunda` (Equipo 4). Copias Certificadas (Equipo 5) tiene su carpeta `copias/`, pero sus pantallas usan `modulo="oficialia"` y `seccion="copias-..."`: sus opciones están en `jsp/copias/menu.jsp`, que el menú de Oficialía incluye.
 
 **Ejemplo completo para copiar:** las pantallas de peritos de Peritajes (`jsp/peritajes/peritos/`): lista con filtros y paginación, registro con validaciones y edición con confirmación.
 
@@ -185,7 +185,7 @@ El ejemplo completo (casillas, listas que se agregan con JavaScript, edición) e
 - Todo dato con `<c:out value="${...}"/>`. Nunca `${...}` suelto (riesgo de XSS).
 - Nada de `<% %>`: solo `<c:if>`, `<c:forEach>`, `<c:choose>`.
 - Enlaces y recursos con `<c:url value='/...'/>`.
-- Toda pantalla dentro de `<t:layout>` (o `<t:layout-publico>` en el portal de Copias).
+- Toda pantalla dentro de `<t:layout>` (`<t:layout-publico>` solo en las páginas de error).
 - De un `record` solo se leen sus campos: `${m.nombre}`. Sus métodos se llaman con paréntesis: `${carga.total()}`.
 - Fechas ya formateadas como texto desde el servlet o el DTO (`fmt:formatDate` no funciona con `LocalDate`).
 - No uses `trimDirectiveWhitespaces`: borra los espacios entre etiquetas.

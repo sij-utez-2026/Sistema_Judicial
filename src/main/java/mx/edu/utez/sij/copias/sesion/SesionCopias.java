@@ -91,7 +91,7 @@ public class SesionCopias {
         if (rol == null) {
             return null;
         }
-        return new UsuarioCopias(id, nombre, rol, RolesCopias.vieneDeOficialia(roles));
+        return new UsuarioCopias(id, nombre, rol);
     }
 
     // ===== 2. TEMPORAL: Modo de prueba (solo sin usuarioSesion) =====

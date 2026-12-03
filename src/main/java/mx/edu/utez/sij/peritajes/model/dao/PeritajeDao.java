@@ -226,7 +226,7 @@ public class PeritajeDao {
                 + "    JOIN materia_Ofc mt ON mt.id_materia = pm2.clave_materia WHERE pm2.id_usuario = u.id_usuario) AS materias,"
                 + " u.carga_trabajo AS carga"
                 + " FROM user_Per u JOIN Rol r ON r.id_rol = u.id_rol"
-                + " WHERE u.Status = TRUE AND r.rol IN (?, ?)"
+                + " WHERE u.Status = TRUE AND r.rol = ?"
                 + " AND EXISTS (SELECT 1 FROM perito_materia_Per pm WHERE pm.id_usuario = u.id_usuario AND pm.clave_materia = ?)"
                 + " AND (? IS NULL OR u.id_usuario <> ?)"
                 + " ORDER BY u.carga_trabajo, nombre";
@@ -234,10 +234,9 @@ public class PeritajeDao {
         try (Connection con = ConexionBD.obtener();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, UsuarioPeritajes.PERITO);
-            ps.setString(2, UsuarioPeritajes.PERITO_ADMIN);
-            ps.setObject(3, materiaId);
+            ps.setObject(2, materiaId);
+            ps.setObject(3, excluirPeritoId);
             ps.setObject(4, excluirPeritoId);
-            ps.setObject(5, excluirPeritoId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     candidatos.add(new CandidatoAsignacion(rs.getLong("id_usuario"), rs.getString("nombre"),

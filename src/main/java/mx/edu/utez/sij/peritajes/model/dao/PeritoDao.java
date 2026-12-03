@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 // Padrón de peritos (RF 3.1 – 3.4). Reglas en docs/modulos/peritajes.md, sección 6.7.
-// Un perito es un usuario de user_Per con rol PERITAJES_PERITO o PERITAJES_PERITO_ADMIN; sus especialidades
+// Un perito es un usuario de user_Per con rol PERITAJES_PERITO; sus especialidades
 // están en educacion_especialidad_Per y sus materias en perito_materia_Per.
 // Los métodos que cambian algo regresan el mensaje de error, o null si todo salió bien.
 public class PeritoDao {
@@ -37,7 +37,7 @@ public class PeritoDao {
             + " " + PeritajeDao.CARGA_ASIGNADOS + " AS asignados,"
             + " " + PeritajeDao.CARGA_EN_PROCESO + " AS en_proceso"
             + " FROM user_Per u JOIN Rol r ON r.id_rol = u.id_rol"
-            + " WHERE r.rol IN ('" + UsuarioPeritajes.PERITO + "', '" + UsuarioPeritajes.PERITO_ADMIN + "')";
+            + " WHERE r.rol = '" + UsuarioPeritajes.PERITO + "'";
 
     private final MateriaDao materiaDao = new MateriaDao();
     private final PeritajeDao peritajeDao = new PeritajeDao();
@@ -48,7 +48,7 @@ public class PeritoDao {
     // El trigger trg_user_Per_login_ai copia el correo y la contraseña a Login.
     public String create(Perito perito, String contrasenaCifrada, UsuarioPeritajes usuario) {
         if (!UsuarioPeritajes.esRolDePerito(perito.getRolSistema())) {
-            return "Seleccione si el perito será Perito o Perito Administrador";
+            return "Solo se pueden registrar peritos";
         }
         if (!materiaDao.todasExisten(perito.getMaterias())) {
             return "Seleccione al menos una materia válida para la asignación";
@@ -263,7 +263,7 @@ public class PeritoDao {
         int numero = Math.max(pagina, 0);
         int tamanoValido = TAMANOS_PAGINA.contains(tamano) ? tamano : TAMANO_PAGINA;
         String sqlTotal = "SELECT COUNT(*) FROM user_Per u JOIN Rol r ON r.id_rol = u.id_rol"
-                + " WHERE r.rol IN ('" + UsuarioPeritajes.PERITO + "', '" + UsuarioPeritajes.PERITO_ADMIN + "')" + where;
+                + " WHERE r.rol = '" + UsuarioPeritajes.PERITO + "'" + where;
         String sql = SELECT + where + " ORDER BY u.nombre, u.apellido_paterno LIMIT ? OFFSET ?";
 
         List<Perito> peritos = new ArrayList<>();

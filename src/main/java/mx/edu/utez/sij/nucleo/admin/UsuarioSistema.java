@@ -37,6 +37,9 @@ public class UsuarioSistema {
 
     private boolean activo = true;
 
+    // Solo el administrador de Audiencias: su juzgado (user_Aud.clave_juzgado). Lo revisa UsuarioSistemaDao.
+    private Long idJuzgado;
+
     public String getNombreCompleto() {
         String completo = (nombre == null ? "" : nombre) + " " + (apellidoPaterno == null ? "" : apellidoPaterno);
         if (apellidoMaterno != null && !apellidoMaterno.isBlank()) {
@@ -45,16 +48,36 @@ public class UsuarioSistema {
         return completo.trim();
     }
 
-    // "Perito" en lugar de PERITAJES_PERITO; si el rol no es de los doce, el texto tal cual
+    // "Perito" en lugar de PERITAJES_PERITO; si el rol no es de los diez, el texto tal cual
     public String getRolTexto() {
         RolSistema r = RolSistema.deTexto(rol);
         return r == null ? rol : r.getTexto();
     }
 
-    // "Peritajes", "Oficialía de Partes · Copias Certificadas"...
+    // "Peritajes", "Oficialía de Partes"...
     public String getModuloTexto() {
         RolSistema r = RolSistema.deTexto(rol);
         return r == null ? "" : r.getGrupo();
+    }
+
+    // true si su tipo de usuario necesita un juzgado (administrador de Audiencias)
+    public boolean isRequiereJuzgado() {
+        RolSistema r = RolSistema.deTexto(rol);
+        return r != null && r.isRequiereJuzgado();
+    }
+
+    public Long getIdJuzgado() {
+        return idJuzgado;
+    }
+
+    public void setIdJuzgado(Long idJuzgado) {
+        this.idJuzgado = idJuzgado;
+    }
+
+    // true si es administrador (general o de un módulo): el administrador general solo edita y da de baja a estos
+    public boolean isAdministrador() {
+        RolSistema r = RolSistema.deTexto(rol);
+        return r != null && r.isAdministrador();
     }
 
     public String getTabla() {

@@ -3,7 +3,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%--
-  RF 4.1 Mis peritajes (Perito y Perito Administrador). Bocetos "Perito Administrador · Mis Peritajes" y
+  RF 4.1 Mis peritajes (Perito). Bocetos "Perito Administrador · Mis Peritajes" y
   "Perito Judicial · Mi espacio" (docs/modulos/Nathaly/).
   Sin "Fecha límite" (el DFR dice que no hay) y sin el panel de notificaciones (es del núcleo: /notificaciones).
 --%>

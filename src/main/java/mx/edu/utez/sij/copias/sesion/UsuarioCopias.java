@@ -10,14 +10,12 @@ public class UsuarioCopias {
 
     private final Long id;
     private final String nombre;
-    private final String rol;              // COPIAS_PERSONAL o COPIAS_ADMIN
-    private final boolean deOficialia;     // entra con un rol de Oficialía (OFICIALIA_ADMIN / OFICIALIA_PERSONAL)
+    private final String rol;              // RolesCopias.PERSONAL, ADMIN o CONSULTA
 
-    public UsuarioCopias(Long id, String nombre, String rol, boolean deOficialia) {
+    public UsuarioCopias(Long id, String nombre, String rol) {
         this.id = id;
         this.nombre = nombre;
         this.rol = rol;
-        this.deOficialia = deOficialia;
     }
 
     public Long getId() {
@@ -36,8 +34,9 @@ public class UsuarioCopias {
         return RolesCopias.ADMIN.equals(rol);
     }
 
-    public boolean isDeOficialia() {
-        return deOficialia;
+    /** El administrador general: solo consulta (no captura, valida, cobra ni entrega, y no ve la INE). */
+    public boolean isSoloConsulta() {
+        return RolesCopias.CONSULTA.equals(rol);
     }
 
     /** "Trabajador" o "Administrador". */

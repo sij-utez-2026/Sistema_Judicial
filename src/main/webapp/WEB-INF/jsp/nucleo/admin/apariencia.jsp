@@ -5,13 +5,13 @@
 <%--
   Apariencia del sistema (AparienciaServlet). Solo el administrador general. INTEGRADORES.
   Color primario (menú lateral, botones principales, enlaces), color secundario (detalles dorados) e imágenes
-  del menú lateral y del inicio de sesión. Se aplica a todo el sistema y a todos los usuarios.
+  del menú lateral, del inicio de sesión y de la pestaña del navegador (favicon). Se aplica a todo el sistema y a todos los usuarios.
   La vista previa cambia al mover los colores o elegir una imagen (recursos/nucleo/js/apariencia.js);
   no se guarda nada hasta "Guardar cambios".
 --%>
 <t:layout titulo="Apariencia del sistema" seccion="apariencia">
     <jsp:attribute name="scripts">
-        <script src="<c:url value='/recursos/nucleo/js/apariencia.js?v=2'/>"></script>
+        <script src="<c:url value='/recursos/nucleo/js/apariencia.js?v=3'/>"></script>
     </jsp:attribute>
     <jsp:body>
         <n:migas>Apariencia del sistema</n:migas>
@@ -73,7 +73,7 @@
                 </div>
 
                 <%-- Imágenes --%>
-                <div class="col-md-6">
+                <div class="col-lg-4">
                     <n:tarjeta titulo="Imagen del menú lateral">
                         <div class="sij-imagen-actual mb-3">
                             <img src="<c:url value='${apariencia.urlImagenMenu}'/>" alt="Imagen actual del menú lateral" data-vista-imagen="menu">
@@ -87,7 +87,7 @@
                         </c:if>
                     </n:tarjeta>
                 </div>
-                <div class="col-md-6">
+                <div class="col-lg-4">
                     <n:tarjeta titulo="Imagen del inicio de sesión">
                         <div class="sij-imagen-actual sij-imagen-actual-login mb-3">
                             <img src="<c:url value='${apariencia.urlImagenLogin}'/>" alt="Imagen actual del inicio de sesión" data-vista-imagen="login">
@@ -97,6 +97,27 @@
                             <div class="form-check mt-2">
                                 <input class="form-check-input" type="checkbox" id="quitarLogin" name="quitarLogin" value="true">
                                 <label class="form-check-label" for="quitarLogin">Volver a la imagen de por omisión</label>
+                            </div>
+                        </c:if>
+                    </n:tarjeta>
+                </div>
+                <div class="col-lg-4">
+                    <n:tarjeta titulo="Ícono de la pestaña (favicon)">
+                        <%-- Vista previa: una pestaña del navegador con el ícono a su tamaño real y el ícono en grande --%>
+                        <div class="sij-imagen-actual sij-imagen-actual-favicon mb-3">
+                            <div class="sij-pestana-previa" aria-hidden="true">
+                                <img src="<c:url value='${apariencia.urlImagenFavicon}'/>" alt="" data-vista-imagen="favicon">
+                                <span>Sistema Judicial Integral</span>
+                            </div>
+                            <img src="<c:url value='${apariencia.urlImagenFavicon}'/>" alt="Ícono actual de la pestaña"
+                                 class="sij-favicon-grande" data-vista-imagen="favicon">
+                        </div>
+                        <n:archivo nombre="imagenFavicon" etiqueta="Nuevo ícono" tipos="${tiposAceptados}" maxMb="2"/>
+                        <div class="form-text">Se ve en la pestaña de todas las páginas. Use una imagen cuadrada y sencilla: se muestra muy pequeña.</div>
+                        <c:if test="${apariencia.imagenFaviconPropia}">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="quitarFavicon" name="quitarFavicon" value="true">
+                                <label class="form-check-label" for="quitarFavicon">Volver al ícono de por omisión (el emblema)</label>
                             </div>
                         </c:if>
                     </n:tarjeta>

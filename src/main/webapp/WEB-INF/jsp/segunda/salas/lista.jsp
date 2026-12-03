@@ -13,7 +13,9 @@
 
     <n:encabezado titulo="Salas"
                   descripcion="Salas de segunda instancia por distrito judicial y su magistrado.">
+        <c:if test="${segundaEsAdmin}">
         <a class="btn btn-primary" href="<c:url value='/segunda/salas/nueva'/>"><n:icono nombre="mas" tamano="14"/> Registrar sala</a>
+        </c:if>
     </n:encabezado>
 
     <div class="d-flex flex-wrap gap-2 my-3 sin-resumen">
@@ -106,6 +108,7 @@
                                             <n:icono nombre="documento" tamano="14"/>
                                         </button>
 
+                                            <c:if test="${segundaEsAdmin}">
                                             <%-- Editar en modal --%>
                                         <button type="button" class="btn btn-sm btn-sij-secundario"
                                                 data-bs-toggle="modal" data-bs-target="#modalEditar${s.id}"
@@ -125,6 +128,7 @@
                                                 <n:icono nombre="${s.activa ? 'salir' : 'mas'}" tamano="14"/>
                                             </button>
                                         </form>
+                                            </c:if>
                                     </div>
                                 </td>
                             </tr>

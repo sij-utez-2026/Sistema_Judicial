@@ -48,6 +48,9 @@ Organiza las mesas de audiencia por materia y sus abogados. Lleva las audiencias
 | :---- | :---- |
 | `AUDIENCIAS_ADMIN` | Mesas, abogados, asignación de abogados a mesas y bitácora |
 | `AUDIENCIAS_ABOGADO` | Solo **sus** expedientes: audiencias, actas, peritajes y resolución |
+| `SISTEMA_ADMIN` (administrador general) | **Solo consulta** (ARQUITECTURA 7.3): inicio del administrador, mesas de **todos** los juzgados, abogados, audiencias recibidas y bitácora (`AudienciasPermisos.verificarConsulta` en el `doGet`). Los `doPost` siguen siendo solo del `AUDIENCIAS_ADMIN`. No entra a las pantallas del abogado (audiencias, actas, expediente PDF) ni a Mi perfil. Sus consultas no se guardan en `bitacora_Aud` (su `id_usuario` apunta a `user_Aud`) |
+
+`AUDIENCIAS_ADMIN` lo da de alta el administrador general en `/admin/usuarios` **con su juzgado** (`user_Aud.clave_juzgado`: administra las mesas de ese juzgado); a los abogados, el `AUDIENCIAS_ADMIN`.
 
 ---
 

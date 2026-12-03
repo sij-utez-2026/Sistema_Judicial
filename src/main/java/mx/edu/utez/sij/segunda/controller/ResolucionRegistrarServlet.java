@@ -36,6 +36,8 @@ public class ResolucionRegistrarServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // El administrador general solo consulta: no ve ponencias, resoluciones, documentos ni el expediente
+        if (SegundaPermisos.bloqueaAdministradorGeneral(request, response)) return;
         Optional<Toca> toca = buscarTocaPermitida(request, response);
         if (toca.isEmpty()) return;
 

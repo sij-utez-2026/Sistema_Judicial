@@ -33,7 +33,7 @@ Solo trabajas en **tus** carpetas. Cambia `<tu-modulo>` por el nombre de tu mód
 | 2 | `audiencias` |
 | 3 | `peritajes` |
 | 4 | `segunda` |
-| 5 | `copias` |
+| 5 | `copias` (carpeta de Copias; en `<t:layout>` usa `modulo="oficialia"`) |
 
 ```text
 src/main/webapp/

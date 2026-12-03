@@ -20,6 +20,8 @@ import java.util.Optional;
 public class TocaDocumentoServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // El administrador general solo consulta: no ve ponencias, resoluciones, documentos ni el expediente
+        if (SegundaPermisos.bloqueaAdministradorGeneral(request, response)) return;
         Long tocaId = Parametros.numero(request, "id");
         if (tocaId == null || !"apelacion".equals(request.getParameter("tipo"))) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);

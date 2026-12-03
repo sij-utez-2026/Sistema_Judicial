@@ -29,7 +29,7 @@ public class MagistradoListarServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!SegundaPermisos.requiereAdmin(request, response)) return;
+        if (!SegundaPermisos.requiereConsulta(request, response)) return;
         String q = Parametros.texto(request, "q");
         String estado = Parametros.texto(request, "estado");
         int page = Parametros.entero(request, "page", 0);
