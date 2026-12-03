@@ -20,6 +20,8 @@ import java.util.Optional;
 public class TocaDocumentoServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // El administrador general solo consulta: no ve ponencias, resoluciones, documentos ni el expediente
+        if (SegundaPermisos.bloqueaAdministradorGeneral(request, response)) return;
         Long tocaId = Parametros.numero(request, "id");
         if (tocaId == null || !"apelacion".equals(request.getParameter("tipo"))) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -40,10 +42,16 @@ public class TocaDocumentoServlet extends HttpServlet {
         }
         String nombre = documento.get().titulo() == null ? "apelacion.pdf" : documento.get().titulo();
         nombre = nombre.replaceAll("[\\r\\n\\\"\\\\]", "_");
+        byte[] contenido = documento.get().contenido();
+        // El archivo es BLOB: limpiar cualquier buffer previo y enviar la
+        // longitud binaria real para que el visor no reciba una respuesta
+        // truncada o mezclada con contenido HTML.
+        response.resetBuffer();
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "inline; filename*=UTF-8''"
                 + URLEncoder.encode(nombre, StandardCharsets.UTF_8).replace("+", "%20"));
-        response.setContentLength(documento.get().contenido().length);
-        response.getOutputStream().write(documento.get().contenido());
+        response.setContentLengthLong(contenido.length);
+        response.getOutputStream().write(contenido);
+        response.getOutputStream().flush();
     }
 }

@@ -14,6 +14,10 @@
                       ? 'Ponencias de sus tocas.'
                       : 'Ponencias de todas las salas.'}"/>
 
+  <div class="d-flex flex-wrap gap-2 my-3">
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda'/>">Volver a Segunda Instancia</a>
+  </div>
+
   <form class="row g-2 my-3 sin-filtros" method="get" action="<c:url value='/segunda/ponencias'/>">
     <input type="hidden" name="size" value="<c:out value='${size}'/>">
     <div class="col-lg-5 col-md-6">

@@ -31,7 +31,7 @@
                     <c:forEach var="h" items="${historial}">
                         <li class="border-start border-3 ps-3 pb-3 position-relative">
                             <div class="sij-texto-chico text-muted"><c:out value="${h.fechaTexto}"/></div>
-                            <div class="fw-semibold"><c:out value="${h.accion}"/></div>
+                            <div class="fw-semibold" style="white-space: pre-line"><c:out value="${h.accionPresentacion}"/></div>
                             <c:if test="${not empty h.detalle}">
                                 <div class="sij-texto-chico"><c:out value="${h.detalle}"/></div>
                             </c:if>
@@ -48,4 +48,3 @@
         </div>
     </jsp:body>
 </t:layout>
-

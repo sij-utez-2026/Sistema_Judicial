@@ -15,8 +15,10 @@
   <n:encabezado titulo="${magistrado.nombreCompleto}"
                 descripcion="${magistrado.correo}">
     <n:estado valor="${magistrado.activo ? 'Activo' : 'Inactivo'}"/>
+    <c:if test="${segundaEsAdmin}">
     <a class="btn btn-sij-secundario"
        href="<c:url value='/segunda/magistrados/editar?id=${magistrado.id}'/>">Editar</a>
+    </c:if>
     <a class="btn btn-sij-secundario" href="<c:url value='/segunda/magistrados'/>">Volver a magistrados</a>
   </n:encabezado>
 
@@ -57,8 +59,10 @@
                   <td><c:out value="${t.numeroExpediente}"/></td>
                   <td><n:estado valor="${t.estado.etiqueta()}"/></td>
                   <td class="text-end">
+                    <c:if test="${not segundaEsGeneral}">
                     <a class="btn btn-sm btn-sij-secundario"
                        href="<c:url value='/segunda/tocas/detalle?id=${t.id}'/>">Ver</a>
+                    </c:if>
                   </td>
                 </tr>
               </c:forEach>

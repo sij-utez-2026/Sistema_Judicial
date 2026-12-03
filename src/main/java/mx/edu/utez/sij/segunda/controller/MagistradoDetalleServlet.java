@@ -27,7 +27,7 @@ public class MagistradoDetalleServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if (!SegundaPermisos.requiereAdmin(request, response)) return;
+        if (!SegundaPermisos.requiereConsulta(request, response)) return;
         Long id = Parametros.numero(request, "id");
         if (id == null) {
             Vistas.noEncontrado(response);

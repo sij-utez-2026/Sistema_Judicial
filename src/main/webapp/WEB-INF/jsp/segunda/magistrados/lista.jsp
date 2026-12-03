@@ -13,8 +13,14 @@
 
     <n:encabezado titulo="Magistrados"
                   descripcion="Magistrados de segunda instancia y su sala asignada.">
+        <c:if test="${segundaEsAdmin}">
         <a class="btn btn-primary" href="<c:url value='/segunda/magistrados/nuevo'/>"><n:icono nombre="mas" tamano="14"/> Registrar magistrado</a>
+        </c:if>
     </n:encabezado>
+
+    <div class="d-flex flex-wrap gap-2 my-3">
+        <a class="btn btn-sij-secundario" href="<c:url value='/segunda'/>">Volver a Segunda Instancia</a>
+    </div>
 
     <div class="d-flex flex-wrap gap-2 my-3 sin-resumen">
         <span class="sij-contador">&bull; <c:out value="${totalRegistrados}"/> Registrados</span>
@@ -90,6 +96,7 @@
                                                 title="Ver detalle">
                                             <n:icono nombre="documento" tamano="14"/>
                                         </button>
+                                        <c:if test="${segundaEsAdmin}">
                                         <button type="button" class="btn btn-sm btn-sij-secundario"
                                                 data-bs-toggle="modal" data-bs-target="#modalEditar${m.id}"
                                                 title="Editar">
@@ -106,6 +113,7 @@
                                                 <n:icono nombre="${m.activo ? 'salir' : 'mas'}" tamano="14"/>
                                             </button>
                                         </form>
+                                        </c:if>
                                     </div>
                                 </td>
                             </tr>
@@ -160,10 +168,12 @@
                                                href="<c:url value='/segunda/magistrados/detalle?id=${m.id}'/>">
                                                 Ver tocas del magistrado
                                             </a>
+                                            <c:if test="${segundaEsAdmin}">
                                             <a class="btn btn-primary"
                                                href="<c:url value='/segunda/magistrados/editar?id=${m.id}'/>">
                                                 Edición completa y sala
                                             </a>
+                                            </c:if>
                                             <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
                                                 Cerrar
                                             </button>

@@ -9,7 +9,7 @@ public class ReasignacionDaoMySql {
 
     /**
      * Cambia de inmediato la sala y el magistrado de la toca, y deja el registro
-     * en reasignacion_seg usando el esquema actual (sin estado ni solicitante).
+     * en reasignacion_Seg usando el esquema actual.
      */
     public ResultadoReasignacion reasignar(Long tocaId, Long salaDestinoId, String motivo) {
         if (tocaId == null || salaDestinoId == null
@@ -47,7 +47,7 @@ public class ReasignacionDaoMySql {
 
                 long reasignacionId;
                 try (PreparedStatement ps = con.prepareStatement(
-                        "INSERT INTO reasignacion_seg (id_toca, id_sala_origen, id_sala_destino, motivo) "
+                        "INSERT INTO reasignacion_Seg (id_toca, id_sala_origen, id_sala_destino, motivo) "
                                 + "VALUES (?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
                     ps.setLong(1, tocaId);
                     ps.setLong(2, salaOrigenId);

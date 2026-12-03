@@ -15,6 +15,10 @@
     <a class="btn btn-sij-secundario" href="<c:url value='/cuenta/password'/>">Cambiar contraseña</a>
   </n:encabezado>
 
+  <div class="d-flex flex-wrap gap-2 my-3">
+    <a class="btn btn-sij-secundario" href="<c:url value='/segunda'/>">Volver a Segunda Instancia</a>
+  </div>
+
   <div class="row g-3 mt-1 justify-content-center">
     <div class="col-lg-8">
       <n:tarjeta titulo="Datos de la cuenta">

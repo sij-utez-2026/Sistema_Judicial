@@ -21,6 +21,8 @@ import java.util.Optional;
 public class ResolucionPdfServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        // El administrador general solo consulta: no ve ponencias, resoluciones, documentos ni el expediente
+        if (SegundaPermisos.bloqueaAdministradorGeneral(request, response)) return;
         Long id = Parametros.numero(request, "id");
         if (id == null) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }
         Optional<Resolucion> resolucion = Segunda.resolucionService().buscar(id);
