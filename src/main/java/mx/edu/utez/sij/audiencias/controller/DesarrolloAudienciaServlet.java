@@ -11,11 +11,14 @@ import mx.edu.utez.sij.audiencias.model.ParticipanteAudiencia;
 import mx.edu.utez.sij.audiencias.service.DesarrolloAudienciaService;
 import mx.edu.utez.sij.nucleo.acceso.Acceso;
 import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
+import mx.edu.utez.sij.nucleo.contratos.Contratos;
+import mx.edu.utez.sij.nucleo.contratos.peritajes.DictamenDto;
 import mx.edu.utez.sij.nucleo.web.Vistas;
 import mx.edu.utez.sij.nucleo.web.FlashMessage;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 
 @WebServlet("/audiencias/desarrollo")
 public class DesarrolloAudienciaServlet extends HttpServlet {
@@ -361,6 +364,11 @@ public class DesarrolloAudienciaServlet extends HttpServlet {
 
         request.setAttribute("dictamenes", desarrolloService.consultarDictamenes(idAudiencia, idAbogado));
 
+        // Dictámenes ENTREGADOS por los peritos de este expediente, para el botón "Ver dictamen".
+        // Vienen de Peritajes por su contrato (docs/CONTRATOS.md 5.2), con el HTML ya limpio.
+        request.setAttribute("dictamenesPerito",
+                dictamenesDelExpediente(desarrollo.getAudiencia().getNumExpediente()));
+
         request.setAttribute(
                 "desarrollo",
                 desarrollo
@@ -607,5 +615,15 @@ public class DesarrolloAudienciaServlet extends HttpServlet {
                 request.getContextPath()
                         + "/audiencias/mis-audiencias"
         );
+    }
+
+    // Si Peritajes no responde, la audiencia se sigue mostrando: solo no aparece el botón "Ver dictamen"
+    private List<DictamenDto> dictamenesDelExpediente(String numeroExpediente) {
+        try {
+            return Contratos.dictamenConsulta().dictamenesDeExpediente(numeroExpediente);
+        } catch (RuntimeException e) {
+            getServletContext().log("No se pudieron consultar los dictámenes del expediente " + numeroExpediente, e);
+            return List.of();
+        }
     }
 }

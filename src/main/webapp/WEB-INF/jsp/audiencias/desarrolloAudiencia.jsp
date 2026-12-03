@@ -9,7 +9,7 @@
 
     <jsp:attribute name="estilos">
         <link rel="stylesheet"
-              href="${pageContext.request.contextPath}/recursos/audiencias/css/audiencias.css">
+              href="${pageContext.request.contextPath}/recursos/audiencias/css/audiencias.css?v=2">
     </jsp:attribute>
 
     <jsp:attribute name="scripts">
@@ -461,6 +461,22 @@
                             </c:choose>
 
                         </div>
+
+                        <%-- Dictamen entregado por el perito (contrato de Peritajes, docs/CONTRATOS.md 5.2) --%>
+                        <c:if test="${not empty dictamenesPerito}">
+
+                            <button type="button"
+                                    id="btnVerDictamen"
+                                    class="btn btn-sm aud-btn-verde mt-3"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalDictamenPerito">
+
+                                <i class="bi bi-file-earmark-text"></i>
+                                Ver dictamen
+
+                            </button>
+
+                        </c:if>
 
                     </div>
 
@@ -1826,6 +1842,142 @@
             </div>
 
         </div>
+
+        <%-- ===== Dictamen del perito (solo lectura) =====
+             dictamenesPerito: dictámenes ENTREGADOS del expediente, de Peritajes (DictamenConsultaApi).
+             contenidoHtml() ya viene limpio con Jsoup: es la única excepción a c:out (ARQUITECTURA 16.8). --%>
+        <c:if test="${not empty dictamenesPerito}">
+
+            <div class="modal fade aud-modal"
+                 id="modalDictamenPerito"
+                 tabindex="-1"
+                 aria-labelledby="tituloDictamenPerito"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+
+                            <div>
+
+                                <h5 class="modal-title"
+                                    id="tituloDictamenPerito">
+
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    Dictamen pericial
+
+                                </h5>
+
+                                <small>
+                                    Expediente:
+                                    <c:out value="${audiencia.numExpediente}"/>
+                                </small>
+
+                            </div>
+
+                            <button type="button"
+                                    class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Cerrar">
+                            </button>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <c:forEach var="dictamen" items="${dictamenesPerito}" varStatus="vuelta">
+
+                                <section class="${vuelta.last ? '' : 'border-bottom pb-4 mb-4'}">
+
+                                    <div class="row g-3 mb-3">
+
+                                        <div class="col-md-6">
+                                            <div class="aud-dato-audiencia">
+                                                <small>Perito</small>
+                                                <strong><c:out value="${dictamen.peritoNombre()}"/></strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="aud-dato-audiencia">
+                                                <small>Materia</small>
+                                                <strong><c:out value="${dictamen.materia()}"/></strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="aud-dato-audiencia">
+                                                <small>Entregado</small>
+                                                <strong><c:out value="${dictamen.fechaEntregaTexto()}"/></strong>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="aud-dato-audiencia">
+                                                <small>Folio del peritaje</small>
+                                                <strong><c:out value="${dictamen.folioPeritaje()}"/></strong>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <h6 class="mb-2">Contenido del dictamen</h6>
+
+                                    <div class="aud-dictamen-contenido">
+                                        <c:choose>
+                                            <c:when test="${empty dictamen.contenidoHtml()}">
+                                                <p class="text-muted mb-0">El perito no capturó texto en el dictamen.</p>
+                                            </c:when>
+                                            <c:otherwise>
+                                                ${dictamen.contenidoHtml()}
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
+
+                                    <c:if test="${not empty dictamen.archivos()}">
+
+                                        <h6 class="mt-3 mb-2">Archivos anexos</h6>
+
+                                        <ul class="list-unstyled mb-0">
+                                            <c:forEach var="archivo" items="${dictamen.archivos()}">
+                                                <li>
+                                                    <i class="bi bi-paperclip"></i>
+                                                    <c:out value="${archivo}"/>
+                                                </li>
+                                            </c:forEach>
+                                        </ul>
+
+                                        <p class="small text-muted mt-1 mb-0">
+                                            Los archivos los resguarda el módulo de Peritajes.
+                                        </p>
+
+                                    </c:if>
+
+                                </section>
+
+                            </c:forEach>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal">
+                                Cerrar
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </c:if>
 
     </jsp:body>
 

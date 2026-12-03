@@ -257,7 +257,7 @@ Los hace el **núcleo** para todo el sistema (propuesta del Equipo 3 a los integ
 | Contrato | Lo usan | Métodos |
 | :---- | :---- | :---- |
 | `SolicitudPeritajeApi` | Audiencias | `solicitar`, `cancelar`, `solicitudesDeExpediente` |
-| `DictamenConsultaApi` | Audiencias, Segunda Instancia | `dictamen(folio)`, `dictamenesDeExpediente(numeroExpediente)` |
+| `DictamenConsultaApi` | Audiencias, Segunda Instancia | `dictamen(folio)`, `dictamenesDeExpediente(numeroExpediente)`. **Implementado:** `model/dao/DictamenConsultaDao` (registrado en `ArranquePeritajes`); el HTML sale limpio con Jsoup |
 
 **Necesita:**
 
@@ -318,8 +318,8 @@ peritajes/
 │   │             UsuarioPeritajes, Materia, Expediente, DocumentoExpediente
 │   └── dao/      PeritoDao, PeritajeDao, DictamenDao, HistorialAsignacionDao, BitacoraDao,
 │                 NotificacionDao, MateriaDao, ExpedienteDao (JDBC con ConexionBD), Jdbc (ayudas), BaseDatosException
-│                 (pendiente) las clases que implementen SolicitudPeritajeApi y DictamenConsultaApi cuando existan
-│                 los contratos; usan PeritajeDao y DictamenDao
+│                 DictamenConsultaDao (implementa DictamenConsultaApi; lo registra ArranquePeritajes)
+│                 (pendiente) la clase que implemente SolicitudPeritajeApi cuando exista el contrato
 src/main/webapp/WEB-INF/jsp/peritajes/  inicio.jsp  menu.jsp  peritos/ (lista, registro, editar)
                                         casos/ (lista, detalle)  mis-casos/ (lista, expediente)  bitacora.jsp  panel.jsp
 src/main/webapp/recursos/peritajes/     css/peritajes.css  js/peritos.js  js/casos.js  js/dictamen.js
