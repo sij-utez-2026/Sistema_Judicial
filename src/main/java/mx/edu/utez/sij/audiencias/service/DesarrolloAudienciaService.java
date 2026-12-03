@@ -861,8 +861,7 @@ public class DesarrolloAudienciaService {
             int idAudiencia,
             int idAbogado,
             String resolucion,
-            String sentido,
-            String tokenRevisionPdf)
+            String sentido)
             throws SQLException {
 
         validarIdentificadores(idAudiencia, idAbogado);
@@ -944,14 +943,6 @@ public class DesarrolloAudienciaService {
                     );
                 }
 
-                VistaPreviaPdf revisionActual = prepararVistaPrevia(
-                        con, folio, idAudiencia, idAbogado, resolucion, sentido);
-
-                if (tokenRevisionPdf == null ||
-                        !revisionActual.token().equals(tokenRevisionPdf)) {
-                    throw new IllegalArgumentException(
-                            "El documento cambió. Genera una nueva vista previa.");
-                }
 
                 boolean resolucionRegistrada =
                         desarrolloDAO.registrarResolucion(
@@ -1040,8 +1031,8 @@ public class DesarrolloAudienciaService {
                 );
 
                 con.commit();
-
                 return pdf;
+
 
             } catch (SQLException | RuntimeException e) {
 
@@ -1474,6 +1465,32 @@ public class DesarrolloAudienciaService {
             return new VistaPreviaPdf(pdf, token);
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException("No fue posible verificar la revisión.", e);
+        }
+    }
+
+    public List<java.util.Map<String, String>> consultarDictamenes(
+            int idAudiencia, int idAbogado) throws SQLException {
+        validarIdentificadores(idAudiencia, idAbogado);
+        try (Connection con = ConexionBD.obtener()) {
+            con.setAutoCommit(false);
+            try {
+                validarAudienciaEnProceso(con, idAudiencia, idAbogado);
+                String folio = desarrolloDAO.obtenerFolioAudiencia(con, idAudiencia, idAbogado);
+                if (folio == null) {
+                    throw new IllegalArgumentException("No se encontró el expediente.");
+                }
+                List<java.util.Map<String, String>> dictamenes =
+                        desarrolloDAO.listarPeritajesVistaPrevia(con, folio, idAbogado)
+                                .stream().filter(p -> p.get("dictamen") != null).toList();
+                for (java.util.Map<String, String> dictamen : dictamenes) {
+                    dictamen.put("dictamen", ExpedientePdfGenerator.htmlATexto(dictamen.get("dictamen")));
+                }
+                con.commit();
+                return dictamenes;
+            } catch (SQLException | RuntimeException e) {
+                con.rollback();
+                throw e;
+            }
         }
     }
 }

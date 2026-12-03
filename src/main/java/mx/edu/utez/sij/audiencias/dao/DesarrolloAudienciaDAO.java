@@ -1283,7 +1283,8 @@ public class DesarrolloAudienciaDAO {
                 p.fecha_creacion,
                 p.fecha_apertura,
                 p.fecha_entrega,
-                p.fecha_cancelacion
+                p.fecha_cancelacion,
+                d.contenido_texto AS dictamen
 
             FROM solicitud_perito_Aud s
 
@@ -1299,6 +1300,11 @@ public class DesarrolloAudienciaDAO {
             LEFT JOIN peritaje_Per p
                 ON s.id_solicitud_perito =
                     p.id_solicitud_perito
+
+            LEFT JOIN dictamen_Per d
+                ON p.id_peritaje = d.id_peritaje
+                AND d.es_finalizado = TRUE
+                AND p.estado_peritaje = 'Dictamen Entregado'
 
             WHERE s.folio = ?
                 AND r.id_abogado = ?
@@ -1359,6 +1365,7 @@ public class DesarrolloAudienciaDAO {
                             rs.getString("fecha_cancelacion")
                     );
 
+                    solicitud.put("dictamen", rs.getString("dictamen"));
                     solicitudes.add(solicitud);
                 }
             }
@@ -1503,7 +1510,8 @@ public class DesarrolloAudienciaDAO {
                 p.fecha_creacion,
                 p.fecha_apertura,
                 p.fecha_entrega,
-                p.fecha_cancelacion
+                p.fecha_cancelacion,
+                d.contenido_texto AS dictamen
 
             FROM solicitud_perito_Aud s
 
@@ -1519,6 +1527,11 @@ public class DesarrolloAudienciaDAO {
             LEFT JOIN peritaje_Per p
                 ON s.id_solicitud_perito =
                     p.id_solicitud_perito
+
+            LEFT JOIN dictamen_Per d
+                ON p.id_peritaje = d.id_peritaje
+                AND d.es_finalizado = TRUE
+                AND p.estado_peritaje = 'Dictamen Entregado'
 
             WHERE s.folio = ?
                 AND m.id_abogado_asignado = ?
@@ -1580,6 +1593,7 @@ public class DesarrolloAudienciaDAO {
                             rs.getString("fecha_cancelacion")
                     );
 
+                    solicitud.put("dictamen", rs.getString("dictamen"));
                     solicitudes.add(solicitud);
                 }
             }

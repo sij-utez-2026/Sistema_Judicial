@@ -13,7 +13,7 @@
     </jsp:attribute>
 
     <jsp:attribute name="scripts">
-        <script src="${pageContext.request.contextPath}/recursos/audiencias/js/desarrolloAudiencia.js"></script>
+        <script src="${pageContext.request.contextPath}/recursos/audiencias/js/desarrolloAudiencia.js?v=3"></script>
     </jsp:attribute>
 
     <jsp:body>
@@ -1646,11 +1646,7 @@
 
                                     <p class="small mt-2 mb-3">
 
-                                        Revisa el documento completo del expediente
-                                        antes de concluir definitivamente la demanda.
-
-                                        Podrás regresar a corregir el acta o la
-                                        resolución antes de confirmar.
+                                        Puedes consultar una vista previa opcional del documento. Una vez concluida la demanda, podrás consultar y descargar el PDF desde Historial.
 
                                     </p>
 
@@ -1678,16 +1674,8 @@
 
                             </div>
 
-                            <div id="avisoRevisionPdf"
-                                 class="alert alert-warning d-none"
-                                 role="alert">
-
-                                <i class="bi bi-exclamation-triangle"></i>
-
-                                Debes revisar la vista previa del documento
-                                antes de concluir definitivamente la demanda.
-
-                            </div>
+                            <div id="errorFinalizacion" class="alert alert-danger d-none" role="alert"></div>
+                            <div id="avisoRevisionPdf" class="d-none"></div>
                         </div>
 
                         <div class="modal-footer">
@@ -1702,7 +1690,7 @@
 
                             <button type="submit"
                                     class="btn aud-btn-verde"
-                                    id="btnConfirmarFinalizacion">
+                                    id="btnConfirmarFinalizacion" disabled>
 
                                 Finalizar audiencia
 
