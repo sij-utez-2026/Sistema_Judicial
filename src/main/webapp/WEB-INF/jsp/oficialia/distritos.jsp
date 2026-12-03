@@ -44,7 +44,6 @@
                     <tr>
                         <th style="width: 140px;">CLAVE</th>
                         <th>NOMBRE DEL DISTRITO</th>
-                        <th>CABECERA</th>
                         <th style="width: 170px;">ESTADO</th>
                         <th style="width: 110px;" class="text-center">ACCIONES</th>
                     </tr>
@@ -53,7 +52,7 @@
                     <c:choose>
                         <c:when test="${empty distritos}">
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">
+                                <td colspan="4" class="text-center py-4 text-muted">
                                     No se encontraron distritos registrados.
                                 </td>
                             </tr>
@@ -65,7 +64,6 @@
                                         <span class="ofi-badge-code"><c:out value="${d.clave}"/></span>
                                     </td>
                                     <td class="fw-semibold"><c:out value="${d.nombre}"/></td>
-                                    <td class="sij-texto-suave"><c:out value="${empty d.cabecera ? '—' : d.cabecera}"/></td>
                                     <td>
                                         <form action="<c:url value='/oficialia/distritos'/>" method="post" class="ofi-switch-form">
                                             <n:csrf/>
@@ -83,8 +81,7 @@
                                             <button type="button" class="ofi-btn-action" title="Editar distrito"
                                                     data-editar-distrito
                                                     data-clave="<c:out value='${d.clave}'/>"
-                                                    data-nombre="<c:out value='${d.nombre}'/>"
-                                                    data-cabecera="<c:out value='${d.cabecera}'/>">
+                                                    data-nombre="<c:out value='${d.nombre}'/>">
                                                 <n:icono nombre="editar" tamano="15"/>
                                             </button>
                                         </div>
@@ -125,12 +122,6 @@
                                 </label>
                                 <input type="text" id="new-distrito-nombre" name="nombre" maxlength="100" class="form-control" placeholder="Ej. Tercer Distrito Judicial" required>
                             </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold" for="new-distrito-cabecera">
-                                    Cabecera distrital
-                                </label>
-                                <input type="text" id="new-distrito-cabecera" name="cabecera" maxlength="150" class="form-control" placeholder="Ej. Cuautla">
-                            </div>
                         </div>
                     </div>
 
@@ -170,12 +161,6 @@
                                     Nombre del distrito <span class="text-danger">*</span>
                                 </label>
                                 <input type="text" id="edit-distrito-nombre" name="nombre" maxlength="100" class="form-control" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-semibold" for="edit-distrito-cabecera">
-                                    Cabecera distrital
-                                </label>
-                                <input type="text" id="edit-distrito-cabecera" name="cabecera" maxlength="150" class="form-control">
                             </div>
                         </div>
                     </div>

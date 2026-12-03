@@ -7,7 +7,7 @@
   - Administrador general (SISTEMA_ADMIN): catálogos judiciales (los registra) y demandas (solo consulta).
   - Administrador de Oficialía (OFICIALIA_ADMIN): personal de su oficialía.
   - Personal (OFICIALIA_PERSONAL) y revisor (OFICIALIA_REVISOR): demandas y segunda instancia.
-  - Copias Certificadas: administrador general, OFICIALIA_ADMIN y OFICIALIA_PERSONAL (el revisor no).
+  - Copias Certificadas: OFICIALIA_PERSONAL (y el administrador general únicamente cuando consulta /copias).
 --%>
 <c:set var="rolOficialia" value="${usuarioSesion.rol}"/>
 <c:choose>
@@ -31,8 +31,9 @@
     </c:otherwise>
 </c:choose>
 
-<%-- Copias Certificadas: sección de Oficialía. Sus opciones están en jsp/copias/menu.jsp --%>
-<c:if test="${rolOficialia ne 'OFICIALIA_REVISOR'}">
+<%-- Copias Certificadas: sección operativa de Oficialía (OFICIALIA_PERSONAL).
+     Para SISTEMA_ADMIN solo se muestra cuando entra directamente al apartado de Copias. --%>
+<c:if test="${rolOficialia eq 'OFICIALIA_PERSONAL' or (usuarioSesion.administradorGeneral and not empty seccionActual and seccionActual.startsWith('copias'))}">
     <div class="sij-etiqueta-menu">Copias certificadas</div>
     <jsp:include page="/WEB-INF/jsp/copias/menu.jsp"/>
 </c:if>
