@@ -10,9 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Entrega la imagen subida del menú lateral o del inicio de sesión (INTEGRADORES).
- * URL: GET /apariencia/imagen?tipo=menu|login&v=... Ruta pública (la necesita la pantalla de inicio de sesión).
- * Si no hay imagen subida, redirige a la de por omisión.
+ * Entrega la imagen subida del menú lateral, del inicio de sesión o del favicon (INTEGRADORES).
+ * URL: GET /apariencia/imagen?tipo=menu|login|favicon&v=... Ruta pública (la necesitan la pantalla de inicio de
+ * sesión y el favicon de todas las páginas). Si no hay imagen subida, redirige a la de por omisión.
  */
 @WebServlet("/apariencia/imagen")
 public class ImagenAparienciaServlet extends HttpServlet {
@@ -22,7 +22,8 @@ public class ImagenAparienciaServlet extends HttpServlet {
         String tipo = request.getParameter("tipo");
         Path archivo = AparienciaArchivos.archivoImagen(tipo);
         if (archivo == null) {
-            response.sendRedirect(request.getContextPath() + Apariencia.IMAGEN_POR_OMISION);
+            String porOmision = "favicon".equals(tipo) ? Apariencia.ICONO_POR_OMISION : Apariencia.IMAGEN_POR_OMISION;
+            response.sendRedirect(request.getContextPath() + porOmision);
             return;
         }
         byte[] bytes = Files.readAllBytes(archivo);

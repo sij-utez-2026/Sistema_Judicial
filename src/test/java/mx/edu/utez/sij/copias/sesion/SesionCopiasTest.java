@@ -32,10 +32,10 @@ class SesionCopiasTest {
     private final SesionCopias sesion = new SesionCopias(usuarios);
     private final AccesoTemporal acceso = new AccesoTemporal(sesion);
 
-    private final Long admin = usuarios.crear("Admin Copias", "admin@example.com", RolesCopias.ADMIN).getId();
-    private final Long trabajador = usuarios.crear("Trabajadora", "t@example.com", RolesCopias.PERSONAL).getId();
-    private final Long adminOp = usuarios.crear("Admin OP", "aop@example.com", "OFICIALIA_ADMIN").getId();
+    private final Long trabajador = usuarios.crear("Trabajadora", "t@example.com", "OFICIALIA_PERSONAL").getId();
+    private final Long admin = usuarios.crear("Admin OP", "aop@example.com", "OFICIALIA_ADMIN").getId();
     private final Long usuarioOp = usuarios.crear("Usuario OP", "uop@example.com", "OFICIALIA_PERSONAL").getId();
+    private final Long revisor = usuarios.crear("Revisor OP", "rop@example.com", "OFICIALIA_REVISOR").getId();
     private final Long ajeno = usuarios.crear("Perito", "p@example.com", "PERITAJES_PERITO").getId();
 
     // ===== Petición y sesión falsas =====
@@ -69,22 +69,22 @@ class SesionCopiasTest {
     void equivalenciaDeRolesConOficialia() {
         assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("OFICIALIA_ADMIN")));
         assertEquals(RolesCopias.PERSONAL, RolesCopias.rolEnCopias(List.of("OFICIALIA_PERSONAL")));
-        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("COPIAS_ADMIN")));
-        assertEquals(RolesCopias.PERSONAL, RolesCopias.rolEnCopias(List.of("COPIAS_PERSONAL")));
-        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of(UsuarioSesion.ADMINISTRADOR_GENERAL)));
-        // Con roles de varios módulos gana el de administrador
-        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("OFICIALIA_PERSONAL", "COPIAS_ADMIN")));
-        // Sin rol válido no entra
+        // El administrador general solo consulta
+        assertEquals(RolesCopias.CONSULTA, RolesCopias.rolEnCopias(List.of(UsuarioSesion.ADMINISTRADOR_GENERAL)));
+        // Si tiene los dos, gana el de administrador
+        assertEquals(RolesCopias.ADMIN, RolesCopias.rolEnCopias(List.of("OFICIALIA_PERSONAL", "OFICIALIA_ADMIN")));
+        // Copias no tiene roles propios: los COPIAS_* ya no existen. El revisor de Oficialía tampoco entra
+        assertNull(RolesCopias.rolEnCopias(List.of("COPIAS_PERSONAL")));
+        assertNull(RolesCopias.rolEnCopias(List.of("COPIAS_JUEZ")));
+        assertNull(RolesCopias.rolEnCopias(List.of("OFICIALIA_REVISOR")));
         assertNull(RolesCopias.rolEnCopias(List.of("PERITAJES_PERITO")));
         assertNull(RolesCopias.rolEnCopias(List.of("Superadministrador")));
-        assertTrue(RolesCopias.vieneDeOficialia(List.of("OFICIALIA_PERSONAL")));
-        assertFalse(RolesCopias.vieneDeOficialia(List.of("COPIAS_PERSONAL")));
     }
 
     @Test
     void leeUsuarioSesionDelNucleoEnUserOfcYOcultaModoPrueba() throws Exception {
         atributosSesion.put(SesionCopias.ATRIBUTO_USUARIO_SESION,
-                new UsuarioSesion(42L, "user_Ofc", "Laura Gómez", "laura@utez.edu.mx", "COPIAS_PERSONAL"));
+                new UsuarioSesion(42L, "user_Ofc", "Laura Gómez", "laura@utez.edu.mx", "OFICIALIA_PERSONAL"));
 
         assertTrue(sesion.haySesionDelNucleo(peticion));
         assertFalse(sesion.esTablaNoPermitida(peticion));
@@ -94,21 +94,42 @@ class SesionCopiasTest {
         assertEquals(42L, u.getId());
         assertEquals("Laura Gómez", u.getNombre());
         assertEquals(RolesCopias.PERSONAL, u.getRol());
-        assertFalse(u.isDeOficialia());
 
         // Con sesión real el modo de prueba no se puede activar
         assertThrows(ReglaNegocioException.class, () -> sesion.elegirUsuarioDePrueba(peticion, trabajador));
     }
 
     @Test
-    void permiteAdminOpYCopiasAdminEnUserOfcOperarCopias() throws Exception {
+    void permiteAdminDeOficialiaEnUserOfcOperarCopias() throws Exception {
         atributosSesion.put(SesionCopias.ATRIBUTO_USUARIO_SESION,
                 new UsuarioSesion(10L, "user_Ofc", "Admin OP", "admin.op@utez.edu.mx", "OFICIALIA_ADMIN"));
 
         UsuarioCopias u = acceso.exigirAcceso(peticion, respuesta);
         assertNotNull(u);
         assertEquals(RolesCopias.ADMIN, u.getRol());
-        assertTrue(u.isDeOficialia());
+        assertEquals("Administrador", u.getRolTexto());
+    }
+
+    @Test
+    void elAdministradorGeneralVePeroNoOpera() throws Exception {
+        atributosSesion.put(SesionCopias.ATRIBUTO_USUARIO_SESION,
+                new UsuarioSesion(1L, "user_Ofc", "Admin General", "admin@utez.edu.mx", UsuarioSesion.ADMINISTRADOR_GENERAL));
+
+        UsuarioCopias u = acceso.exigirAcceso(peticion, respuesta);
+        assertNotNull(u);                                  // puede ver listados y detalles
+        assertTrue(u.isSoloConsulta());
+        assertEquals("Consulta", u.getRolTexto());
+
+        assertNull(acceso.exigirOperacion(peticion, respuesta));   // no captura, valida, cobra, entrega ni ve la INE
+        assertEquals(HttpServletResponse.SC_FORBIDDEN, errorEnviado);
+        assertEquals(AccesoTemporal.MENSAJE_SOLO_CONSULTA, mensajeError);
+    }
+
+    @Test
+    void elPersonalDeOficialiaSiOpera() throws Exception {
+        atributosSesion.put(SesionCopias.ATRIBUTO_USUARIO_SESION,
+                new UsuarioSesion(42L, "user_Ofc", "Laura Gómez", "laura@utez.edu.mx", "OFICIALIA_PERSONAL"));
+        assertNotNull(acceso.exigirOperacion(peticion, respuesta));
     }
 
     @Test
@@ -131,24 +152,22 @@ class SesionCopiasTest {
         UsuarioCopias usuario = sesion.usuario(peticion);
         assertEquals(trabajador, usuario.getId());
         assertEquals(RolesCopias.PERSONAL, usuario.getRol());
-        assertFalse(usuario.isDeOficialia());
 
         sesion.elegirUsuarioDePrueba(peticion, usuarioOp);
         UsuarioCopias uop = sesion.usuario(peticion);
         assertEquals("Usuario OP", uop.getNombre());
         assertEquals(RolesCopias.PERSONAL, uop.getRol());
-        assertTrue(uop.isDeOficialia());
 
-        sesion.elegirUsuarioDePrueba(peticion, adminOp);
+        sesion.elegirUsuarioDePrueba(peticion, admin);
         assertTrue(sesion.esAdmin(peticion));
-        assertTrue(sesion.usuario(peticion).isDeOficialia());
     }
 
     @Test
     void soloSeEligenUsuariosActivosConRolDeCopiasEnModoPrueba() {
         assertThrows(ReglaNegocioException.class, () -> sesion.elegirUsuarioDePrueba(peticion, ajeno));
+        assertThrows(ReglaNegocioException.class, () -> sesion.elegirUsuarioDePrueba(peticion, revisor));
         assertThrows(ReglaNegocioException.class, () -> sesion.elegirUsuarioDePrueba(peticion, 999L));
-        assertEquals(4, sesion.usuariosDePrueba().size());
+        assertEquals(3, sesion.usuariosDePrueba().size());
 
         // Si desactivan al elegido, vuelve al primer trabajador activo
         sesion.elegirUsuarioDePrueba(peticion, usuarioOp);

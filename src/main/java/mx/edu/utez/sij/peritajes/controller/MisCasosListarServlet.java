@@ -16,7 +16,7 @@ import java.io.IOException;
 // RF 4.1 Consulta de mis peritajes: solo los del perito en sesión.
 // URL: GET /peritajes/mis-casos?q=&estado=activos|todos|ASIGNADO|...&page=0
 // Vista: WEB-INF/jsp/peritajes/mis-casos/lista.jsp
-// Permiso: PERITAJES_PERITO y PERITAJES_PERITO_ADMIN.
+// Permiso: PERITAJES_PERITO.
 @WebServlet("/peritajes/mis-casos")
 public class MisCasosListarServlet extends HttpServlet {
 

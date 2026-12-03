@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
     secundario.addEventListener('input', actualizar);
 
     // Al elegir una imagen, se muestra en lugar de la actual (todavía no se sube)
-    [['imagenMenu', 'menu'], ['imagenLogin', 'login']].forEach(function (par) {
+    [['imagenMenu', 'menu'], ['imagenLogin', 'login'], ['imagenFavicon', 'favicon']].forEach(function (par) {
         var campo = formulario.querySelector('input[name="' + par[0] + '"]');
         if (!campo) {
             return;

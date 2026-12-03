@@ -8,10 +8,10 @@
   Paso 1: buscar el expediente (Oficialía dice si es público o privado).
   Paso 2: datos del solicitante; la INE solo si es privado.
 --%>
-<t:layout titulo="Nueva solicitud" modulo="copias" seccion="nueva">
+<t:layout titulo="Nueva solicitud" modulo="oficialia" seccion="copias-nueva">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas><a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> / Nueva solicitud</n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / <a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> / Nueva solicitud</n:migas>
         <n:encabezado titulo="Nueva solicitud"
                       descripcion="Capture los datos que le proporciona el solicitante. Los campos con * son obligatorios."/>
 

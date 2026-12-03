@@ -14,9 +14,10 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * Registrar un usuario de cualquier módulo (INTEGRADORES): administradores generales, administradores de cada
- * módulo y cualquier otro rol. Solo datos base; lo propio de cada módulo (especialidades del perito, cédula del
- * abogado...) se completa en cada módulo.
+ * Registrar un administrador (INTEGRADORES): otro administrador general o el administrador de un módulo
+ * (Audiencias, Peritajes o Segunda Instancia). Es lo único que registra el administrador general: al resto de los
+ * usuarios los da de alta el administrador de su módulo. El administrador de Oficialía se registra junto con su
+ * oficialía (Oficialía de Partes → Oficialías de Partes).
  * El sistema genera una contraseña temporal y se la muestra al administrador UNA sola vez en la lista.
  * URL: GET /admin/usuarios/nuevo (formulario) · POST /admin/usuarios/nuevo (guardar). Solo SISTEMA_ADMIN.
  * Vista: WEB-INF/jsp/nucleo/admin/usuarios/formulario.jsp
@@ -46,7 +47,6 @@ public class UsuarioNuevoServlet extends HttpServlet {
                 // La contraseña temporal se muestra una sola vez (no se guarda en ningún lado sin cifrar)
                 FlashMessage.agregar(request, "correoNuevo", usuario.getCorreo());
                 FlashMessage.agregar(request, "contrasenaTemporal", temporal);
-                FlashMessage.agregar(request, "nuevoEsPerito", RolSistema.deTexto(usuario.getRol()).isPerito());
                 Vistas.redirigir(request, response, "/admin/usuarios");
                 return;
             }

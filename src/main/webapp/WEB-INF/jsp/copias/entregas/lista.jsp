@@ -4,10 +4,10 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- RF 5.1 Entregas: pagadas que falta entregar. Avisar por correo y registrar la entrega --%>
-<t:layout titulo="Entregas" modulo="copias" seccion="entregas">
+<t:layout titulo="Entregas" modulo="oficialia" seccion="copias-entregas">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas>Entregas</n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / Entregas</n:migas>
         <n:encabezado titulo="Entregas pendientes"
                       descripcion="Copias pagadas. Cuando una copia esté lista, avise al solicitante; al imprimirla y entregarla, regístrelo."/>
 
@@ -49,6 +49,7 @@
                                     </td>
                                     <td><n:estado valor="${s.estado.texto}" color="${s.estado.color}"/></td>
                                     <td class="text-end">
+                                        <c:if test="${not usuarioCopias.soloConsulta}">
                                         <div class="d-flex flex-wrap gap-2 justify-content-end">
                                             <n:confirmar accion="/copias/entregas/avisar"
                                                          texto="¿Enviar a ${s.solicitanteCorreo} el aviso de que su copia está lista para recoger?"
@@ -62,6 +63,7 @@
                                                 <input type="hidden" name="id" value="<c:out value='${s.id}'/>">
                                             </n:confirmar>
                                         </div>
+                                        </c:if>
                                     </td>
                                 </tr>
                             </c:forEach>

@@ -4,10 +4,11 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- RF 4.1 Registro del pago en ventanilla: resumen del cobro y confirmación del trabajador --%>
-<t:layout titulo="Pago ${solicitud.folio}" modulo="copias" seccion="solicitudes">
+<t:layout titulo="Pago ${solicitud.folio}" modulo="oficialia" seccion="copias-solicitudes">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
         <n:migas>
+            <a href="<c:url value='/copias'/>">Copias certificadas</a> /
             <a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> /
             <a href="<c:url value='/copias/solicitudes/detalle?id=${solicitud.id}'/>"><c:out value="${solicitud.folio}"/></a> /
             Pago

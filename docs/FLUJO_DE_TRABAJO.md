@@ -17,7 +17,7 @@ main  ←  develop  ←  equipo-N  ←  equipo-N/<tarea>
 | Rama | Uso | Cómo entran los cambios | Aprobaciones |
 | :---- | :---- | :---- | :---- |
 | `main` | Versión estable para entregar | Solo PR desde `develop` al cierre de cada sprint | 2: líder general + 1 integrador |
-| `develop` | Integración de los 5 módulos | Solo PR desde `equipo-N` | 2: un integrante del mismo equipo (code owner) + **un revisor de otro equipo** (rotación) |
+| `develop` | Integración de los 4 módulos | Solo PR desde `equipo-N` | 2: un integrante del mismo equipo (code owner) + **un revisor de otro equipo** (rotación) |
 | `equipo-1` … `equipo-5` | Lo terminado de cada equipo | Solo PR desde `equipo-N/<tarea>` (y PR de sincronización desde `develop`) | 1: un compañero del equipo |
 | `equipo-N/<tarea>` | El trabajo de **una persona** en **una tarea** | Commits y push directos de su autor | — |
 
@@ -46,7 +46,7 @@ Rutas base:
 | Equipo 2 | Audiencias | `audiencias/` | `audiencias/` | `/audiencias/**` | `aud_*` · `bd/20_audiencias.sql` | `docs/modulos/audiencias.md` |
 | Equipo 3 | Peritajes | `peritajes/` | `peritajes/` | `/peritajes/**` | `per_*` · `bd/30_peritajes.sql` | `docs/modulos/peritajes.md` |
 | Equipo 4 | Segunda Instancia | `segunda/` | `segunda/` | `/segunda/**` | `sin_*` · `bd/40_segunda.sql` | `docs/modulos/segunda-instancia.md` |
-| Equipo 5 | Copias Certificadas | `copias/` | `copias/` | `/copias/**` | `cop_*` · `bd/50_copias.sql` | `docs/modulos/copias-certificadas.md` |
+| Equipo 5 | Copias Certificadas (sección de Oficialía, no es módulo) | `copias/` | `copias/` (pantallas con `modulo="oficialia"`) | `/copias/**` (permiso de Oficialía) | `cop_*` · `bd/50_copias.sql` | `docs/modulos/copias-certificadas.md` |
 | Integradores | Núcleo | `nucleo/` (incluye `contratos/`) | `jsp/nucleo/`, `jsp/error/`, `tags/` (layout y `tags/nucleo/`), `recursos/nucleo/` | `/login`, `/recuperar/**`, `/`, `/cuenta/**`, `/notificaciones/**`, `/admin/**` | `core_*` · `bd/00_nucleo.sql` | `docs/ARQUITECTURA.md`, `docs/CONTRATOS.md` |
 
 En `src/main/webapp/`, cada equipo usa `WEB-INF/jsp/<prefijo>/`, `WEB-INF/tags/<prefijo>/` (opcional) y `recursos/<prefijo>/`. Las plantillas de correo y PDF de cada módulo van en `src/main/resources/plantillas/correo/<prefijo>/` y `plantillas/pdf/<prefijo>/`.
@@ -134,7 +134,7 @@ Nunca copies código de otro módulo ni consultes sus tablas "mientras tanto".
 ```text
 feat(peritajes): registro de peritos con especialidades (RF 3.1)
 fix(audiencias): impedir dos audiencias en el mismo horario (RF 5.1)
-docs(copias): correcciones al DFR por portal público
+docs(copias): correcciones al DFR
 ```
 
 | Tipo | Cuándo |
@@ -146,7 +146,7 @@ docs(copias): correcciones al DFR por portal público
 | `docs` | Documentación |
 | `chore` | Configuración |
 
-Módulos válidos: `oficialia`, `audiencias`, `peritajes`, `segunda`, `copias`, `nucleo`, `docs`, `ci`.
+Módulos válidos: `oficialia`, `audiencias`, `peritajes`, `segunda`, `copias` (sección de Oficialía), `nucleo`, `docs`, `ci`.
 
 ## 5. Qué revisa quien aprueba un PR
 
@@ -216,7 +216,7 @@ Obligatorias para cualquier IA que genere código o ejecute comandos en este rep
    - Atrapa `ReglaNegocioException` y muestra su mensaje.
    - Nunca uses DAOs, services o clases de `model` de otro módulo.
 7. **Nombres:**
-   - URLs: `/<prefijo>/…` (públicas solo en `/copias/publico/…`).
+   - URLs: `/<prefijo>/…` (no hay rutas públicas de módulos).
    - Tablas: `<pre>_…`.
    - Servlets: `<Entidad><Accion>Servlet`; DAO: `<Entidad>Dao` + `<Entidad>DaoMySql`.
    - Roles: `<PREFIJO>_…`.

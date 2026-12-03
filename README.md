@@ -1,14 +1,14 @@
 # Sistema Judicial Integral (SIJ)
 
-Proyecto integrador de la UTEZ: **un solo sistema judicial** con 5 módulos, uno por equipo, dentro de un solo proyecto web **Jakarta EE 11 (Servlets + JSP, MVC)** que corre en **Tomcat 11**.
+Proyecto integrador de la UTEZ: **un solo sistema judicial** con 4 módulos dentro de un solo proyecto web **Jakarta EE 11 (Servlets + JSP, MVC)** que corre en **Tomcat 11**.
 
 | Equipo | Módulo | URL | Estado |
 | :---- | :---- | :---- | :---- |
-| 1 | Oficialía de Partes | `/oficialia` | Página de inicio y menú de ejemplo |
+| 1 | Oficialía de Partes | `/oficialia` | Catálogos judiciales, personal, demandas y segunda instancia |
 | 2 | Audiencias (SGCA) | `/audiencias` | Página de inicio y menú de ejemplo |
 | 3 | Peritajes (SGPJ) | `/peritajes` | Catálogo de peritos (RF 3.1 – 3.4), con datos en memoria |
 | 4 | Segunda Instancia (SSI) | `/segunda` | Página de inicio y menú de ejemplo |
-| 5 | Copias Certificadas (SGCC) | `/copias` | Página de inicio y menú de ejemplo |
+| 5 | Copias Certificadas: **sección de Oficialía**, no es módulo | `/copias` (menú de Oficialía) | Solicitudes, validación, pago simulado y entregas |
 | Integradores | Núcleo común | `/` | Plantilla, componentes y estilos comunes listos. Falta login, usuarios, base de datos y lo demás del núcleo |
 
 ## Correr el proyecto
@@ -24,7 +24,8 @@ Abre <http://localhost:8080/sij/>. Es la página de inicio con una tarjeta por m
 | Pantalla | URL |
 | :---- | :---- |
 | Inicio del sistema | <http://localhost:8080/sij/> |
-| Inicio de cada módulo | `/sij/oficialia`, `/sij/audiencias`, `/sij/peritajes`, `/sij/segunda`, `/sij/copias` |
+| Inicio de cada módulo | `/sij/oficialia`, `/sij/audiencias`, `/sij/peritajes`, `/sij/segunda` |
+| Copias Certificadas (dentro de Oficialía) | `/sij/copias` |
 | Catálogo de peritos | <http://localhost:8080/sij/peritajes/peritos> |
 | Registrar perito | <http://localhost:8080/sij/peritajes/peritos/nuevo> |
 
@@ -41,7 +42,7 @@ sistema-judicial/
 ├── src/main/java/mx/edu/utez/sij/
 │   ├── nucleo/                    #   INTEGRADORES: FiltroNucleo (seguridad y CSRF), herramientas para servlets,
 │   │                              #   conexión a MySQL, inicio (/)
-│   └── oficialia/  audiencias/  peritajes/  segunda/  copias/   # un paquete por equipo
+│   └── oficialia/  audiencias/  peritajes/  segunda/  copias/   # un paquete por equipo (copias = sección de Oficialía)
 │                                  #   controller/ (servlets)  service/  dao/  model/  dto/
 ├── src/main/webapp/               # PANTALLAS (JSP). Guía: docs/FRONT_END.md
 │   ├── WEB-INF/web.xml            #   sesión y páginas de error (solo integradores)
@@ -59,7 +60,7 @@ sistema-judicial/
 
 ## Pantallas: todas con la misma estructura
 
-Todas las pantallas usan la plantilla común `<t:layout>`. Así los cinco módulos comparten el mismo menú lateral, encabezado, mensajes y estilos, y cada equipo solo escribe el contenido de su pantalla:
+Todas las pantallas usan la plantilla común `<t:layout>`. Así los cuatro módulos (y Copias, dentro de Oficialía) comparten el mismo menú lateral, encabezado, mensajes y estilos, y cada equipo solo escribe el contenido de su pantalla:
 
 ```jsp
 <t:layout titulo="Mesas" modulo="audiencias" seccion="mesas">

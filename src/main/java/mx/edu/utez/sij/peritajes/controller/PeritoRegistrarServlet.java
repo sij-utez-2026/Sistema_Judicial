@@ -16,12 +16,12 @@ import mx.edu.utez.sij.peritajes.model.dao.PeritoDao;
 import java.io.IOException;
 import java.util.Map;
 
-// RF 3.1 Registro de perito. Se elige si será Perito o Perito Administrador (N1).
+// RF 3.1 Registro de perito (siempre con rol PERITAJES_PERITO).
 // El sistema genera una contraseña temporal y se la muestra al administrador UNA sola vez (M2),
 // porque todavía no se envían correos. El perito la cambia en "Cambiar contraseña".
 // URL: GET /peritajes/peritos/nuevo (formulario) · POST /peritajes/peritos/nuevo (guardar)
 // Vista: WEB-INF/jsp/peritajes/peritos/registro.jsp
-// Permiso: PERITAJES_ADMIN y PERITAJES_PERITO_ADMIN.
+// Permiso: solo PERITAJES_ADMIN (el administrador general solo consulta).
 @WebServlet("/peritajes/peritos/nuevo")
 public class PeritoRegistrarServlet extends HttpServlet {
 

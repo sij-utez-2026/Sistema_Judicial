@@ -29,7 +29,7 @@ public class ModoPruebaServlet extends HttpServlet {
         try {
             UsuarioCopias usuario = Copias.sesion().elegirUsuarioDePrueba(request, Parametros.numero(request, "usuarioId"));
             FlashMessage.exito(request, "Modo de prueba: " + usuario.getNombre(),
-                    "Entra como " + usuario.getRolTexto() + (usuario.isDeOficialia() ? " desde Oficialía de Partes." : " de Copias."));
+                    "Entra como " + usuario.getRolTexto() + " de Oficialía de Partes.");
             Vistas.redirigir(request, response, "/copias");
         } catch (ReglaNegocioException e) {
             FlashMessage.error(request, e.getMessage());

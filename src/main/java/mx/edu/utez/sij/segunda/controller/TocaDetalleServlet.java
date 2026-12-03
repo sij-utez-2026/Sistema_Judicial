@@ -32,6 +32,8 @@ public class TocaDetalleServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // El administrador general solo consulta: no ve ponencias, resoluciones, documentos ni el expediente
+        if (SegundaPermisos.bloqueaAdministradorGeneral(request, response)) return;
         Long id = Parametros.numero(request, "id");
         if (id == null) {
             Vistas.noEncontrado(response);

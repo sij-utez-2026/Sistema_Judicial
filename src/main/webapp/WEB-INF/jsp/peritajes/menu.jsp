@@ -12,13 +12,13 @@
 <c:if test="${not empty usuarioPeritajes}">
     <n:menu-item clave="inicio" url="/peritajes" texto="Inicio" icono="inicio"/>
 
-    <%-- Perito y Perito Administrador --%>
+    <%-- Perito --%>
     <c:if test="${usuarioPeritajes.atiendeCasos}">
         <n:menu-item clave="mis-casos" url="/peritajes/mis-casos" texto="Mis peritajes" icono="documento"/>
     </c:if>
 
-    <%-- Administrador, Perito Administrador y administrador general --%>
-    <c:if test="${usuarioPeritajes.administra}">
+    <%-- Administrador y administrador general (este solo consulta) --%>
+    <c:if test="${usuarioPeritajes.consulta}">
         <n:menu-item clave="casos" url="/peritajes/casos" texto="Solicitudes y peritajes" icono="carpeta"/>
         <n:menu-item clave="peritos" url="/peritajes/peritos" texto="Catálogo de peritos" icono="personas"/>
         <n:menu-item clave="bitacora" url="/peritajes/bitacora" texto="Bitácora de auditoría" icono="bitacora"/>

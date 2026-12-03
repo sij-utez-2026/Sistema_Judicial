@@ -1,5 +1,7 @@
 # PR: Conectar Copias Certificadas a MySQL real (JDBC) y sesión del núcleo
 
+> **Nota (01/12/2026):** este PR ya se integró. Desde entonces Copias es una **sección de Oficialía de Partes**: ya no existen los roles `COPIAS_*` (se usan `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`) y `FiltroNucleo` ya deja entrar a `/copias/**` a los roles de Oficialía. Lo vigente está en `copias-certificadas.md`.
+
 **Rama origen:** `equipo-5-copias-jdbc` → **Rama destino:** `equipo-5`
 **Módulo:** Copias Certificadas (Equipo 5)
 
