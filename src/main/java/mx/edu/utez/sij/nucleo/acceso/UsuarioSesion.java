@@ -1,5 +1,6 @@
 package mx.edu.utez.sij.nucleo.acceso;
 
+import mx.edu.utez.sij.nucleo.admin.RolSistema;
 import mx.edu.utez.sij.nucleo.web.ModuloSistema;
 
 import java.io.Serializable;
@@ -51,10 +52,12 @@ public class UsuarioSesion implements Serializable {
         return isAdministradorGeneral() || modulo == getModulo();
     }
 
-    // Texto para el menú lateral. Cada módulo puede mostrar uno más preciso ("Perito Judicial")
+    // Texto del rol para el menú lateral ("Perito Judicial", "Administrador de Oficialía"...). Es el mismo en
+    // TODAS las pantallas: los módulos ya no ponen el suyo (así no cambia al pasar a una pantalla del núcleo).
     public String getRolTexto() {
-        if (isAdministradorGeneral()) {
-            return "Administrador general";
+        RolSistema r = RolSistema.deTexto(rol);
+        if (r != null) {
+            return r.getTexto();
         }
         ModuloSistema modulo = getModulo();
         return modulo == null ? rol : modulo.getNombre();

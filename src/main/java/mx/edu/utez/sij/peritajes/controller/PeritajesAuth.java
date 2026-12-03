@@ -3,7 +3,6 @@ package mx.edu.utez.sij.peritajes.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mx.edu.utez.sij.nucleo.acceso.Acceso;
-import mx.edu.utez.sij.nucleo.web.UsuarioVista;
 import mx.edu.utez.sij.nucleo.web.Vistas;
 import mx.edu.utez.sij.peritajes.model.UsuarioPeritajes;
 
@@ -30,7 +29,7 @@ final class PeritajesAuth {
     }
 
     // Cualquier usuario que pueda entrar a Peritajes. Deja el usuario en la petición como "usuarioPeritajes"
-    // (para las JSP y el menú) y su rol de Peritajes en el menú lateral del núcleo ("usuarioActual").
+    // (para las JSP). El nombre y el rol del menú lateral los pone el núcleo, iguales en todo el sistema.
     static UsuarioPeritajes exigirSesion(HttpServletRequest request, HttpServletResponse response) throws IOException {
         if (Acceso.usuario(request) == null) {
             Vistas.redirigir(request, response, "/login");
@@ -42,7 +41,6 @@ final class PeritajesAuth {
             return null;
         }
         request.setAttribute("usuarioPeritajes", usuario);
-        request.setAttribute("usuarioActual", new UsuarioVista(usuario.getNombre(), usuario.getRol()));
         return usuario;
     }
 

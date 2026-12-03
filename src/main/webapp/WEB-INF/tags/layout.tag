@@ -86,7 +86,9 @@
                 </c:if>
                 <%-- TODO núcleo: /notificaciones --%>
                 <n:menu-item clave="notificaciones" texto="Notificaciones" icono="campana"/>
-                <n:menu-item clave="cuenta" url="/cuenta/password" texto="Cambiar contraseña" icono="persona"/>
+                <%-- Lleva el módulo actual para que la pantalla conserve el mismo menú lateral y encabezado --%>
+                <n:menu-item clave="cuenta" url="/cuenta/password${empty moduloActual ? '' : '?modulo='.concat(moduloActual.prefijo)}"
+                             texto="Cambiar contraseña" icono="persona"/>
             </nav>
 
             <%-- Usuario en sesión (FiltroNucleo deja usuarioActual; un módulo puede poner un rol más preciso) --%>

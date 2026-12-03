@@ -54,6 +54,14 @@ class UsuarioSesionTest {
     }
 
     @Test
+    void elTextoDelRolEsElMismoEnTodasLasPantallas() {
+        // Lo da el núcleo (RolSistema), no cada módulo: no cambia al pasar a "Cambiar contraseña"
+        assertEquals("Perito Judicial", con("PERITAJES_PERITO").getRolTexto());
+        assertEquals("Administrador de Oficialía", con("OFICIALIA_ADMIN").getRolTexto());
+        assertEquals("Magistrado", con("SEGUNDA_MAGISTRADO").getRolTexto());
+    }
+
+    @Test
     void unRolSinModuloNoEntraANinguno() {
         UsuarioSesion raro = con("INVITADO");
         assertNull(raro.getModulo());
