@@ -1,5 +1,6 @@
 package mx.edu.utez.sij.nucleo.contratos;
 
+import mx.edu.utez.sij.nucleo.contratos.peritajes.DictamenConsultaApi;
 import mx.edu.utez.sij.nucleo.contratos.segunda.RecepcionTocaApi;
 import mx.edu.utez.sij.nucleo.contratos.segunda.SalaConsultaApi;
 
@@ -14,6 +15,7 @@ public final class Contratos {
 
     private static volatile SalaConsultaApi salaConsulta;
     private static volatile RecepcionTocaApi recepcionToca;
+    private static volatile DictamenConsultaApi dictamenConsulta;
 
     private Contratos() {
     }
@@ -38,6 +40,19 @@ public final class Contratos {
         RecepcionTocaApi implementacion = recepcionToca;
         if (implementacion == null) {
             throw new IllegalStateException("Segunda Instancia no ha registrado RecepcionTocaApi");
+        }
+        return implementacion;
+    }
+
+    public static void registrar(DictamenConsultaApi implementacion) {
+        dictamenConsulta = Objects.requireNonNull(implementacion, "DictamenConsultaApi no puede ser null");
+    }
+
+    /** Dictámenes entregados por los peritos (lo registra Peritajes al arrancar: ArranquePeritajes). */
+    public static DictamenConsultaApi dictamenConsulta() {
+        DictamenConsultaApi implementacion = dictamenConsulta;
+        if (implementacion == null) {
+            throw new IllegalStateException("Peritajes no ha registrado DictamenConsultaApi");
         }
         return implementacion;
     }

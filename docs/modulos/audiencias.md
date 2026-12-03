@@ -36,7 +36,7 @@ Organiza las mesas de audiencia por materia y sus abogados. Lleva las audiencias
 | 5.9 | Registrar resolución y finalizar | Audiencias; avisa a Oficialía con `ExpedienteApi.cambiarEstado(RESUELTA)` |
 | 6.1 | Solicitar perito del sistema | Audiencias, llamando a `SolicitudPeritajeApi.solicitar` (Peritajes) |
 | 6.2 | Registrar perito externo y su dictamen | Audiencias |
-| 6.3 | Consultar dictamen del perito | Audiencias, llamando a `DictamenConsultaApi` (Peritajes) |
+| 6.3 | Consultar dictamen del perito | Audiencias, llamando a `DictamenConsultaApi` (Peritajes). **Hecho:** botón "Ver dictamen" en `desarrolloAudiencia.jsp` (tarjeta Solicitud de perito) con un modal de solo lectura; los datos los pone `DesarrolloAudienciaServlet` en `dictamenesPerito` |
 | 6.4 | Consultar solicitudes de peritaje | Audiencias, llamando a `SolicitudPeritajeApi.solicitudesDeExpediente` |
 | 7.1 – 7.2 | Bitácora de auditoría | Audiencias registra con `BitacoraService`; muestra solo sus registros |
 

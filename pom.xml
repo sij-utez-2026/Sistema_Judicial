@@ -79,6 +79,14 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Limpieza de HTML (dictamen del perito): quita scripts y atributos peligrosos antes de mostrarlo.
+             Ver peritajes.model.dao.DictamenConsultaDao -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.22.1</version>
+        </dependency>
+
         <!-- Pruebas -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

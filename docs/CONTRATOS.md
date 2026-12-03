@@ -260,19 +260,24 @@ public record EstadoPeritajeDto(String folioPeritaje, Long audienciaId, String m
 
 ### 5.2 `DictamenConsultaApi`
 
-Fuente: Peritajes RF 4.5. Lo usan Audiencias RF 6.3 y Segunda RF 6.1.
+Fuente: Peritajes RF 4.5. Lo usan Audiencias RF 6.3 y Segunda RF 6.1. **Implementado** (03/12/2026): `nucleo/contratos/peritajes/`, lo implementa `peritajes.model.dao.DictamenConsultaDao` y lo registra `peritajes.ArranquePeritajes`. Se pide con `Contratos.dictamenConsulta()`.
 
 ```java
 public interface DictamenConsultaApi {
     Optional<DictamenDto> dictamen(String folioPeritaje);              // vacío = "Dictamen pendiente"
-    List<DictamenDto> dictamenesDeExpediente(String numeroExpediente);   // solo los entregados
+    List<DictamenDto> dictamenesDeExpediente(String numeroExpediente);   // solo los entregados, del más reciente
 }
 
-public record DictamenDto(String folioPeritaje, String numeroExpediente, String peritoNombre,
-                          LocalDateTime fechaEntrega, String contenidoHtml, List<Long> archivosIds) {}
+public record DictamenDto(String folioPeritaje, String numeroExpediente, String materia, String peritoNombre,
+                          LocalDateTime fechaEntrega, String contenidoHtml, List<String> archivos) {
+    public String fechaEntregaTexto() { ... }   // "3 dic 2026 · 10:20 h"
+}
 ```
 
-`contenidoHtml` ya viene limpio (Jsoup). En una JSP se puede mostrar con `${dto.contenidoHtml}` sin `c:out` (única excepción, ver ARQUITECTURA 16.8).
+- Solo dictámenes **entregados** (peritaje en "Dictamen Entregado" y dictamen finalizado); nunca borradores.
+- `contenidoHtml` ya viene limpio con Jsoup (`Safelist.relaxed()`: sin scripts, eventos ni enlaces `javascript:`). En una JSP se muestra con `${d.contenidoHtml()}` sin `c:out` (única excepción, ver ARQUITECTURA 16.8).
+- `archivos` trae solo los nombres de los anexos: el contenido lo resguarda Peritajes.
+- Lo usa Audiencias: botón "Ver dictamen" en el desarrollo de la audiencia (`DesarrolloAudienciaServlet`, atributo `dictamenesPerito`).
 
 ---
 

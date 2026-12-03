@@ -21,7 +21,8 @@
 -- Qué agrega (las descripciones de las demandas empiezan con "Prueba:"):
 --   Oficialía   8 demandas en las oficialías Segundo Civil y Mercantil: pendientes, improcedente y procedentes
 --               (expedientes activos y concluidos, públicos y privados).
---   Audiencias  2 mesas, 1 audiencia programada, 3 celebradas con acta y participantes, y 3 resoluciones.
+--   Audiencias  2 mesas, 1 audiencia programada, 1 en proceso (con dictamen entregado, para "Ver dictamen"),
+--               3 celebradas con acta y participantes, y 3 resoluciones.
 --   Peritajes   2 solicitudes de perito (Civil): Peritajes las asigna solo al abrir su inicio (RF 2.1 y 2.2).
 --   Segunda     1 sala con su magistrado, 3 expedientes enviados (2 recibidos y 1 pendiente de aceptar),
 --               1 toca en ponencia y 1 toca resuelta.
@@ -346,6 +347,13 @@ FROM (SELECT @f_suministro folio, 45 dias UNION ALL SELECT @f_factura, 40 UNION 
 JOIN expediente_Ofc e ON e.folio = x.folio
 JOIN mesa_audiencia_Aud m ON m.id_mesa = e.id_mesa
 WHERE NOT EXISTS (SELECT 1 FROM audiencia_Aud a WHERE a.folio = e.folio);
+
+-- Audiencia EN PROCESO del expediente de PER-PRB-0438, que ya tiene un dictamen entregado:
+-- sirve para probar "Ver dictamen" en el desarrollo de la audiencia (abogado de su mesa, por ejemplo abogado.civil@example.com)
+INSERT INTO audiencia_Aud (folio, fecha_hora_inicio, estado_audiencia, id_abogado_audiencia, fecha_hora_inicio_real)
+SELECT e.folio, NOW() - INTERVAL 30 MINUTE, 'EN_PROCESO', m.id_abogado_asignado, NOW() - INTERVAL 30 MINUTE
+FROM expediente_Ofc e JOIN mesa_audiencia_Aud m ON m.id_mesa = e.id_mesa
+WHERE e.folio = 'PER-PRB-0438' AND NOT EXISTS (SELECT 1 FROM audiencia_Aud a WHERE a.folio = e.folio);
 
 -- Participantes: demandante y demandado de cada audiencia nueva (las morales se registran por su razón social)
 INSERT INTO participante_audiencia_Aud (id_audiencia, nombre, apellido_paterno, apellido_materno, rol_participante, asistencia, es_obligatorio)
