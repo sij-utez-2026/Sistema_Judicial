@@ -6,10 +6,11 @@
 -- Se entra en http://localhost:8080/sij/login (inicio de sesión único del núcleo).
 --
 -- Usuarios (todos con la contraseña de prueba  Peritajes2026  y correos de example.com, dominio reservado para pruebas):
---   admin.general@example.com       Administrador general    (SISTEMA_ADMIN, en user_Ofc): entra a los 5 módulos
+--   admin.general@example.com       Administrador general    (SISTEMA_ADMIN, en user_Ofc): consulta los 4 módulos
 --   admin.peritajes@example.com     Administrador            (PERITAJES_ADMIN)
---   rafael.cruz@example.com         Perito Administrador     (PERITAJES_PERITO_ADMIN)
+--   rafael.cruz@example.com         Perito                   (PERITAJES_PERITO)
 --   elena.salgado@example.com       Perito                   (PERITAJES_PERITO)   ... y otros 5 peritos
+-- (Ya no existe el Perito Administrador: ver docs/cambios-roles-v7.sql para las bases ya creadas.)
 -- La contraseña se guarda cifrada con PBKDF2 (clase nucleo/acceso/Contrasena). No usar en producción.
 --
 -- Las solicitudes de Audiencias (solicitud_perito_Aud) NO tienen peritaje todavía: el módulo las convierte en
@@ -38,7 +39,7 @@ USE sistema_judicial;
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ---------- Roles: administrador general y los de Peritajes ----------
-INSERT IGNORE INTO Rol (rol) VALUES ('SISTEMA_ADMIN'), ('PERITAJES_ADMIN'), ('PERITAJES_PERITO_ADMIN'), ('PERITAJES_PERITO');
+INSERT IGNORE INTO Rol (rol) VALUES ('SISTEMA_ADMIN'), ('PERITAJES_ADMIN'), ('PERITAJES_PERITO');
 
 -- ---------- Catálogos de Oficialía que necesitan las demandas ----------
 -- materia_Ofc.nombre es UNIQUE, por eso INSERT IGNORE basta.
@@ -129,12 +130,11 @@ FROM Rol WHERE rol = 'SISTEMA_ADMIN';
 
 -- ---------- Usuarios de Peritajes ----------
 SET @admin = (SELECT id_rol FROM Rol WHERE rol = 'PERITAJES_ADMIN');
-SET @peritoAdmin = (SELECT id_rol FROM Rol WHERE rol = 'PERITAJES_PERITO_ADMIN');
 SET @perito = (SELECT id_rol FROM Rol WHERE rol = 'PERITAJES_PERITO');
 
 INSERT IGNORE INTO user_Per (nombre, apellido_paterno, apellido_materno, correo, contrasena, id_rol, Status) VALUES
     ('Adriana', 'Montes', 'Gil', 'admin.peritajes@example.com', @clave, @admin, TRUE),
-    ('Rafael', 'Cruz', 'Lara', 'rafael.cruz@example.com', @clave, @peritoAdmin, TRUE),
+    ('Rafael', 'Cruz', 'Lara', 'rafael.cruz@example.com', @clave, @perito, TRUE),
     ('Elena', 'Salgado', 'Ruiz', 'elena.salgado@example.com', @clave, @perito, TRUE),
     ('Daniel', 'Ríos', 'Vega', 'daniel.rios@example.com', @clave, @perito, TRUE),
     ('Lucía', 'Torres', 'Mora', 'lucia.torres@example.com', @clave, @perito, TRUE),

@@ -2,7 +2,7 @@ let registros = [];
 
 let paginaActual = 1;
 
-const registrosPorPagina = 5;
+const registrosPorPagina = 15;
 
 function cargarDatos() {
 

@@ -8,10 +8,10 @@
   RF 3.1 Visto bueno. Junto a los datos del solicitante se muestran las partes del expediente (ExpedienteApi)
   para compararlas. Las partes no se guardan en Copias. La INE solo se ve aquí.
 --%>
-<t:layout titulo="Validar ${solicitud.folio}" modulo="copias" seccion="validacion">
+<t:layout titulo="Validar ${solicitud.folio}" modulo="oficialia" seccion="copias-validacion">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas><a href="<c:url value='/copias/validacion'/>">Validación de privadas</a> / <c:out value="${solicitud.folio}"/></n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / <a href="<c:url value='/copias/validacion'/>">Validación de privadas</a> / <c:out value="${solicitud.folio}"/></n:migas>
         <n:encabezado titulo="Validar solicitud ${solicitud.folio}"
                       descripcion="Expediente privado ${solicitud.numeroExpediente} · ${solicitud.juzgado}">
             <n:estado valor="${solicitud.estado.texto}" color="${solicitud.estado.color}"/>
@@ -32,6 +32,10 @@
                     <c:choose>
                         <c:when test="${not solicitud.tieneIne}">
                             <p class="sij-descripcion mb-0">La solicitud no tiene identificación.</p>
+                        </c:when>
+                        <%-- La INE es un dato sensible: el administrador general no la ve --%>
+                        <c:when test="${usuarioCopias.soloConsulta}">
+                            <p class="sij-descripcion mb-0">La identificación solo la ve el personal de Oficialía que valida.</p>
                         </c:when>
                         <c:otherwise>
                             <%-- PDF en un visor; imagen directamente --%>
@@ -88,6 +92,9 @@
                 </n:tarjeta>
 
                 <c:choose>
+                    <c:when test="${enEspera and usuarioCopias.soloConsulta}">
+                        <div class="cop-aviso">La solicitud está en espera de validación por el personal de Oficialía.</div>
+                    </c:when>
                     <c:when test="${enEspera}">
                         <n:tarjeta titulo="Decisión">
                             <p class="sij-descripcion">Aprobar habilita el pago. Rechazar cancela la solicitud y ya no se podrá pagar.</p>

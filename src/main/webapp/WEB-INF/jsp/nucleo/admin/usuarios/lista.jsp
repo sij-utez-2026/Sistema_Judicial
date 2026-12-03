@@ -2,14 +2,15 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
-<%-- Usuarios del sistema, todos los módulos (UsuariosListarServlet). Solo el administrador general. INTEGRADORES. --%>
+<%-- Usuarios del sistema, todos los módulos (UsuariosListarServlet). Solo el administrador general. INTEGRADORES.
+     Registra y edita solo administradores; a los demás usuarios solo los consulta (ARQUITECTURA 7.3). --%>
 <t:layout titulo="Usuarios del sistema" seccion="usuarios">
     <n:migas>Usuarios del sistema</n:migas>
     <n:regresar url="/" texto="Regresar a los módulos"/>
 
     <n:encabezado titulo="Usuarios del sistema"
-                  descripcion="Administradores generales, administradores de cada módulo y el resto de los usuarios.">
-        <a class="btn btn-primary" href="<c:url value='/admin/usuarios/nuevo'/>">+ Registrar usuario</a>
+                  descripcion="Registre y edite administradores. Al resto de los usuarios los administra su módulo: aquí solo se consultan.">
+        <a class="btn btn-primary" href="<c:url value='/admin/usuarios/nuevo'/>">+ Registrar administrador</a>
     </n:encabezado>
 
     <%-- Contraseña temporal del usuario recién registrado. Solo llega una vez (FlashMessage). --%>
@@ -20,10 +21,6 @@
             <div class="sij-texto-chico">
                 Entréguesela al usuario: solo se muestra esta vez. Podrá cambiarla en "Cambiar contraseña"
                 o con "¿Olvidó su contraseña?".
-                <c:if test="${nuevoEsPerito}">
-                    Como es perito, complete sus especialidades y materias en Peritajes → Catálogo de peritos;
-                    sin materias no recibe asignaciones.
-                </c:if>
             </div>
         </div>
     </c:if>
@@ -96,8 +93,9 @@
                                         <c:param name="tabla" value="${u.tabla}"/>
                                         <c:param name="id" value="${u.id}"/>
                                     </c:url>
-                                    <a class="btn btn-sm btn-sij-secundario" href="${urlEditar}" title="Editar"
-                                       aria-label="Editar a <c:out value='${u.nombreCompleto}'/>"><n:icono nombre="editar" tamano="14"/></a>
+                                    <%-- Administradores: editar. Los demás: solo ver (los administra su módulo) --%>
+                                    <a class="btn btn-sm btn-sij-secundario" href="${urlEditar}" title="${u.administrador ? 'Editar' : 'Ver'}"
+                                       aria-label="${u.administrador ? 'Editar' : 'Ver'} a <c:out value='${u.nombreCompleto}'/>"><n:icono nombre="${u.administrador ? 'editar' : 'ojo'}" tamano="14"/></a>
                                 </td>
                             </tr>
                         </c:forEach>

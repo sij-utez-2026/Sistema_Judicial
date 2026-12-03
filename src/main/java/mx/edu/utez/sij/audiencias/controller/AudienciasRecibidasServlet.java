@@ -31,41 +31,13 @@ public class AudienciasRecibidasServlet extends HttpServlet {
     private final BitacoraService bitacoraService =
             new BitacoraService();
 
-    private boolean verificarPermisos(
-            HttpServletRequest request,
-            HttpServletResponse response)
-            throws IOException {
-
-        UsuarioSesion usuario = Acceso.usuario(request);
-
-        if (usuario == null) {
-
-            response.sendRedirect(
-                    request.getContextPath() + "/login"
-            );
-
-            return false;
-        }
-
-        if (!"user_Aud".equals(usuario.getTabla()) ||
-                !"AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
-
-            response.sendError(
-                    HttpServletResponse.SC_FORBIDDEN
-            );
-
-            return false;
-        }
-
-        return true;
-    }
-
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        if (!verificarPermisos(request, response)) {
+        // Consulta: también el administrador general (solo ve)
+        if (!AudienciasPermisos.verificarConsulta(request, response)) {
             return;
         }
 
@@ -75,12 +47,15 @@ public class AudienciasRecibidasServlet extends HttpServlet {
 
             UsuarioSesion usuario = Acceso.usuario(request);
 
-            bitacoraService.registrar(
-                    Math.toIntExact(usuario.getId()),
-                    "Consulta de audiencias recibidas",
-                    "CONSULTA",
-                    "Audiencias recibidas"
-            );
+            // bitacora_Aud.id_usuario apunta a user_Aud: el administrador general no está ahí
+            if (AudienciasPermisos.esAdminAudiencias(usuario)) {
+                bitacoraService.registrar(
+                        Math.toIntExact(usuario.getId()),
+                        "Consulta de audiencias recibidas",
+                        "CONSULTA",
+                        "Audiencias recibidas"
+                );
+            }
 
             response.setHeader("Cache-Control", "no-store");
 

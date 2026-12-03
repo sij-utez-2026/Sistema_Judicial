@@ -4,13 +4,15 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- Inicio del módulo (/copias): pendientes del día y últimas solicitudes --%>
-<t:layout titulo="Inicio" modulo="copias" seccion="inicio">
+<t:layout titulo="Inicio" modulo="oficialia" seccion="copias">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas>Inicio</n:migas>
+        <n:migas>Copias certificadas</n:migas>
         <n:encabezado titulo="Copias certificadas"
                       descripcion="Captura, validación, pago y entrega de copias certificadas.">
-            <a class="btn btn-primary" href="<c:url value='/copias/solicitudes/nueva'/>">+ Nueva solicitud</a>
+            <c:if test="${not usuarioCopias.soloConsulta}">
+                <a class="btn btn-primary" href="<c:url value='/copias/solicitudes/nueva'/>">+ Nueva solicitud</a>
+            </c:if>
         </n:encabezado>
 
         <div class="row g-3 mt-1 mb-3">

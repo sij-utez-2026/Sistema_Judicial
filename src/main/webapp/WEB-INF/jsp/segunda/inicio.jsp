@@ -22,7 +22,7 @@
                         <p class="sij-descripcion mb-0">Tocas asignadas a su sala en segunda instancia.</p>
                     </a>
                 </div>
-                <c:if test="${segundaEsAdmin}">
+                <c:if test="${segundaConsulta}">
                 <div class="col-md-6 col-xl-4">
                     <a class="sij-tarjeta sin-inicio-card p-4 h-100" href="<c:url value='/segunda/salas'/>">
                         <div class="sin-inicio-cabecera">
@@ -60,6 +60,7 @@
                         <p class="sij-descripcion mb-0">Agenda semanal de ponencias del magistrado.</p>
                     </a>
                 </div>
+                <c:if test="${not segundaEsGeneral}">
                 <div class="col-md-6 col-xl-4">
                     <a class="sij-tarjeta sin-inicio-card p-4 h-100" href="<c:url value='/segunda/resoluciones'/>">
                         <div class="sin-inicio-cabecera">
@@ -69,6 +70,7 @@
                         <p class="sij-descripcion mb-0">Resoluciones emitidas y descarga de PDF.</p>
                     </a>
                 </div>
+                </c:if>
             </div>
         </div>
     </jsp:body>

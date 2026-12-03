@@ -17,6 +17,22 @@ public class AudienciaRecibidaService {
         return audienciaDAO.listar();
     }
 
+    public List<AudienciaRecibida> listarPorJuzgado(
+            int claveJuzgado)
+            throws SQLException {
+
+        if (claveJuzgado <= 0) {
+
+            throw new IllegalArgumentException(
+                    "El juzgado no es válido."
+            );
+        }
+
+        return audienciaDAO.listarPorJuzgado(
+                claveJuzgado
+        );
+    }
+
     public AudienciaRecibida buscarPorExpediente(
             String numExpediente)
             throws SQLException {

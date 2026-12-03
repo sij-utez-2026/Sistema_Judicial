@@ -15,8 +15,9 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * Editar un usuario (INTEGRADORES): nombre, apellidos y tipo de usuario (solo roles del mismo módulo).
- * El correo no se cambia. La baja y reactivación están en la misma pantalla (UsuarioEstadoServlet).
+ * Editar un administrador (INTEGRADORES): nombre y apellidos. El correo y el tipo de usuario no se cambian.
+ * La baja y reactivación están en la misma pantalla (UsuarioEstadoServlet). A los usuarios que no son
+ * administradores el administrador general solo los consulta (la pantalla se muestra sin poder guardar).
  * URL: GET /admin/usuarios/editar?tabla=user_Per&id=5 · POST /admin/usuarios/editar. Solo SISTEMA_ADMIN.
  * Vista: WEB-INF/jsp/nucleo/admin/usuarios/formulario.jsp
  */
@@ -46,6 +47,7 @@ public class UsuarioEditarServlet extends HttpServlet {
         datos.setTabla(actual.getTabla());
         datos.setId(actual.getId());
         datos.setCorreo(actual.getCorreo());          // el correo no cambia
+        datos.setRol(actual.getRol());                // el tipo de usuario tampoco
         datos.setActivo(actual.isActivo());
         Map<String, String> errores = Validador.validar(datos);
         if (errores.isEmpty()) {

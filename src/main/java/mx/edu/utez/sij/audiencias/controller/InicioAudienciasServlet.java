@@ -43,9 +43,13 @@ public class InicioAudienciasServlet extends HttpServlet {
             return;
         }
 
-        if (!"user_Aud".equals(usuario.getTabla()) ||
-                (!"AUDIENCIAS_ADMIN".equals(usuario.getRol()) &&
-                        !"AUDIENCIAS_ABOGADO".equals(usuario.getRol()))) {
+        boolean adminGeneral =
+                usuario.isAdministradorGeneral();
+
+        if (!adminGeneral &&
+                (!"user_Aud".equals(usuario.getTabla()) ||
+                        (!"AUDIENCIAS_ADMIN".equals(usuario.getRol()) &&
+                                !"AUDIENCIAS_ABOGADO".equals(usuario.getRol())))) {
 
             response.sendError(
                     HttpServletResponse.SC_FORBIDDEN
@@ -58,10 +62,26 @@ public class InicioAudienciasServlet extends HttpServlet {
 
         try {
 
-            if ("AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
+            if (adminGeneral ||
+                    "AUDIENCIAS_ADMIN".equals(usuario.getRol())) {
 
-                Dashboard dashboard =
-                        dashboardService.obtenerDashboard();
+                Dashboard dashboard;
+
+                if (adminGeneral) {
+
+                    dashboard =
+                            dashboardService.obtenerDashboard();
+
+                } else {
+
+                    int idAdministrador =
+                            Math.toIntExact(usuario.getId());
+
+                    dashboard =
+                            dashboardService.obtenerDashboard(
+                                    idAdministrador
+                            );
+                }
 
                 request.setAttribute(
                         "dashboard",
@@ -95,6 +115,13 @@ public class InicioAudienciasServlet extends HttpServlet {
                         "audiencias/inicioAbogado"
                 );
             }
+
+        } catch (IllegalArgumentException e) {
+
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    e.getMessage()
+            );
 
         } catch (SQLException e) {
 

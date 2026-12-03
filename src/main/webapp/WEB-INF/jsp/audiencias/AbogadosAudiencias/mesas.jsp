@@ -19,6 +19,7 @@
       </p>
     </div>
 
+    <c:if test="${not usuarioSesion.administradorGeneral}">
     <button type="button"
             class="btn aud-btn-verde d-inline-flex align-items-center gap-2"
             id="btnNuevaMesa">
@@ -40,6 +41,7 @@
       Nueva mesa
 
     </button>
+    </c:if>
 
   </div>
 
@@ -169,6 +171,7 @@
 
                 <div class="d-flex flex-wrap gap-2">
 
+                  <c:if test="${not usuarioSesion.administradorGeneral}">
                   <button type="button"
                           class="btn aud-btn-editar btnEditarMesa w-auto px-2 d-inline-flex align-items-center gap-1"
                           title="Editar mesa"
@@ -199,6 +202,7 @@
                     </c:choose>
 
                   </button>
+                  </c:if>
 
                 </div>
 

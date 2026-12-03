@@ -32,6 +32,7 @@ public class DashboardAbogadoDAO {
                     COUNT(CASE
                         WHEN a.estado_audiencia = 'PROGRAMADA'
                         AND a.id_abogado_audiencia = ?
+                        AND e.estado = 'ACTIVA'
                         THEN 1
                     END) AS audiencias_programadas,
 
@@ -132,7 +133,6 @@ public class DashboardAbogadoDAO {
                     AND m.id_abogado_asignado = ?
                     AND a.estado_audiencia = 'PROGRAMADA'
                     AND e.estado = 'ACTIVA'
-                    AND a.fecha_hora_inicio >= CURRENT_TIMESTAMP
                     AND a.id_audiencia = (
                         SELECT MAX(a2.id_audiencia)
                         FROM audiencia_Aud a2
@@ -140,8 +140,6 @@ public class DashboardAbogadoDAO {
                     )
 
                 ORDER BY a.fecha_hora_inicio ASC
-
-                LIMIT 5
                 """;
 
         try (Connection con = ConexionBD.obtener();

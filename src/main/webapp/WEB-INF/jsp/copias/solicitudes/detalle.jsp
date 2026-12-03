@@ -4,10 +4,10 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- Detalle de una solicitud: datos, estado actual, revisión (privadas) y entrega física --%>
-<t:layout titulo="Solicitud ${solicitud.folio}" modulo="copias" seccion="solicitudes">
+<t:layout titulo="Solicitud ${solicitud.folio}" modulo="oficialia" seccion="copias-solicitudes">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas><a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> / <c:out value="${solicitud.folio}"/></n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / <a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> / <c:out value="${solicitud.folio}"/></n:migas>
         <n:encabezado titulo="Solicitud ${solicitud.folio}"
                       descripcion="Expediente ${solicitud.numeroExpediente} · ${solicitud.tipoTexto}">
             <n:estado valor="${solicitud.estado.texto}" color="${solicitud.estado.color}"/>
@@ -19,11 +19,13 @@
             <c:choose>
                 <c:when test="${estado eq 'EN_ESPERA_VALIDACION'}">
                     <span>Debe esperar la aprobación antes de pagar.</span>
-                    <a class="btn btn-primary btn-sm" href="<c:url value='/copias/validacion/detalle?id=${solicitud.id}'/>">Validar solicitud</a>
+                    <a class="btn btn-primary btn-sm" href="<c:url value='/copias/validacion/detalle?id=${solicitud.id}'/>">${usuarioCopias.soloConsulta ? 'Ver validación' : 'Validar solicitud'}</a>
                 </c:when>
                 <c:when test="${estado eq 'APROBADO' or estado eq 'LISTO_PARA_PAGO'}">
                     <span>La solicitud está lista para el pago.</span>
-                    <a class="btn btn-primary btn-sm" href="<c:url value='/copias/pagos/registrar?id=${solicitud.id}'/>">Ir al pago</a>
+                    <c:if test="${not usuarioCopias.soloConsulta}">
+                        <a class="btn btn-primary btn-sm" href="<c:url value='/copias/pagos/registrar?id=${solicitud.id}'/>">Ir al pago</a>
+                    </c:if>
                 </c:when>
                 <c:when test="${estado eq 'PAGADO_EN_PREPARACION' or estado eq 'LISTO_PARA_RECOGER'}">
                     <span>
@@ -31,18 +33,20 @@
                     </span>
                     <span class="d-flex flex-wrap gap-2">
                         <a class="btn btn-sij-secundario btn-sm" href="<c:url value='/copias/pagos/comprobante?id=${solicitud.id}'/>">Ver comprobante</a>
-                        <n:confirmar accion="/copias/entregas/avisar"
-                                     texto="¿Enviar a ${solicitud.solicitanteCorreo} el aviso de que su copia está lista para recoger?"
-                                     boton="Avisar que está lista" clase="btn btn-sij-secundario btn-sm">
-                            <input type="hidden" name="id" value="<c:out value='${solicitud.id}'/>">
-                            <input type="hidden" name="volver" value="detalle">
-                        </n:confirmar>
-                        <n:confirmar accion="/copias/entregas/entregar"
-                                     texto="Verifique la identificación del solicitante en ventanilla. ¿Registrar la entrega de ${solicitud.folio}? El folio quedará inhabilitado."
-                                     boton="Imprimir y entregar" clase="btn btn-primary btn-sm">
-                            <input type="hidden" name="id" value="<c:out value='${solicitud.id}'/>">
-                            <input type="hidden" name="volver" value="detalle">
-                        </n:confirmar>
+                        <c:if test="${not usuarioCopias.soloConsulta}">
+                            <n:confirmar accion="/copias/entregas/avisar"
+                                         texto="¿Enviar a ${solicitud.solicitanteCorreo} el aviso de que su copia está lista para recoger?"
+                                         boton="Avisar que está lista" clase="btn btn-sij-secundario btn-sm">
+                                <input type="hidden" name="id" value="<c:out value='${solicitud.id}'/>">
+                                <input type="hidden" name="volver" value="detalle">
+                            </n:confirmar>
+                            <n:confirmar accion="/copias/entregas/entregar"
+                                         texto="Verifique la identificación del solicitante en ventanilla. ¿Registrar la entrega de ${solicitud.folio}? El folio quedará inhabilitado."
+                                         boton="Imprimir y entregar" clase="btn btn-primary btn-sm">
+                                <input type="hidden" name="id" value="<c:out value='${solicitud.id}'/>">
+                                <input type="hidden" name="volver" value="detalle">
+                            </n:confirmar>
+                        </c:if>
                     </span>
                 </c:when>
                 <c:when test="${estado eq 'ENTREGADO'}">

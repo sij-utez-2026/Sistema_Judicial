@@ -1202,10 +1202,10 @@ document.addEventListener("DOMContentLoaded", function () {
             Boolean(resolucion.value.trim()) && resolucion.value.length <= 16000;
         const vigente = vistaPreviaVigente();
         btnVistaPreviaPdf.disabled = !valido || !concluir || !completa || generandoVistaPrevia;
-        btnConfirmarFinalizacion.disabled = !valido || generandoVistaPrevia || (concluir && !vigente);
-        avisoRevisionPdf.classList.toggle("d-none", !concluir || vigente);
+        btnConfirmarFinalizacion.disabled = !valido || generandoVistaPrevia || enviandoFormulario || Boolean(guardando) || (concluir && !completa);
+        avisoRevisionPdf.classList.add("d-none");
         estadoVistaPrevia.textContent = vigente ? "Vista previa generada correctamente." :
-            completa ? "Genera la vista previa antes de concluir." : "Completa la resolución para generar la vista previa.";
+            completa ? "Puedes consultar la vista previa de manera opcional." : "Completa la resolución para generar la vista previa.";
     }
 
     function cambiarModal(origen, destino) {
@@ -1304,8 +1304,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     btnConfirmarConclusionPdf.addEventListener("click", function () {
         if (enviandoFormulario || generandoVistaPrevia) return;
-        if (!vistaPreviaVigente() || !validarFinalizacion()) {
-            mostrarError(errorVistaPrevia, "Debes generar una nueva vista previa válida.");
+        if (!validarFinalizacion()) {
+            mostrarError(errorVistaPrevia, "Revisa los datos de finalización.");
             btnConfirmarConclusionPdf.disabled = true;
             return;
         }
@@ -1320,30 +1320,58 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!vistaPreviaVigente()) limpiarVistaPrevia();
         actualizarBotonesFinalizacion();
     });
-    formFinalizar.addEventListener("submit", function (evento) {
+    formFinalizar.addEventListener("submit", async function (evento) {
         if (enviandoFormulario || generandoVistaPrevia || !validarFinalizacion()) {
             evento.preventDefault();
             return;
         }
-        let campo = formFinalizar.querySelector('[name="tokenRevisionPdf"]');
-        if (concluirDemanda.checked) {
-            if (!vistaPreviaVigente()) {
-                evento.preventDefault();
-                mostrarError(errorFinalizacion, "Debes revisar el documento actualizado antes de concluir.");
-                return;
-            }
-            if (!campo) {
-                campo = document.createElement("input");
-                campo.type = "hidden";
-                campo.name = "tokenRevisionPdf";
-                formFinalizar.appendChild(campo);
-            }
-            campo.value = tokenRevision;
-        } else if (campo) campo.remove();
+        if (concluirDemanda.checked) evento.preventDefault();
         enviandoFormulario = true;
         btnConfirmarFinalizacion.disabled = true;
         btnConfirmarConclusionPdf.disabled = true;
         btnVistaPreviaPdf.disabled = true;
+        if (!concluirDemanda.checked) return;
+
+        let concluida = false;
+        const destino = new URL(formFinalizar.action);
+        destino.pathname = destino.pathname.replace(/\/desarrollo\/?$/, "/mis-audiencias");
+        destino.search = "";
+        try {
+            const datos = new URLSearchParams(new FormData(formFinalizar));
+            datos.set("accion", "concluirDemanda");
+            const respuesta = await fetch(formFinalizar.action, {
+                method: "POST", body: datos, credentials: "same-origin", redirect: "error",
+                headers: { "Accept": "application/pdf" }
+            });
+            if (respuesta.status === 400 && (respuesta.headers.get("content-type") || "").includes("text/plain")) {
+                throw new Error(await respuesta.text());
+            }
+            if (!respuesta.ok || !(respuesta.headers.get("content-type") || "").includes("application/pdf")) {
+                throw new Error("No se pudo confirmar la conclusión. Consulta Mis audiencias o Historial antes de reintentar.");
+            }
+            concluida = true;
+            const pdf = await respuesta.blob();
+            if (!pdf.size) throw new Error("El PDF está vacío.");
+            const url = URL.createObjectURL(pdf);
+            const enlace = document.createElement("a");
+            enlace.href = url;
+            enlace.download = "Expediente-" + datos.get("idAudiencia") + ".pdf";
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            window.location.replace(destino.href);
+        } catch (error) {
+            if (concluida) {
+                window.alert("La demanda se concluyó. Puedes descargar el PDF desde Historial.");
+                window.location.replace(destino.href);
+                return;
+            }
+            enviandoFormulario = false;
+            mostrarError(errorFinalizacion, error.message);
+            if (modalVistaPreviaPdf.classList.contains("show")) mostrarError(errorVistaPrevia, error.message);
+            actualizarBotonesFinalizacion();
+        }
     });
 
     window.addEventListener("pagehide", function () {

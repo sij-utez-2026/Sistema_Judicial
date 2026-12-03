@@ -30,7 +30,7 @@ public class PagoReenviarComprobanteServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
+        UsuarioCopias usuario = acceso.exigirOperacion(request, response);
         if (usuario == null) {
             return;
         }

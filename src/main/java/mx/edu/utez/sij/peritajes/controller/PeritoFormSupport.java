@@ -29,7 +29,7 @@ final class PeritoFormSupport {
         perito.setApellidoPaterno(Parametros.crudo(request, "apellidoPaterno"));
         perito.setApellidoMaterno(Parametros.crudo(request, "apellidoMaterno"));
         perito.setCorreo(Parametros.crudo(request, "correo"));
-        perito.setRolSistema(Parametros.texto(request, "rol"));
+        perito.setRolSistema(UsuarioPeritajes.PERITO);   // en Peritajes solo hay un tipo de perito
         // especialidades[0], especialidades[1], ... (peritos.js agrega y quita renglones)
         List<String> especialidades = Parametros.lista(request, "especialidades");
         perito.setEspecialidades(especialidades.isEmpty() ? new ArrayList<>(List.of("")) : especialidades);
@@ -46,7 +46,7 @@ final class PeritoFormSupport {
     }
 
     // Reglas que no caben en las anotaciones (RF 3.1 y 3.3). Deja los datos limpios para guardarlos.
-    // alta = true en el registro (revisa el rol y normaliza el correo); en la edición esos dos no cambian.
+    // alta = true en el registro (normaliza el correo); en la edición el correo no cambia.
     // Regresa el mensaje de error, o null si todo está bien.
     static String validar(Perito perito, boolean alta) {
         perito.setNombre(perito.getNombre().trim());
@@ -55,10 +55,6 @@ final class PeritoFormSupport {
 
         if (alta) {
             perito.setCorreo(perito.getCorreo().trim().toLowerCase());
-            // N1: el rol se elige en el registro (Perito o Perito Administrador)
-            if (!UsuarioPeritajes.esRolDePerito(perito.getRolSistema())) {
-                return "Seleccione si el perito será Perito o Perito Administrador";
-            }
         }
 
         // Especialidades: sin espacios de más, sin renglones vacíos y sin repetidas (sin importar mayúsculas)
@@ -99,8 +95,6 @@ final class PeritoFormSupport {
     // Datos que el formulario necesita además del perito
     static void datosDelFormulario(HttpServletRequest request) {
         request.setAttribute("materias", materiaDao.listarActivas());
-        request.setAttribute("rolPerito", UsuarioPeritajes.PERITO);
-        request.setAttribute("rolPeritoAdmin", UsuarioPeritajes.PERITO_ADMIN);
     }
 
     private static String vacioANull(String texto) {

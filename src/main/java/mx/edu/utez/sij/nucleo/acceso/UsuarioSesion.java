@@ -8,8 +8,9 @@ import java.io.Serializable;
  * Usuario que inició sesión en el sistema (INTEGRADORES). Se guarda en la sesión como "usuarioSesion".
  *
  * Cada usuario vive en la tabla user_* de su módulo (user_Ofc, user_Aud, user_Per o user_Seg) y tiene un solo rol.
- * - SISTEMA_ADMIN (administrador general): entra a los cinco módulos.
- * - Los demás roles empiezan con el nombre de su módulo (PERITAJES_PERITO, COPIAS_JUEZ...) y solo entran a ese.
+ * - SISTEMA_ADMIN (administrador general): entra a los cuatro módulos.
+ * - Los demás roles empiezan con el nombre de su módulo (PERITAJES_PERITO, OFICIALIA_PERSONAL...) y solo entran a ese.
+ *   Copias Certificadas es una sección de Oficialía: la usan OFICIALIA_ADMIN y OFICIALIA_PERSONAL.
  *
  * Los módulos lo leen con Acceso.usuario(request).
  */
@@ -50,7 +51,7 @@ public class UsuarioSesion implements Serializable {
         return isAdministradorGeneral() || modulo == getModulo();
     }
 
-    // Texto para el menú lateral. Cada módulo puede mostrar uno más preciso ("Perito Administrador")
+    // Texto para el menú lateral. Cada módulo puede mostrar uno más preciso ("Perito Judicial")
     public String getRolTexto() {
         if (isAdministradorGeneral()) {
             return "Administrador general";

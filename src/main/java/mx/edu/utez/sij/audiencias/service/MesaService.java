@@ -40,9 +40,23 @@ public class MesaService {
                 idAdministrador
         );
 
-        return mesaDAO.listar(
+        List<Mesa> mesas = mesaDAO.listar(
                 asignacion.getClaveJuzgado()
         );
+
+        bitacoraService.registrar(
+                idAdministrador,
+                "Consulta de mesas",
+                "CONSULTA",
+                "Juzgado #" + asignacion.getClaveJuzgado()
+        );
+
+        return mesas;
+    }
+
+    /** Las mesas de todos los juzgados (consulta del administrador general). */
+    public List<Mesa> listarTodas() throws SQLException {
+        return mesaDAO.listarTodas();
     }
 
     public Mesa buscarPorId(int idMesa,

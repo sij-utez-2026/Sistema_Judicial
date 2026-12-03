@@ -45,13 +45,10 @@ class PeritoFormSupportTest {
     }
 
     @Test
-    void elRegistroExigeUnRolDePerito() {
+    void elRegistroSiempreEsDePerito() {
+        // Ya no hay Perito Administrador: todo perito nuevo es PERITAJES_PERITO
         Perito datos = perito("Ana", "ana@pj.mx", 1L);
-        datos.setRolSistema(UsuarioPeritajes.ADMIN);
-        assertEquals("Seleccione si el perito será Perito o Perito Administrador",
-                PeritoFormSupport.validar(datos, true));
-
-        datos.setRolSistema(UsuarioPeritajes.PERITO_ADMIN);
+        assertEquals(UsuarioPeritajes.PERITO, datos.getRolSistema());
         assertNull(PeritoFormSupport.validar(datos, true));
     }
 

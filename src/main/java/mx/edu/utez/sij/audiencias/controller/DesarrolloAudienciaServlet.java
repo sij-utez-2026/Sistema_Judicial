@@ -12,6 +12,7 @@ import mx.edu.utez.sij.audiencias.service.DesarrolloAudienciaService;
 import mx.edu.utez.sij.nucleo.acceso.Acceso;
 import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 import mx.edu.utez.sij.nucleo.web.Vistas;
+import mx.edu.utez.sij.nucleo.web.FlashMessage;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -226,10 +227,6 @@ public class DesarrolloAudienciaServlet extends HttpServlet {
                             request.getParameter("sentido")
                     );
 
-                    request.getSession(false).setAttribute(
-                            "revisionPdf:" + idAbogado + ":" + idAudiencia,
-                            vista.token()
-                    );
 
                     response.setHeader("X-Revision-Pdf", vista.token());
                     response.setHeader("X-Content-Type-Options", "nosniff");
@@ -243,44 +240,16 @@ public class DesarrolloAudienciaServlet extends HttpServlet {
                 }
 
                 case "concluirDemanda": {
-
-                    String claveRevision = "revisionPdf:" + idAbogado + ":" + idAudiencia;
-                    String token = request.getParameter("tokenRevisionPdf");
-                    Object revision = request.getSession(false).getAttribute(claveRevision);
-
-                    if (token == null || !token.equals(revision)) {
-                        throw new IllegalArgumentException(
-                                "Debes generar una vista previa actualizada."
-                        );
-                    }
-
-
-                    byte[] pdf = desarrolloService.concluirDemanda(
-                            idAudiencia,
-                            idAbogado,
-                            request.getParameter("resolucion"),
-                            request.getParameter("sentido"),
-                            token
-                    );
-
-                    request.getSession(false).removeAttribute(claveRevision);
-                    response.setHeader("X-Content-Type-Options", "nosniff");
+                    byte[] pdf = desarrolloService.concluirDemanda(idAudiencia, idAbogado,
+                            request.getParameter("resolucion"), request.getParameter("sentido"));
+                    FlashMessage.exito(request, "Demanda concluida correctamente.",
+                            "Puedes consultar el documento final desde Historial.");
                     response.setContentType("application/pdf");
-
-                    response.setHeader(
-                            "Content-Disposition",
-                            "inline; filename=\"Expediente-"
-                                    + idAudiencia + ".pdf\""
-                    );
-
+                    response.setHeader("Content-Disposition", "attachment; filename=\"Expediente-" + idAudiencia + ".pdf\"");
+                    response.setHeader("X-Content-Type-Options", "nosniff");
                     response.setContentLength(pdf.length);
-
                     response.getOutputStream().write(pdf);
-
-                    response.getOutputStream().flush();
-
                     return;
-
                 }
 
                 case "suspenderAudiencia":
@@ -308,6 +277,13 @@ public class DesarrolloAudienciaServlet extends HttpServlet {
             );
 
         } catch (IllegalArgumentException e) {
+
+            if ("concluirDemanda".equals(accion)) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.setContentType("text/plain;charset=UTF-8");
+                response.getWriter().write(e.getMessage());
+                return;
+            }
 
             if ("vistaPreviaPdf".equals(accion)) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
@@ -382,6 +358,8 @@ public class DesarrolloAudienciaServlet extends HttpServlet {
                         idAbogado
                 )
         );
+
+        request.setAttribute("dictamenes", desarrolloService.consultarDictamenes(idAudiencia, idAbogado));
 
         request.setAttribute(
                 "desarrollo",

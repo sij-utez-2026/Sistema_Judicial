@@ -63,7 +63,8 @@ public class AbogadosServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        if (!verificarPermisos(request, response)) {
+        // Consulta: también el administrador general (solo ve)
+        if (!AudienciasPermisos.verificarConsulta(request, response)) {
             return;
         }
 

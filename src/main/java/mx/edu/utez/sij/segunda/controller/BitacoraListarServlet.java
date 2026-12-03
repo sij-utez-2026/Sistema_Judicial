@@ -23,7 +23,7 @@ public class BitacoraListarServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         UsuarioSesion usuario = Segunda.usuarioActual(request);
-        if (usuario == null || !SegundaPermisos.esAdmin(usuario)) { response.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
+        if (usuario == null || !SegundaPermisos.puedeConsultar(usuario)) { response.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
         String q = Parametros.texto(request, "q");
         String accion = Parametros.texto(request, "accion");
         LocalDate desde = fecha(request.getParameter("desde"), "desde", request);

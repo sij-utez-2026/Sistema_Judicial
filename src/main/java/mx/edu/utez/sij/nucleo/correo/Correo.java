@@ -18,10 +18,11 @@ import java.util.Properties;
 
 /**
  * Envío de correos HTML por SMTP (INTEGRADORES). docs/ARQUITECTURA.md: "Correo: Jakarta Mail, solo dentro
- * del núcleo; apagado en desarrollo". Por ahora lo usa la recuperación de contraseña (RecuperarServlet).
+ * del núcleo; apagado en desarrollo". Lo usan la recuperación de contraseña (RecuperarServlet) y los avisos
+ * de Copias Certificadas (comprobante de pago y "lista para recoger"). Cuenta del sistema: sij.notificaciones@gmail.com.
  *
  * Toda la configuración está en src/main/resources/correo.properties (cada quien el suyo; NO se sube a
- * GitHub). Copiar correo.example.properties:
+ * GitHub). Copiar correo.properties:
  *   correo.activo     true = se envía de verdad; false (o sin archivo) = solo se escribe en la consola
  *   correo.host       servidor SMTP, por ejemplo smtp.gmail.com
  *   correo.puerto     587 (STARTTLS)
@@ -122,7 +123,7 @@ public final class Correo {
         String valor = valor(archivo, clave, null);
         if (valor == null) {
             throw new IllegalStateException("Falta configurar el correo: " + clave
-                    + " (copia src/main/resources/correo.example.properties como " + ARCHIVO + ")");
+                    + " (copia src/main/resources/correo.properties como " + ARCHIVO + ")");
         }
         return valor;
     }

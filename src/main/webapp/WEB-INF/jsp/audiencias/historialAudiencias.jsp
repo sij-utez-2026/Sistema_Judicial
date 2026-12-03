@@ -481,7 +481,7 @@
                                                title="Descargar PDF"
                                                aria-label="Descargar PDF">
 
-                                                <i class="bi bi-download"></i>
+                                                Descargar PDF
 
                                             </a>
 

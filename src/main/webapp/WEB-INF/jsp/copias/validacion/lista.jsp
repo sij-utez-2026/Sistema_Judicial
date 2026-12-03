@@ -4,10 +4,10 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- RF 3.1: bandeja de solicitudes privadas en espera del visto bueno --%>
-<t:layout titulo="Validación de privadas" modulo="copias" seccion="validacion">
+<t:layout titulo="Validación de privadas" modulo="oficialia" seccion="copias-validacion">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas>Validación de privadas</n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / Validación de privadas</n:migas>
         <n:encabezado titulo="Validación de solicitudes privadas"
                       descripcion="Compare los datos y la INE del solicitante con las partes del expediente antes de aprobar."/>
 
@@ -45,7 +45,7 @@
                                     </td>
                                     <td><n:estado valor="${s.estado.texto}" color="${s.estado.color}"/></td>
                                     <td class="text-end">
-                                        <a class="btn btn-sm btn-primary" href="<c:url value='/copias/validacion/detalle?id=${s.id}'/>">Revisar</a>
+                                        <a class="btn btn-sm btn-primary" href="<c:url value='/copias/validacion/detalle?id=${s.id}'/>">${usuarioCopias.soloConsulta ? 'Ver' : 'Revisar'}</a>
                                     </td>
                                 </tr>
                             </c:forEach>

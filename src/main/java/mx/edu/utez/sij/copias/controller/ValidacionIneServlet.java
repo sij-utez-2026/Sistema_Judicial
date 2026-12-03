@@ -30,7 +30,7 @@ public class ValidacionIneServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        UsuarioCopias usuario = acceso.exigirAcceso(request, response);
+        UsuarioCopias usuario = acceso.exigirOperacion(request, response);
         if (usuario == null) {
             return;
         }

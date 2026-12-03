@@ -3,7 +3,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%--
-  RF 5.3 Panel de carga de trabajo (PanelCargaServlet). Administrador y Perito Administrador.
+  RF 5.3 Panel de carga de trabajo (PanelCargaServlet). Administrador y administrador general (solo consulta).
   Carga activa = Asignado + En Proceso (peritajes.md 6.1). Solo peritos activos, de mayor a menor carga.
   Las barras se dibujan con CSS (per-barra en peritajes.css): su ancho es la carga del perito comparada con la
   mayor carga del panel. Filtro opcional por materia (DFR: "si filtra por materia, solo los peritos de esa materia").

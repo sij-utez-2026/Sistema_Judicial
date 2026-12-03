@@ -3,14 +3,13 @@ package mx.edu.utez.sij.peritajes.model;
 import mx.edu.utez.sij.nucleo.acceso.UsuarioSesion;
 
 // Usuario con el que se trabaja en Peritajes: sale del usuario en sesión del núcleo (UsuarioSesion).
-// - Usuarios de Peritajes (tabla user_Per): PERITAJES_ADMIN, PERITAJES_PERITO_ADMIN o PERITAJES_PERITO.
+// - Usuarios de Peritajes (tabla user_Per): PERITAJES_ADMIN o PERITAJES_PERITO.
 //   Los peritos son usuarios con rol de perito: su id de user_Per es también su id de perito.
-// - Administrador general (SISTEMA_ADMIN): no está en user_Per (id null). Hace todo lo del administrador,
-//   pero no atiende casos ni ve dictámenes (decisión del equipo).
+// - Administrador general (SISTEMA_ADMIN): no está en user_Per (id null). Solo CONSULTA el catálogo, los casos,
+//   la bitácora y el panel: no registra, no edita, no reasigna y no ve dictámenes (docs/ARQUITECTURA.md 7.3).
 public class UsuarioPeritajes {
 
     public static final String ADMIN = "PERITAJES_ADMIN";
-    public static final String PERITO_ADMIN = "PERITAJES_PERITO_ADMIN";
     public static final String PERITO = "PERITAJES_PERITO";
     public static final String ADMIN_GENERAL = UsuarioSesion.ADMINISTRADOR_GENERAL;
 
@@ -20,7 +19,7 @@ public class UsuarioPeritajes {
     private final Long id;            // id_usuario de user_Per (null = el sistema o el administrador general)
     private final String nombre;      // nombre completo
     private final String correo;
-    private final String rolSistema;  // PERITAJES_ADMIN, PERITAJES_PERITO_ADMIN, PERITAJES_PERITO o SISTEMA_ADMIN
+    private final String rolSistema;  // PERITAJES_ADMIN, PERITAJES_PERITO o SISTEMA_ADMIN
 
     public UsuarioPeritajes(Long id, String nombre, String correo, String rolSistema) {
         this.id = id;
@@ -47,9 +46,6 @@ public class UsuarioPeritajes {
         if (ADMIN.equals(rolSistema)) {
             return "Administrador";
         }
-        if (PERITO_ADMIN.equals(rolSistema)) {
-            return "Perito Administrador";
-        }
         if (PERITO.equals(rolSistema)) {
             return "Perito Judicial";
         }
@@ -59,17 +55,23 @@ public class UsuarioPeritajes {
         return "Sistema";
     }
 
-    // true si el texto es uno de los dos roles de perito (los que aparecen en el catálogo y atienden casos)
+    // true si el texto es el rol de perito (el que aparece en el catálogo y atiende casos)
     public static boolean esRolDePerito(String rolSistema) {
-        return PERITO.equals(rolSistema) || PERITO_ADMIN.equals(rolSistema);
+        return PERITO.equals(rolSistema);
     }
 
-    // Catálogo, casos, reasignación, bitácora y panel (peritajes.md, sección 3)
+    // Registra, edita y da de baja peritos, y reasigna casos: solo el administrador de Peritajes
     public boolean isAdministra() {
-        return ADMIN.equals(rolSistema) || PERITO_ADMIN.equals(rolSistema) || ADMIN_GENERAL.equals(rolSistema);
+        return ADMIN.equals(rolSistema);
     }
 
-    // Mis peritajes y dictámenes (el administrador general no: no ve dictámenes)
+    // Ve el catálogo, los casos, la bitácora y el panel: el administrador de Peritajes y, solo para consultar,
+    // el administrador general
+    public boolean isConsulta() {
+        return isAdministra() || isAdministradorGeneral();
+    }
+
+    // Mis peritajes y dictámenes
     public boolean isAtiendeCasos() {
         return esRolDePerito(rolSistema);
     }

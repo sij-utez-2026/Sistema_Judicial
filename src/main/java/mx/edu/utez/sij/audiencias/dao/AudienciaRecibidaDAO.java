@@ -91,6 +91,34 @@ public class AudienciaRecibidaDAO {
         return audiencias;
     }
 
+    public List<AudienciaRecibida> listarPorJuzgado(
+            int claveJuzgado)
+            throws SQLException {
+
+        List<AudienciaRecibida> audiencias =
+                new ArrayList<>();
+
+        String sql = CONSULTA +
+                " WHERE m.clave_juzgado = ?" +
+                " ORDER BY d.fecha_recepcion DESC";
+
+        try (Connection con = ConexionBD.obtener();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, claveJuzgado);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    audiencias.add(mapearAudiencia(rs));
+                }
+            }
+        }
+
+        return audiencias;
+    }
+
     public AudienciaRecibida buscarPorExpediente(
             String numExpediente)
             throws SQLException {
