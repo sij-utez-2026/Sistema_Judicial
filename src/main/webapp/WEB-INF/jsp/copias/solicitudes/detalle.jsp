@@ -4,10 +4,10 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- Detalle de una solicitud: datos, estado actual, revisión (privadas) y entrega física --%>
-<t:layout titulo="Solicitud ${solicitud.folio}" modulo="copias" seccion="solicitudes">
+<t:layout titulo="Solicitud ${solicitud.folio}" modulo="oficialia" seccion="copias-solicitudes">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas><a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> / <c:out value="${solicitud.folio}"/></n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / <a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> / <c:out value="${solicitud.folio}"/></n:migas>
         <n:encabezado titulo="Solicitud ${solicitud.folio}"
                       descripcion="Expediente ${solicitud.numeroExpediente} · ${solicitud.tipoTexto}">
             <n:estado valor="${solicitud.estado.texto}" color="${solicitud.estado.color}"/>

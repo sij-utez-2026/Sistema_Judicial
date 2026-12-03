@@ -4,12 +4,13 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- RF 4.1 Comprobante imprimible del pago (sin INE ni partes del expediente) --%>
-<t:layout titulo="Comprobante ${pago.folioPago}" modulo="copias" seccion="solicitudes">
+<t:layout titulo="Comprobante ${pago.folioPago}" modulo="oficialia" seccion="copias-solicitudes">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:attribute name="scripts"><script src="<c:url value='/recursos/copias/js/copias.js?v=5'/>"></script></jsp:attribute>
     <jsp:body>
         <div class="cop-no-imprimir">
             <n:migas>
+                <a href="<c:url value='/copias'/>">Copias certificadas</a> /
                 <a href="<c:url value='/copias/solicitudes'/>">Registro de solicitudes</a> /
                 <a href="<c:url value='/copias/solicitudes/detalle?id=${solicitud.id}'/>"><c:out value="${solicitud.folio}"/></a> /
                 Comprobante

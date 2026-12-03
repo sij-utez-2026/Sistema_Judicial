@@ -9,18 +9,17 @@ import java.util.Map;
  * Los roles del sistema y la tabla de usuarios donde vive cada uno (docs/ARQUITECTURA.md 7.2). INTEGRADORES.
  * Lo usa la administración de usuarios del administrador general (/admin/usuarios).
  *
- * Copias Certificadas es una opción de Oficialía de Partes: sus usuarios se guardan en user_Ofc y en la pantalla
- * aparecen dentro del grupo de Oficialía.
+ * Copias Certificadas es una sección de Oficialía de Partes y no tiene roles propios: la usan
+ * OFICIALIA_ADMIN y OFICIALIA_PERSONAL (y el administrador general).
  *
  * El nombre del enum es el texto del rol en la tabla Rol (por ejemplo PERITAJES_PERITO).
  */
 public enum RolSistema {
 
     SISTEMA_ADMIN("user_Ofc", "Administrador general", "Sistema"),
+    OFICIALIA_ADMIN("user_Ofc", "Administrador de Oficialía", "Oficialía de Partes"),
     OFICIALIA_PERSONAL("user_Ofc", "Personal de Oficialía de Partes", "Oficialía de Partes"),
     OFICIALIA_REVISOR("user_Ofc", "Revisor de procedencia", "Oficialía de Partes"),
-    COPIAS_PERSONAL("user_Ofc", "Personal de Copias Certificadas", "Oficialía de Partes · Copias Certificadas"),
-    COPIAS_JUEZ("user_Ofc", "Juez de Copias Certificadas", "Oficialía de Partes · Copias Certificadas"),
     AUDIENCIAS_ADMIN("user_Aud", "Administrador de Audiencias", "Audiencias"),
     AUDIENCIAS_ABOGADO("user_Aud", "Abogado de audiencia", "Audiencias"),
     PERITAJES_ADMIN("user_Per", "Administrador de Peritajes", "Peritajes"),
@@ -42,7 +41,7 @@ public enum RolSistema {
         this.grupo = grupo;
     }
 
-    /** El rol con ese nombre (PERITAJES_PERITO), o null si no es uno de los doce. */
+    /** El rol con ese nombre (PERITAJES_PERITO), o null si no es uno de los once. */
     public static RolSistema deTexto(String rol) {
         if (rol == null) {
             return null;

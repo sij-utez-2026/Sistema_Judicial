@@ -86,7 +86,7 @@
                             <div class="form-text">
                                 <c:choose>
                                     <c:when test="${edicion}">Solo tipos del mismo módulo. Para otro módulo, registre una cuenta nueva.</c:when>
-                                    <c:otherwise>Copias Certificadas está dentro de Oficialía de Partes.</c:otherwise>
+                                    <c:otherwise>Copias Certificadas es parte de Oficialía de Partes: la usan sus administradores y su personal.</c:otherwise>
                                 </c:choose>
                             </div>
                         </div>

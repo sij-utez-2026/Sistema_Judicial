@@ -4,10 +4,10 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- RF 5.1 Entregas: pagadas que falta entregar. Avisar por correo y registrar la entrega --%>
-<t:layout titulo="Entregas" modulo="copias" seccion="entregas">
+<t:layout titulo="Entregas" modulo="oficialia" seccion="copias-entregas">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas>Entregas</n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / Entregas</n:migas>
         <n:encabezado titulo="Entregas pendientes"
                       descripcion="Copias pagadas. Cuando una copia esté lista, avise al solicitante; al imprimirla y entregarla, regístrelo."/>
 

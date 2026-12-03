@@ -10,14 +10,12 @@ public class UsuarioCopias {
 
     private final Long id;
     private final String nombre;
-    private final String rol;              // COPIAS_PERSONAL o COPIAS_ADMIN
-    private final boolean deOficialia;     // entra con un rol de Oficialía (OFICIALIA_ADMIN / OFICIALIA_PERSONAL)
+    private final String rol;              // RolesCopias.PERSONAL o RolesCopias.ADMIN
 
-    public UsuarioCopias(Long id, String nombre, String rol, boolean deOficialia) {
+    public UsuarioCopias(Long id, String nombre, String rol) {
         this.id = id;
         this.nombre = nombre;
         this.rol = rol;
-        this.deOficialia = deOficialia;
     }
 
     public Long getId() {
@@ -34,10 +32,6 @@ public class UsuarioCopias {
 
     public boolean isAdmin() {
         return RolesCopias.ADMIN.equals(rol);
-    }
-
-    public boolean isDeOficialia() {
-        return deOficialia;
     }
 
     /** "Trabajador" o "Administrador". */

@@ -22,6 +22,8 @@ Es la **puerta de entrada** de todo el sistema:
 
 También administra la estructura judicial (materias, distritos, municipios, juzgados y oficialías), que los demás módulos consultan. Por último, envía cada demanda procedente a Audiencias y, si se impugna, a Segunda Instancia.
 
+**Copias Certificadas es una sección de Oficialía** (sección 12): la usa el personal de Oficialía desde el mismo menú lateral. Su código está en la carpeta `copias/` y lo mantiene el Equipo 5.
+
 ---
 
 ## 2. Requerimientos y quién los implementa
@@ -38,6 +40,7 @@ También administra la estructura judicial (materias, distritos, municipios, juz
 | 4.1 | Escalar a segunda instancia | Oficialía |
 | 5.1 | Asignación de mesa (y abogado) para audiencias | Oficialía, usando `MesaConsultaApi` y `RecepcionDemandaApi` de Audiencias |
 | 5.2 | Asignación de sala para segunda instancia | Oficialía, usando `SalaConsultaApi` y `RecepcionTocaApi` de Segunda |
+| Copias 2.1 – 5.1 | Copias certificadas (captura, validación, pago simulado y entrega) | Sección Copias Certificadas de Oficialía (`/copias`, Equipo 5). Ver `docs/modulos/copias-certificadas.md` |
 
 ---
 
@@ -45,9 +48,10 @@ También administra la estructura judicial (materias, distritos, municipios, juz
 
 | Rol | Puede |
 | :---- | :---- |
-| `SISTEMA_ADMIN` (Administrador Mayor) | Materias, distritos, municipios, juzgados y oficialías (RF 2.1, 2.2) |
-| `OFICIALIA_PERSONAL` | Registrar y consultar demandas, enviarlas a Audiencias, escalarlas a segunda instancia y asignar sala. Administrar las cuentas de **su** oficialía (RF 2.3) [Confirmar: ¿todo el personal o solo un encargado?] |
-| `OFICIALIA_REVISOR` | Personal del juzgado: consultar las demandas de su juzgado y dictaminar procedencia |
+| `SISTEMA_ADMIN` (Administrador Mayor) | Materias, distritos, municipios, juzgados y oficialías (RF 2.1, 2.2). También puede operar Copias Certificadas |
+| `OFICIALIA_ADMIN` | Administrar el personal de **su** oficialía (RF 2.3) y operar Copias Certificadas |
+| `OFICIALIA_PERSONAL` | Registrar y consultar demandas, enviarlas a Audiencias, escalarlas a segunda instancia y asignar sala. Operar Copias Certificadas (capturar, validar, cobrar y entregar) |
+| `OFICIALIA_REVISOR` | Personal del juzgado: consultar las demandas de su juzgado y dictaminar procedencia. No entra a Copias |
 
 **Regla de jurisdicción (RN 1):** quien no es `SISTEMA_ADMIN` solo ve y modifica demandas y usuarios de **su** oficialía. El service siempre filtra por la adscripción del usuario en sesión.
 
@@ -296,8 +300,27 @@ Los datos de prueba de Oficialía (materias, distritos, juzgados y demandas) van
 
 ## 11. Pendientes
 
+- Capturar la **clasificación** del expediente (pública o privada) y el **RFC de las partes** al registrar la demanda: Copias valida al solicitante con esos datos (pendiente 5 de ARQUITECTURA).
+
 - Formato del número de expediente y el momento en que se genera (pendiente 6).
 - Relación entre distrito y municipio.
 - Tipos y tamaño máximo de los documentos de la demanda.
 - Qué estado queda después de la resolución de segunda instancia.
 - Si todo el personal de oficialía puede crear usuarios o solo un encargado.
+
+---
+
+## 12. Pantallas y menú (layout común)
+
+Todas las pantallas de Oficialía usan la plantilla común `<t:layout modulo="oficialia" seccion="...">` (menú lateral, encabezado, mensajes y pie del núcleo). Ya no hay `sidebar*.jsp` ni `topbar*.jsp` propios, ni CSS que vuelva a definir los botones, el menú o las tablas: `recursos/oficialia/css/oficialia.css` solo tiene clases `ofi-`. La personalización de colores e imágenes es la del administrador general (`/admin/apariencia`).
+
+El menú lateral está en `src/main/webapp/WEB-INF/jsp/oficialia/menu.jsp` y cambia según el rol:
+
+| Rol | Opciones |
+| :---- | :---- |
+| `SISTEMA_ADMIN` | Inicio, Distritos, Juzgados, Oficialías de Partes, Materias + Copias certificadas |
+| `OFICIALIA_ADMIN` | Personal de Oficialía + Copias certificadas |
+| `OFICIALIA_PERSONAL` | Inicio, Registrar demanda, Buscar demandas, Segunda instancia, Perfil + Copias certificadas |
+| `OFICIALIA_REVISOR` | Inicio, Registrar demanda, Buscar demandas, Segunda instancia, Perfil |
+
+**Copias Certificadas** aparece como un grupo del mismo menú. Sus opciones están en `jsp/copias/menu.jsp` (Equipo 5) y sus pantallas usan `modulo="oficialia"` con `seccion="copias"`, `"copias-nueva"`, `"copias-solicitudes"`, `"copias-validacion"` o `"copias-entregas"`. `FiltroNucleo` trata `/copias/**` como ruta de Oficialía, así que los roles `OFICIALIA_*` entran con la misma sesión.

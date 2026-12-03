@@ -18,6 +18,7 @@ import java.util.Properties;
  *   &lt;carpeta&gt;/apariencia.properties   colores, nombre de cada imagen y versión
  *   &lt;carpeta&gt;/menu.png (o .jpg, .webp, .svg)   imagen del menú lateral
  *   &lt;carpeta&gt;/login.png (...)                  imagen del inicio de sesión
+ *   &lt;carpeta&gt;/favicon.png (...)                ícono de la pestaña del navegador
  *
  * &lt;carpeta&gt; es, en este orden: la variable de entorno SIJ_APARIENCIA_DIR; &lt;Tomcat&gt;/sij-apariencia
  * (catalina.base); o &lt;carpeta del usuario&gt;/sij-apariencia.
@@ -55,20 +56,24 @@ public final class AparienciaArchivos {
      */
     public static synchronized Apariencia guardar(String colorPrimario, String colorSecundario,
                                                   ImagenSubida menu, boolean quitarMenu,
-                                                  ImagenSubida login, boolean quitarLogin) throws IOException {
+                                                  ImagenSubida login, boolean quitarLogin,
+                                                  ImagenSubida favicon, boolean quitarFavicon) throws IOException {
         Apariencia anterior = actual();
         Path carpeta = carpeta();
         Files.createDirectories(carpeta);
 
         String nombreMenu = cambiarImagen(carpeta, "menu", anterior.getImagenMenu(), menu, quitarMenu);
         String nombreLogin = cambiarImagen(carpeta, "login", anterior.getImagenLogin(), login, quitarLogin);
+        String nombreFavicon = cambiarImagen(carpeta, "favicon", anterior.getImagenFavicon(), favicon, quitarFavicon);
 
-        Apariencia nueva = new Apariencia(colorPrimario, colorSecundario, nombreMenu, nombreLogin, System.currentTimeMillis());
+        Apariencia nueva = new Apariencia(colorPrimario, colorSecundario, nombreMenu, nombreLogin, nombreFavicon,
+                System.currentTimeMillis());
         Properties p = new Properties();
         p.setProperty("colorPrimario", nueva.getColorPrimario());
         p.setProperty("colorSecundario", nueva.getColorSecundario());
         p.setProperty("imagenMenu", nombreMenu == null ? "" : nombreMenu);
         p.setProperty("imagenLogin", nombreLogin == null ? "" : nombreLogin);
+        p.setProperty("imagenFavicon", nombreFavicon == null ? "" : nombreFavicon);
         p.setProperty("version", String.valueOf(nueva.getVersion()));
         // Primero a un temporal y luego se reemplaza: si algo falla a la mitad, el archivo anterior sigue bien
         Path temporal = carpeta.resolve(ARCHIVO + ".tmp");
@@ -80,10 +85,15 @@ public final class AparienciaArchivos {
         return nueva;
     }
 
-    /** El archivo de la imagen ("menu" o "login") si existe; null si se usa la de por omisión. */
+    /** El archivo de la imagen ("menu", "login" o "favicon") si existe; null si se usa la de por omisión. */
     public static Path archivoImagen(String tipo) {
         Apariencia a = actual();
-        String nombre = "menu".equals(tipo) ? a.getImagenMenu() : "login".equals(tipo) ? a.getImagenLogin() : null;
+        String nombre = switch (tipo == null ? "" : tipo) {
+            case "menu" -> a.getImagenMenu();
+            case "login" -> a.getImagenLogin();
+            case "favicon" -> a.getImagenFavicon();
+            default -> null;
+        };
         if (nombre == null) {
             return null;
         }
@@ -121,7 +131,8 @@ public final class AparienciaArchivos {
             version = 0;
         }
         return new Apariencia(p.getProperty("colorPrimario"), p.getProperty("colorSecundario"),
-                soloNombre(p.getProperty("imagenMenu")), soloNombre(p.getProperty("imagenLogin")), version);
+                soloNombre(p.getProperty("imagenMenu")), soloNombre(p.getProperty("imagenLogin")),
+                soloNombre(p.getProperty("imagenFavicon")), version);
     }
 
     // Escribe la imagen nueva como <tipo>.<ext> y borra las de otra extensión. Regresa el nombre que queda.
@@ -149,14 +160,15 @@ public final class AparienciaArchivos {
         }
     }
 
-    // Solo se aceptan menu.<ext> o login.<ext> (el archivo de configuración no puede apuntar a otra ruta)
+    // Solo se aceptan menu.<ext>, login.<ext> o favicon.<ext> (el archivo de configuración no puede apuntar a otra ruta)
     private static String soloNombre(String nombre) {
         if (nombre == null || nombre.isBlank()) {
             return null;
         }
         String limpio = nombre.trim().toLowerCase(Locale.ROOT);
         boolean valido = Arrays.stream(TipoImagen.values())
-                .anyMatch(t -> limpio.equals("menu." + t.getExtension()) || limpio.equals("login." + t.getExtension()));
+                .anyMatch(t -> limpio.equals("menu." + t.getExtension()) || limpio.equals("login." + t.getExtension())
+                        || limpio.equals("favicon." + t.getExtension()));
         return valido ? limpio : null;
     }
 

@@ -1,9 +1,10 @@
-# Módulo de Copias Certificadas — SGCC
+# Copias Certificadas (sección de Oficialía de Partes) — SGCC
 
 | Dato | Valor |
 | :---- | :---- |
 | Equipo | **Equipo 5** · rama `equipo-5` |
-| Prefijo | Paquete `mx.edu.utez.sij.copias` · URLs `/copias/...` · vistas `src/main/webapp/WEB-INF/jsp/copias/` · tablas con sufijo `_Cop` · roles `COPIAS_*` y de Oficialía |
+| Lugar en el sistema | **Sección de Oficialía de Partes, no es un módulo.** Sus pantallas usan el menú de Oficialía (`<t:layout modulo="oficialia" seccion="copias-...">`) y `FiltroNucleo` trata `/copias/**` como ruta de Oficialía |
+| Prefijo | Paquete `mx.edu.utez.sij.copias` · URLs `/copias/...` · vistas `src/main/webapp/WEB-INF/jsp/copias/` · tablas con sufijo `_Cop` · roles de Oficialía (`OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL`) |
 | Fuente | DFR SGCC v1.0 (23/10/2026) + decisiones del equipo (06/11/2026) |
 | Líder | Sánchez Muñoz Emilio |
 | Integrantes (DFR) | Corona Hernández Sergio Ethan · Martínez Reyes Rodrigo · Ramírez Jirón Erisbel Sarahí · Soto Valladares Andrés Manuel |
@@ -21,8 +22,8 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 **Decisiones del equipo (06/11/2026):**
 
 - **No hay portal ciudadano.** El solicitante no usa el sistema: le da sus datos al **trabajador de Copias**, que los captura, valida, cobra y entrega.
-- **Quién entra:** el personal de Oficialía de Partes (Copias es una sección de Oficialía) y las cuentas con rol `COPIAS_*`. Todos usan las mismas pantallas. `COPIAS_JUEZ` se quitó (fue un error).
-- **La administración no es de Copias:** dar de alta usuarios y configurar el sistema lo hace otra persona fuera de este módulo. Los colores de Copias quedan fijos con la paleta institucional.
+- **Quién entra:** el personal de Oficialía de Partes (`OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL`) y el administrador general. Copias es una sección de Oficialía y **no tiene roles propios**: `COPIAS_PERSONAL` y `COPIAS_JUEZ` ya no existen. Todos usan las mismas pantallas.
+- **La administración no es de Copias:** dar de alta usuarios y configurar el sistema lo hace el administrador general. Copias usa los mismos colores que todo el sistema (los de Apariencia del sistema).
 - **Siempre se registra quién solicitó**, sea el expediente público o privado.
 - **Demanda pública:** se capturan los datos del solicitante y pasa directo al pago.
 - **Demanda privada:** se capturan los datos y la INE; el trabajador valida que el solicitante sea parte del expediente y aprueba o rechaza. Solo con visto bueno se puede pagar (RN-01).
@@ -53,9 +54,8 @@ Digitaliza la captura, validación, cobro y entrega de copias certificadas de de
 | Usuario | Cómo entra | Puede |
 | :---- | :---- | :---- |
 | Solicitante (ciudadano, parte, abogado) | **No entra al sistema** | Da sus datos en ventanilla y recibe el comprobante y el aviso por correo |
-| `OFICIALIA_PERSONAL` (personal de Oficialía de Partes) | Login, desde el botón "Copias certificadas" de Oficialía | Capturar solicitudes, validar privadas (ve la INE), registrar el pago, imprimir o enviar el comprobante, avisar y registrar la entrega. Entra como **Trabajador** |
-| `OFICIALIA_ADMIN` (administrador de Oficialía) | Login, desde el botón "Copias certificadas" de Oficialía | Lo mismo; entra como **Administrador** (solo cambia el texto del rol) |
-| `COPIAS_PERSONAL` / `COPIAS_ADMIN` | Login | Lo mismo que los de Oficialía |
+| `OFICIALIA_PERSONAL` (personal de Oficialía de Partes) | Login, desde el grupo "Copias certificadas" del menú de Oficialía | Capturar solicitudes, validar privadas (ve la INE), registrar el pago, imprimir o enviar el comprobante, avisar y registrar la entrega. Entra como **Trabajador** |
+| `OFICIALIA_ADMIN` (administrador de Oficialía) | Login, desde el grupo "Copias certificadas" del menú de Oficialía | Lo mismo; entra como **Administrador** (solo cambia el texto del rol) |
 | `SISTEMA_ADMIN` (superadministrador) | Login, si su cuenta está en `user_Ofc` | Lo mismo; entra como **Administrador** |
 
 **Copias funciona como una sección más de Oficialía de Partes** (sección 14). La equivalencia de roles está en un solo lugar: `RolesCopias.rolEnCopias(...)`.
@@ -199,7 +199,7 @@ stateDiagram-v2
 
 ### 6.7 Administración (fuera de Copias)
 - Copias **no administra usuarios**: las cuentas y sus roles los da de alta la administración general en `user_Ofc`.
-- **Colores fijos:** la paleta institucional (Bosque `#35483B`, Tierra `#76513D`, Bugambilia `#651747`, Dorado `#B49A5A`, Piedra `#B8B0A1` y Caña `#D8C39A`) está en `recursos/copias/css/copias.css`. Solo cambia las pantallas de Copias, sin tocar el `estilos.css` del núcleo.
+- **Colores:** los del núcleo (variables `--sij-*` de `estilos.css`, que el administrador general cambia en Apariencia del sistema). `recursos/copias/css/copias.css` solo tiene clases `cop-` y no redefine botones, títulos ni enlaces.
 
 ### 6.8 Seguridad
 - No hay rutas públicas: todo `/copias/**` pide sesión (`FiltroNucleo` manda al login).
@@ -279,7 +279,7 @@ src/main/java/mx/edu/utez/sij/copias/
 
 src/main/webapp/WEB-INF/jsp/copias/   inicio, menu.jsp, solicitudes/, validacion/, entregas/
 src/main/webapp/WEB-INF/tags/copias/  estilos.tag (CSS de Copias)
-src/main/webapp/recursos/copias/      css/copias.css (paleta institucional fija), js/copias.js
+src/main/webapp/recursos/copias/      css/copias.css (solo clases cop-), js/copias.js
 bd/50_copias.sql                      documentación del DDL de Copias ya aplicado (no volver a correr)
 src/test/java/mx/edu/utez/sij/copias/ pruebas de services, traductor de estados, INE y sesión (con DAOs en memoria)
 ```
@@ -298,8 +298,8 @@ Copias Certificadas ya está conectado a la base de datos real **`sistema_judici
 | Expedientes (`ExpedienteApi`) | **Conectado (solo lectura)** | `ExpedienteApiJdbc` consulta `expediente_Ofc` + `demanda_Ofc` + `materia_Ofc` + `oficialia_Ofc` + `juzgado_Ofc` + `persona_Ofc` sin escribir en tablas `*_Ofc`. `ExpedienteApiTemporal` queda solo para pruebas unitarias. |
 | INE | **Implementado en BD** | Se guarda en `solicitud_copia_Cop.solicitante_ine` (`MEDIUMBLOB`, solo privadas, PDF/JPG/PNG hasta 5 MB). `ArchivoIne` detecta el tipo por primeros bytes (`%PDF`, `\x89PNG`, `FF D8`) y sirve la descarga como `INE-<folio>.<ext>`. |
 | Sesión del núcleo | **Conectado** | `SesionCopias.delNucleo` lee el atributo de sesión `usuarioSesion` (`nucleo.acceso.UsuarioSesion`) y exige cuentas de `user_Ofc` (FK); si la cuenta proviene de otra tabla responde `403` con mensaje claro. El "Modo de prueba" se oculta y deshabilita cuando existe `usuarioSesion`. |
-| Roles de Oficialía | **Conectado** | `RolesCopias` reconoce `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`, que ya existen en la tabla `Rol`. Falta que `FiltroNucleo` los deje entrar a `/copias` (sección 11, punto 7). |
-| Administración, historial, correos en BD y colores | **Retirados por decisión del equipo** | Se eliminaron `/copias/admin/**`, `ColoresCopiasService`, `PersonalCopiasService`, `HistorialService`, `CorreoEnviado` y `Entrega` como entidad aparte. La paleta institucional queda fija en `recursos/copias/css/copias.css`. |
+| Roles de Oficialía | **Conectado** | `RolesCopias` reconoce solo `OFICIALIA_ADMIN`, `OFICIALIA_PERSONAL` y `SISTEMA_ADMIN`. `FiltroNucleo` ya los deja entrar a `/copias/**` (cuenta como Oficialía). |
+| Administración, historial, correos en BD y colores | **Retirados por decisión del equipo** | Se eliminaron `/copias/admin/**`, `ColoresCopiasService`, `PersonalCopiasService`, `HistorialService`, `CorreoEnviado` y `Entrega` como entidad aparte. Los colores son los del núcleo. |
 | Pagos (`pago_Cop`) | **Conectado** | `PagoDaoJdbc` inserta en `pago_Cop` (`CONFIRMADO`, folio `CP-AAAA-XXXXXX`, `id_usuario_pago` = trabajador). El detalle de la solicitud muestra "Ir al pago" y "Ver comprobante". Sin pagos dobles: se revisa que no exista un pago `CONFIRMADO` (la tabla no tiene `UNIQUE` en `id_solicitud`). |
 | Correo y `PdfService` del núcleo | **Correo: conectado. PDF: pendiente del núcleo** | Los avisos se envían en HTML con el correo del núcleo (`CorreoNucleo` → `nucleo.correo.Correo`; con `correo.activo=false` se escriben en la consola), sin guardar registro en BD. El comprobante en PDF espera el `PdfService` del núcleo. |
 
@@ -309,13 +309,13 @@ Copias Certificadas ya está conectado a la base de datos real **`sistema_judici
 
 No son de nuestras carpetas; se piden con un issue `contrato`.
 
-1. Quitar el portal público `/copias/publico/**` de `FiltroNucleo` y de `docs/ARQUITECTURA.md` (secciones 3, 6, 8 y 10).
-2. Quitar `COPIAS_JUEZ` de ARQUITECTURA (7.2 y 7.3): Copias no administra usuarios; las cuentas las da de alta la administración general.
-3. ~~Que cada área tenga un administrador que cambie los colores de su módulo.~~ Retirado: los colores de Copias quedan fijos.
-4. La paleta institucional acordada es distinta a la de `estilos.css` del núcleo (Copias la aplica solo en sus pantallas, con `copias.css`).
-5. ~~Un servicio de correo para destinatarios sin cuenta.~~ Resuelto: `nucleo.correo.Correo`. Falta el adjunto PDF del comprobante (`PdfService`).
+1. ~~Quitar el portal público `/copias/publico/**` de `FiltroNucleo` y de `docs/ARQUITECTURA.md`.~~ Hecho.
+2. ~~Quitar `COPIAS_JUEZ` de ARQUITECTURA (7.2 y 7.3).~~ Hecho: también se quitó `COPIAS_PERSONAL`; Copias usa los roles de Oficialía.
+3. ~~Que cada área tenga un administrador que cambie los colores de su módulo.~~ Retirado.
+4. ~~Paleta propia de Copias.~~ Retirado: Copias usa los colores del núcleo, como todo el sistema.
+5. ~~Un servicio de correo para destinatarios sin cuenta.~~ Resuelto: `nucleo.correo.Correo`. Falta el adjunto PDF del comprobante (`PdfService`) y configurar el SMTP en el servidor (`correo.properties`).
 6. El formato de ramas `equipo-N/<tarea>` de `AGENTS.md` no funciona en Git porque ya existe la rama `equipo-N`; se usa `equipo-N-<tarea>`.
-7. **Copias como sección de Oficialía:** cuando `FiltroNucleo` revise el permiso por módulo (ARQUITECTURA, sección 10), dejar entrar a `/copias/**` a los roles `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`, no solo a `COPIAS_*`. Agregarlos a la tabla de roles (7.2). Ver la sección 14.
+7. ~~**Copias como sección de Oficialía:** dejar entrar a `/copias/**` a `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL`.~~ Hecho: `ModuloSistema.OFICIALIA` incluye `/copias` y `OFICIALIA_ADMIN` está en la tabla de roles (7.2).
 
 ---
 
@@ -337,7 +337,7 @@ No son de nuestras carpetas; se piden con un issue `contrato`.
 | RF 5.1 | Solo registrar la entrega | Agregar: si la copia no está lista, avisar por correo ("Lista para recoger") |
 | RF 6.1 | Administrador asigna roles a ciudadanos y abogados | La gestión de usuarios y roles la hace la administración general del sistema, fuera de Copias |
 | 3.1 Interfaces de usuario | "Panel de configuración de tarifas" | Agregar el RF correspondiente o quitarlo (pendiente 17) |
-| 3.3.1 | Paleta "Material Design" | Paleta institucional acordada (Bosque, Tierra, Bugambilia, Dorado, Piedra, Caña) |
+| 3.3.1 | Paleta "Material Design" | Los colores institucionales del sistema (los mismos de todos los módulos) |
 | 3.3.2 | Caché si se cae el módulo de expedientes | No aplica: es la misma aplicación |
 | 3.3.3 | "Aprobado en menos de 1 semana" | Es un tiempo del proceso del juzgado, no del software; moverlo a reglas de negocio o quitarlo |
 | 3.3.6 | REST/JSON con Expedientes | Interfaz interna `ExpedienteApi` |
@@ -356,38 +356,40 @@ No son de nuestras carpetas; se piden con un issue `contrato`.
 
 ## 14. Integración con Oficialía de Partes (guía para el Equipo 1)
 
-Copias funciona como **una sección más de Oficialía de Partes**, pero sigue en su propio módulo (`/copias`, paquete `copias`). Para que el botón de Oficialía funcione con la misma sesión, **Copias ya está listo**; del lado de Oficialía solo falta lo de abajo.
+Copias es **una sección más de Oficialía de Partes**. Su código sigue en su propia carpeta (`/copias`, paquete `copias`), pero en pantalla es parte de Oficialía: mismo menú lateral, mismo encabezado y misma sesión. **Ya está conectado.**
 
-### 14.1 El botón en el menú de Oficialía
+### 14.1 El grupo en el menú de Oficialía
 
-En `src/main/webapp/WEB-INF/jsp/oficialia/menu.jsp`:
+`src/main/webapp/WEB-INF/jsp/oficialia/menu.jsp` muestra el grupo **"Copias certificadas"** (a todos los roles de Oficialía menos `OFICIALIA_REVISOR`) e incluye las opciones de `jsp/copias/menu.jsp`:
 
 ```jsp
-<n:menu-item clave="copias" url="/copias" texto="Copias certificadas" icono="documento"/>
+<div class="sij-etiqueta-menu">Copias certificadas</div>
+<jsp:include page="/WEB-INF/jsp/copias/menu.jsp"/>
 ```
 
-Es un enlace normal dentro de la misma aplicación (`/sij`), así que **la sesión se conserva**: no abre otra ventana, no cambia de dominio y nadie la invalida. Copias abre su inicio, el mismo para todos.
+Las pantallas de Copias usan `<t:layout modulo="oficialia" seccion="copias-...">`, así que el menú de Oficialía queda abierto y se marca la opción de Copias. Son enlaces dentro de la misma aplicación (`/sij`): **la sesión se conserva**.
 
 ### 14.2 Quién entra y como qué
 
 | Rol en Oficialía | Entra a Copias como | Ve |
 | :---- | :---- | :---- |
-| `OFICIALIA_PERSONAL` | Trabajador (`COPIAS_PERSONAL`) | Nueva solicitud, registro, validación y entregas |
-| `OFICIALIA_ADMIN` | Administrador (`COPIAS_ADMIN`) | Lo mismo (Copias no tiene pantallas de administración) |
+| `OFICIALIA_PERSONAL` | Trabajador (`RolesCopias.PERSONAL`) | Nueva solicitud, registro, validación y entregas |
+| `OFICIALIA_ADMIN` | Administrador (`RolesCopias.ADMIN`) | Lo mismo (Copias no tiene pantallas de administración) |
 | `SISTEMA_ADMIN` | Administrador, si su cuenta está en `user_Ofc` | Lo mismo [Confirmar] |
+| `OFICIALIA_REVISOR` | No entra (403) | — |
 
-Quien entra con un rol de Oficialía ve en el menú de Copias **"← Volver a Oficialía"**, que lleva a `/oficialia` (constante `RolesCopias.INICIO_OFICIALIA`; si su inicio está en otra ruta, se cambia ahí).
+Ya no hay enlace "← Volver a Oficialía": Copias está dentro del menú de Oficialía.
 
 ### 14.3 La sesión
 
 - Copias reconoce al usuario con el **login del núcleo** (`usuarioSesion`: id, nombre y roles, ARQUITECTURA sección 10). Oficialía no tiene que guardar nada extra para Copias.
 - Cada acción queda a nombre de la cuenta de `user_Ofc` que inició sesión.
 - Copias **no lee ni modifica** el atributo `"usuario"` que hoy usa Oficialía, ni ningún otro atributo de sesión que no empiece con `copias.`.
-- Para que `FiltroNucleo` deje pasar a `OFICIALIA_ADMIN` y `OFICIALIA_PERSONAL` a `/copias/**`, hay que pedirlo a los integradores (sección 11, punto 7).
+- `FiltroNucleo` deja pasar a `/copias/**` a quien puede entrar a Oficialía (`ModuloSistema.OFICIALIA.esRutaDelModulo`); después `AccesoTemporal` deja fuera a `OFICIALIA_REVISOR` y a las cuentas que no son de `user_Ofc`.
 
 ### 14.4 Cómo probarlo
 
-1. Tener en `user_Ofc` una cuenta con rol `OFICIALIA_PERSONAL` (o `COPIAS_PERSONAL`) y al menos un expediente en `expediente_Ofc`.
+1. Tener en `user_Ofc` una cuenta con rol `OFICIALIA_PERSONAL` y al menos un expediente en `expediente_Ofc`.
 2. Abrir `http://localhost:8080/sij/login` e iniciar sesión con esa cuenta.
-3. Ir a `http://localhost:8080/sij/copias`: con un rol de Oficialía aparece "← Volver a Oficialía". Si sale 403, falta el cambio de `FiltroNucleo` (sección 11, punto 7); mientras tanto se prueba con una cuenta `COPIAS_PERSONAL`.
+3. En el menú de Oficialía, abrir **Copias certificadas** (o ir a `http://localhost:8080/sij/copias`).
 4. Las acciones (capturar, validar, entregar) quedan a nombre de esa cuenta.

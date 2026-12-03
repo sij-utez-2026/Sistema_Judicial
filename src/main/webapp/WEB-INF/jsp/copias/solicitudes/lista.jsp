@@ -4,10 +4,10 @@
 <%@ taglib prefix="n" tagdir="/WEB-INF/tags/nucleo" %>
 <%@ taglib prefix="cop" tagdir="/WEB-INF/tags/copias" %>
 <%-- Registro de solicitudes con su estado: en espera, sin pagar, en preparación, entregado... --%>
-<t:layout titulo="Registro de solicitudes" modulo="copias" seccion="solicitudes">
+<t:layout titulo="Registro de solicitudes" modulo="oficialia" seccion="copias-solicitudes">
     <jsp:attribute name="estilos"><cop:estilos/></jsp:attribute>
     <jsp:body>
-        <n:migas>Registro de solicitudes</n:migas>
+        <n:migas><a href="<c:url value='/copias'/>">Copias certificadas</a> / Registro de solicitudes</n:migas>
         <n:encabezado titulo="Registro de solicitudes"
                       descripcion="Todas las solicitudes de copias certificadas y su estado.">
             <a class="btn btn-primary" href="<c:url value='/copias/solicitudes/nueva'/>">+ Nueva solicitud</a>
